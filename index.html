@@ -318,16 +318,16 @@ body.floaty #touch #stick.live{opacity:var(--ba,1)}
 #guide>*{pointer-events:auto}.g-row{display:flex;gap:6px;align-items:stretch}
 #gMain{display:flex;align-items:center;gap:8px;min-height:56px;min-width:56px;padding:4px 12px;font-size:16px;text-align:left;max-width:min(320px,42vw)}
 #gIc{display:grid;place-items:center;flex:none}#gIc>*{width:38px;height:38px}
-.g-txt{display:none;line-height:1.3;font-weight:800;font-size:14px}.g-txt small{display:block;font-size:11px;opacity:.7}#guide.open .g-txt{display:block}
+.g-txt{line-height:1.3;font-weight:800;font-size:14px}.g-txt small{display:block;font-size:11px;opacity:.7}#guide:not(.open) .g-txt small{display:none}
 #gNum,#gDir{white-space:nowrap;font-variant-numeric:tabular-nums}#gDir{color:#8a3a20}#gNum:empty,#gDir:empty{display:none}
 #gMore{display:none;width:56px;min-height:56px;font-size:24px;font-weight:900;padding:0}#guide.open #gMore{display:block}
 #gMenu{display:flex;gap:8px;padding:8px}#gMenu .btn{min-height:56px;padding:4px 14px}
 #guide.tapme #gMain,.want{animation:hintPulse 1.2s ease-out infinite;border-color:#ffb52e!important}
-.recipe.want{outline:3px solid #ffb52e}#guide.help #gMain{border-color:#e06a2a}
+.recipe.want{outline:3px solid #ffb52e}#guide.help #gMain{border-color:#e06a2a}#gHelp{min-height:56px;padding:0 14px;font-size:16px;font-weight:900;border-color:#e06a2a!important;animation:hintPulse 1s ease-out infinite}
 #guide.ok #gMain{animation:okPop .5s ease-out}@keyframes okPop{35%{transform:scale(1.14);filter:brightness(1.25)}}
 .slot.hint{animation:hintPulse 1.2s ease-out infinite;border:3px solid #ffb52e!important}
 .shake{animation:shake .4s!important}@keyframes shake{20%,60%{translate:-7px 0;filter:drop-shadow(0 0 7px #ff3b2a)}40%,80%{translate:7px 0;filter:drop-shadow(0 0 7px #ff3b2a)}}
-#deskAct{position:fixed;right:20px;bottom:20px;width:68px;height:68px;pointer-events:none}#deskAct b{position:absolute;left:-6px;top:-6px;background:#fff6dd;color:#4a3220;border:2px solid #8a5a32;border-radius:7px;padding:0 7px;font-size:15px}body.touch #deskAct{display:none}
+#deskAct,.desk-key{position:fixed;right:112px;bottom:20px;width:68px;height:68px;pointer-events:none}.desk-key .pi{width:70%;height:70%}#deskPut{right:196px}#deskJump{right:24px}#deskAct b,.desk-key b{white-space:nowrap;position:absolute;left:-6px;top:-6px;background:#fff6dd;color:#4a3220;border:2px solid #8a5a32;border-radius:7px;padding:0 7px;font-size:15px}body.touch #deskAct,body.touch .desk-key{display:none}#deskJump b{left:auto;right:-8px}
 .act-b{position:absolute;right:-6px;top:-6px;width:38%;height:38%;padding:3px;background:#fff6dd;border:2px solid #8a5a32;border-radius:50%;pointer-events:none}
 .slot.none{opacity:.38}.slot .ghost{filter:brightness(0) sepia(1);opacity:.3}
 .toast-item.pic{display:flex;align-items:center;gap:8px}.toast-item.pic>*{width:32px;height:32px;flex:none}
@@ -468,12 +468,14 @@ body.tall{background:#3f2c1b}
     <button class="btn" id="bZoom" hidden>還原大小</button>
   </div>
   <div id="guide" hidden>
-    <div class="g-row"><button class="chip" id="gMore" aria-label="引導選項">⋯</button><button class="chip" id="gMain"><span id="gIc"></span><span class="g-txt"><small id="gStep"></small><span id="gText"></span></span><b id="gNum"></b><b id="gDir"></b></button></div>
+    <div class="g-row"><button class="chip" id="gMore" aria-label="引導選項">⋯</button><button class="chip" id="gHelp" hidden>脫困</button><button class="chip" id="gMain"><span id="gIc"></span><span class="g-txt"><small id="gStep"></small><span id="gText"></span></span><b id="gNum"></b><b id="gDir"></b></button></div>
     <div class="chip" id="gMenu" hidden><button class="btn" id="gSkip">跳過這步</button><button class="btn" id="gAll">跳過全部</button><button class="btn" id="gFree">脫困</button></div>
   </div>
 </div>
 
 <div class="ab act" id="deskAct" data-k="dig" aria-hidden="true"><i class="pi pi-dig"></i><i class="pi pi-attack"></i><i class="pi pi-interact"></i><i class="pi pi-eat"></i><img class="act-b" alt="" hidden><b>J</b></div>
+<div class="ab desk-key" id="deskPut" aria-hidden="true"><i class="pi pi-place"></i><b>K</b></div>
+<div class="ab desk-key" id="deskJump" aria-hidden="true"><i class="pi pi-jump"></i><b>空白鍵</b></div>
 <div id="growPop" hidden></div>
 <div id="itemname" class="chip"></div>
 <div id="hotbar"></div>
@@ -2680,7 +2682,7 @@ function newGame(sd) {
   clearFloatingRock(1, W - 2); settleSand(); settleGrass(1, W - 2, YMIN + 1, H - 2, false); settleObjects(1, W - 2, YMIN + 1, H - 2); /* the cave and tunnel are dug: tidy the ground again */
   firstTree();
   for (const k in seenMaps) delete seenMaps[k];
-  respawn(); buildAllShops(); guide = freshGuide(false); /* it starts as soon as your sprout is ready */ wear = {}; player.food = 7; renderEra(); renderGrow(); // a little hungry, so the guide can teach eating
+  respawn(); buildAllShops(); guide = freshGuide(false); /* it starts as soon as your sprout is ready */ wear = {}; player.food = 7; foodT = starveT = 0; G.step = null; G.at = G.goal = G.way = null; G.idle = 0; G.help = false; treeAt = null; bagAll = false; renderFood(); renderHearts(); renderEra(); renderGrow(); // a little hungry, so the guide can teach eating
 }
 // trees: a straight trunk under a full round crown, or a pine with stacked layers that widen towards the bottom
 function treeFits(x, s, pine) { // keep crowns clear of hillsides so they never grow cut off
@@ -2786,7 +2788,7 @@ function removeTree(tx, by) { /* the trunk, its branches and the leaves that are
     const id = get(x, y); if (!(id === LOG || LEAFY(id))) continue; if (x !== tx && !mine(x)) continue;
     world[k] = A; stack.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]); }
 }
-const overHome = (xa, xb) => !!homeCave && xb >= homeCave.x0 - 2 && xa <= homeCave.x1 + 2; /* nothing gets built over the starting cave and its way out */
+const overHome = (xa, xb) => !!homeCave && xb >= homeCave.x0 - 2 && xa <= homeCave.x1 + 2 || !!homeCave && !!homeCave.exit && xb >= homeCave.exit[0] - (homeCave.exit[2] < 0 ? 20 : 2) && xa <= homeCave.exit[0] + (homeCave.exit[2] > 0 ? 20 : 2); /* nothing gets built over the starting cave, its way out or the first tree */
 const inStartArea = (x, y) => !!homeCave && x >= homeCave.x0 - 3 && x <= homeCave.x1 + 3 && y >= (homeCave.top ?? homeCave.y0 - 32) && y <= homeCave.y1 + 4; /* the starting cave and its tunnel */
 function clearFloatingRock(xa, xb) { /* a small lump of solid blocks resting on nothing (the cave tunnel dug out its ground) is taken away */
   const solid = id => isSolid(id) && !TREEISH(id) && id !== WATER;
@@ -2846,17 +2848,21 @@ function clearMouth(xa, xb) { /* old pillars left hanging where the tunnel comes
   for (let n = 0; n < 6; n++) for (let x = xa; x <= xb; x++) { let y = 2; while (y < H - 3 && !full(x, y)) y++; if (bg[idx(x, y)] && !isSolid(get(x, y)) && !full(x - 1, y) && !full(x + 1, y)) bg[idx(x, y)] = 0; }
   treeMemo.clear(); for (let x = xa; x <= xb; x++) calcSky(x);
 }
-function firstTree() { /* there is always a tree within a short, easy walk of the cave mouth */
-  if (!homeCave || !homeCave.exit) return; const [ex, , d] = homeCave.exit, spots = [], prop = id => id === CACTUS || NAMES[id] === '青苔石';
-  for (let i = -2; i < 22; i++) { const x = ex + d * i; if (x < 2 || x > W - 3) continue; for (let c = sky[x] - 1; get(x, c) === CACTUS; c--) world[idx(x, c)] = A; if (!prop(get(x, sky[x]))) continue; let y = sky[x]; while (prop(get(x, y)) && y < sky[x] + 7) world[idx(x, y++)] = A; calcSky(x); } /* no cactus or standing stone in the way */
-  let h = sky[clamp(ex + d, 1, W - 2)];
-  for (let i = 1; i < 26; i++) { const x = ex + d * i; if (x < 8 || x > W - 9) break; let s = sky[x]; const top = get(x, s);
-    if (h - s > 2 && h - s < 10 && [GRASS, DIRT, SAND, SANDSTONE, STONE, SNOWGRASS, SWAMPGRASS].includes(top)) { if ([FLOWER, CACTUS].includes(get(x, s - 1))) world[idx(x, s - 1)] = A; for (let y = s; y < h - 2; y++) world[idx(x, y)] = bg[idx(x, y)] = A; if (get(x, h - 2) === DIRT && top !== DIRT) world[idx(x, h - 2)] = top === SNOWGRASS || top === SWAMPGRASS ? top : GRASS; calcSky(x); s = sky[x]; } /* a wall too high to jump becomes steps */
-    if (h - s > 2 || s - h > 6 || get(x, s) === WATER) { if (get(x, s - 1) === LOG || get(x, s) === LOG) return; break; } h = s;
-    for (let y = s - 2; y <= s; y++) if (get(x, y) === LOG && treeLog(x, y)) return;
-    if (i > 4 && get(x, s - 1) !== CACTUS && [-1, 1].every(q => Math.abs(sky[x + q] - s) < 2 && get(x + q, sky[x + q]) !== WATER)) spots.push([x, s, Math.abs(i - 10) + (treeFits(x, s, false) ? 0 : 30) + (sky[x - 1] === s && sky[x + 1] === s ? 0 : 8)]); }
-  if (!spots.length) return; spots.sort((a, b) => a[2] - b[2]); const [x, s] = spots[0];
-  for (let q = -1; q <= 1; q++) { const t = sky[x + q], snow = get(x + q, t) === SNOWGRASS; world[idx(x + q, t)] = q ? snow ? SNOWGRASS : GRASS : DIRT; for (let y = t + 1; y <= s + 2; y++) world[idx(x + q, y)] = DIRT; }
+function firstTree() { /* from the cave mouth: fourteen easy steps, never more than two blocks up or down at a time, and always a tree on the way */
+  if (!homeCave || !homeCave.exit) return; const [ex, ey, d] = homeCave.exit, soil = [GRASS, DIRT, SNOWGRASS, SWAMPGRASS]; let h = ey + 1, tree = null; const spots = [];
+  for (let i = 0, x = Math.floor(spawn.x) + 6 * d, f0 = homeCave.y1 - 3; i < 60 && (ex - x) * d > 0; i++, x += d) { const f = f0 - (i >> 1); for (let y = f - 3; y < f; y++) if (isSolid(get(x, y)) && !TREEISH(get(x, y))) world[idx(x, y)] = A; if (!isSolid(get(x, f))) { world[idx(x, f)] = STONE; wm[idx(x, f)] = 0; } calcSky(x); } /* the slope out is always open */
+  for (let i = -2; i <= 0; i++) { const x = ex + d * i, f = ey + 1 + Math.ceil(-i / 2); for (let y = i < 0 ? f - 4 : Math.min(sky[x], f - 4); y < f; y++) if (isSolid(get(x, y)) && !TREEISH(get(x, y))) { world[idx(x, y)] = A; if (y < f - 3) bg[idx(x, y)] = A; } calcSky(x); } /* no stray stone in the mouth of the tunnel */
+  for (let i = 0; i <= 14; i++) { const x = ex + d * i; if (x < 8 || x > W - 9) break; let s = sky[x]; const kinds = [GRASS, SNOWGRASS, SWAMPGRASS], skin = kinds.includes(get(x, s)) ? get(x, s) : [SAND, SANDSTONE].includes(get(x, s)) ? SAND : kinds.find(k => k === get(x - d, sky[x - d])) || GRASS;
+    const t = clamp(s, h - (i > 1 ? 1 : 0) - 1, h + (i > 1 ? 1 : 0) + 1), wet = get(x, s) === WATER || get(x, t) === WATER || get(x, t - 1) === WATER;
+    if (t !== s || wet) { for (let y = Math.min(s, t) - 1; y <= t; y++) if (get(x, y) === LOG) { removeTree(x, y); break; }
+      for (let y = Math.min(s, t) - 3; y < t; y++) { const k = idx(x, y); if (y > 1 && ![LOG, LEAF, NEEDLE].includes(world[k])) { world[k] = bg[k] = A; wm[k] = 0; delete chests[x + ',' + y]; } } /* too high: cut down */
+      for (let y = t; y < H - 3; y++) { const k = idx(x, y), id = world[k]; if (y > t && isSolid(id) && id !== SAND) break; if (y === t && s === t && !wet) continue; world[k] = y === t ? skin === SAND ? SANDSTONE : skin : skin === SAND ? SANDSTONE : DIRT; wm[k] = 0; } /* too low or wet: filled up */
+      calcSky(x); s = sky[x]; }
+    for (let y = s; y < s + 9; y++) if (get(x, y) === SAND) world[idx(x, y)] = SANDSTONE; /* this sand never runs away */
+    for (let y = s - 1; y > s - 12 && y > YMIN + 1; y--) if (get(x, y) === CACTUS) world[idx(x, y)] = A;
+    h = s; if (i > 3 && !tree && get(x, s - 1) === LOG && soil.includes(get(x, s))) tree = [x, s]; if (i > 4 && i < 14) spots.push([x, s, Math.abs(i - 9)]); }
+  treeMemo.clear(); if (tree && treeLog(tree[0], tree[1] - 1) || !spots.length) return; spots.sort((a, b) => (treeFits(a[0], a[1], false) ? 0 : 30) + a[2] - (treeFits(b[0], b[1], false) ? 0 : 30) - b[2]); const [x, s] = spots[0], snow = get(x, s) === SNOWGRASS;
+  for (let q = -1; q <= 1; q++) { const t = sky[x + q]; world[idx(x + q, t)] = q ? snow ? SNOWGRASS : GRASS : DIRT; for (let y = t + 1; y <= s + 2; y++) world[idx(x + q, y)] = DIRT; }
   world[idx(x, s - 1)] = A; growTree(x, s, false, rng(x * 977 + 5)); treeMemo.clear(); for (let q = x - 6; q <= x + 6; q++) if (q > 0 && q < W) calcSky(q);
 }
 function makeStarterCave() {
@@ -2867,7 +2873,8 @@ function makeStarterCave() {
       if (xx < 2 || xx > W - 3) { n += 40; continue; }
       for (let yy = Math.max(2, ground(xx) - 3); yy <= fl + 3; yy++) if (get(xx, yy) === WATER) n++;
     }
-    return n;
+    let i = 0, xx = cx + d * 6, fy = fl; for (; i < 60 && fy - 2 >= ground(clamp(xx, 1, W - 2)); i++, xx += d) if (i % 2) fy--; /* a short way out, with room for the first tree */
+    return n + Math.max(0, i - 24) * 4 + (xx + d * 18 < 9 || xx + d * 18 > W - 10 ? 300 : 0);
   };
   let best = null;
   for (const off of [0, 8, -8, 16, -16, 24, -24, 36, -36, 50, -50]) {
@@ -2989,7 +2996,7 @@ function load(src) {
     guide = d.guide ? Object.assign(freshGuide(false), d.guide) : freshGuide(false); // older saves: the guide can be turned on from the help screen
     if ((d.guide ? d.guide.v || 1 : 1) < 14) { /* the older, longer guide: go on from what you have already done */
       if (guide.on && !guide.asked) guide.on = false; if (guide.i >= 20 || era > 0) guide.i = GUIDE.length; else { if (guide.i > 2) guide.flags.moved = guide.flags.jumped = guide.flags.swung = 1; guide.i = 0; guide.quiet = 1; } guide.v = 14; guide.path = null; if (guide.done) guide.i = GUIDE.length; }
-    G.step = null; G.at = null;
+    G.step = null; G.at = G.goal = G.way = null;
     if (!d.benchV) { addItem(WORKBENCH, 1); setTimeout(() => toast('合成改了！簡單的東西在背包裡做，其他的要用工作台：送你一個，放在地上就能用'), 3000); }
     if ((d.feetV || 0) < 3 && planet === 'earth') fixTreeFeet();
     if ((d.feetV || 0) < 6 && planet === 'earth' && homeCave) { clearFloatingRock(homeCave.x0 - 30, homeCave.x1 + 30); mendTrees(homeCave.x0 - 30, homeCave.x1 + 30); } /* near the start: floating stone goes, trees get their crowns back */ /* bare trunks near the start get their crowns back */
@@ -3028,10 +3035,14 @@ function nearBlock(ids, rx = 45, ry = 24) { /* the nearest block of these kinds 
   const px = Math.floor(player.x + .4), py = Math.floor(player.y + .7); let b = null, bd = 1e9;
   for (let y = Math.max(YMIN, py - ry); y <= Math.min(H - 1, py + ry); y++) for (let x = Math.max(1, px - rx); x <= Math.min(W - 2, px + rx); x++) if (ids.includes(world[idx(x, y)])) { const d = Math.abs(x - px) + Math.abs(y - py) * 1.5; if (d < bd) { bd = d; b = { x, y }; } } return b;
 }
-function nearTree() { /* the foot of the nearest tree, outside the starting cave */
-  const px = Math.floor(player.x + .4), ex = guide.exit, from = ex && underHome() ? ex[0] : px; let b = null, bd = 1e9;
-  for (let x = Math.max(2, from - 110); x <= Math.min(W - 3, from + 110); x++) for (let y = Math.max(YMIN + 1, sky[x] - 4); y < sky[x] + 6; y++) if (get(x, y) === LOG && ![LOG, LEAF, NEEDLE].includes(get(x, y + 1)) && isSolid(get(x, y + 1)) && treeLog(x, y)) { const back = ex && (x - ex[0]) * (ex[2] || 1) < -2 ? 60 : 0, d = Math.abs(x - from) + back; if (d < bd) { bd = d; b = { x, y }; } break; }
-  return b;
+let treeAt = null;
+function nearTree() { /* the foot of the nearest tree you can really walk to */
+  if (treeAt && get(treeAt.x, treeAt.y) === LOG && performance.now() - treeAt.t < 4000) return treeAt; const L = treeList(); let b = null; for (const q of L.slice(0, 5)) { const R = findWay(q); if (R && R.ok && (!b || R.path.length < b.n)) b = { x: q.x, y: q.y, n: R.path.length }; } if (!b) b = L[0]; treeAt = b ? { x: b.x, y: b.y, t: performance.now() } : null; return treeAt;
+}
+function treeList() {
+  const px = Math.floor(player.x + .4), ex = guide.exit, from = ex && underHome() ? ex[0] : px, L = [];
+  for (let x = Math.max(2, from - 110); x <= Math.min(W - 3, from + 110); x++) for (let y = Math.max(YMIN + 1, sky[x] - 4); y < sky[x] + 6; y++) if (get(x, y) === LOG && ![LOG, LEAF, NEEDLE].includes(get(x, y + 1)) && isSolid(get(x, y + 1)) && treeLog(x, y)) { const back = ex && (x - ex[0]) * (ex[2] || 1) < -2 ? 60 : 0; L.push({ x, y, d: Math.abs(x - from) + back }); break; }
+  return L.sort((a, b) => a.d - b.d);
 }
 function nearStone(ids = [STONE]) { /* the first one you come to when you walk through open air; else the nearest one with a bare side */
   const px = Math.floor(player.x + .4), py = Math.floor(player.y + .7), RX = 44, RY = 20, w = RX * 2 + 1, seen = new Uint8Array(w * (RY * 2 + 1)), q = [[px, py]]; seen[RY * w + RX] = 1;
@@ -3041,8 +3052,27 @@ function nearStone(ids = [STONE]) { /* the first one you come to when you walk t
   return b;
 }
 const underHome = () => { const ex = guide.exit, px = player.x + .4; return !!ex && !!homeCave && planet === 'earth' && px > homeCave.x0 && px < homeCave.x1 && (px - ex[0]) * ex[2] < 0 && (player.y + player.h > sky[Math.floor(px)] + 2 || Math.abs(px - ex[0]) < 9 && player.y + player.h > ex[1] + .5); };
-const caveSide = a => { const ex = guide.exit; return !!ex && !!homeCave && a.x > homeCave.x0 && a.x < homeCave.x1 && (a.x - ex[0]) * ex[2] < 0 && a.y > sky[clamp(Math.floor(a.x), 0, W - 1)] + 1; };
-const routed = a => { if (!a || !guide.exit || !homeCave || Math.hypot(a.x - player.x, a.y - player.y) < 7) return a; const inside = underHome(), goal = caveSide(a); if (inside === goal) return a; const [x, y, d] = guide.exit, o = clamp(inside ? x + d : x - d * 3, 1, W - 2); let yy = y - 6; while (yy < y + 6 && !walkSolid(o, yy + 1)) yy++; return { x: o, y: yy, via: 1 }; }; /* in or out of the cave: first to its mouth */
+/* ---------- the way there: over ground you can really walk, two blocks up at most, small gaps jumped ---------- */
+function findWay(a, near = 1) {
+  const p = player, sx = Math.floor(p.x + p.w / 2); let sy = Math.floor(p.y + p.h - .1); const gx = Math.floor(a.x), gy = Math.floor(a.y);
+  const X0 = Math.max(1, Math.min(sx, gx) - 26), X1 = Math.min(W - 2, Math.max(sx, gx) + 26), Y0 = Math.max(YMIN + 3, Math.min(sy, gy) - 18), Y1 = Math.min(H - 3, Math.max(sy, gy) + 18), w = X1 - X0 + 1, h = Y1 - Y0 + 1; if (w * h > 30000 || sx < X0 || sx > X1) return null;
+  const sol = walkSolid, wet = (x, y) => { const v = get(x, y); return v === LADDER || v === WATER; }, free = (x, y) => !sol(x, y) && !sol(x, y - 1), stand = (x, y) => sol(x, y + 1) || wet(x, y), at = (x, y) => (y - Y0) * w + x - X0;
+  while (sy < Y1 && !stand(sx, sy)) sy++; const dist = new Int32Array(w * h).fill(1e9), from = new Int32Array(w * h).fill(-1), B = [[at(sx, sy)]]; dist[at(sx, sy)] = 0; let end = -1, best = at(sx, sy), bd = 1e9;
+  const go = (k, x, y, c) => { if (x < X0 || x > X1 || y < Y0 || y > Y1) return; const n = at(x, y), d = dist[k] + c; if (d >= dist[n]) return; dist[n] = d; from[n] = k; (B[d] = B[d] || []).push(n); };
+  for (let c = 0; c < B.length && end < 0; c++) { const L = B[c]; if (!L) continue; for (const k of L) { if (dist[k] !== c) continue; const x = k % w + X0, y = Math.floor(k / w) + Y0, far = Math.abs(x - gx) + Math.abs(y - gy) * 1.2;
+      if (Math.abs(x - gx) <= near && y - gy <= 3 && gy - y <= 2) { end = k; break; } if (far < bd) { bd = far; best = k; }
+      if (wet(x, y)) { if (!sol(x, y - 1)) go(k, x, y - 1, 6); if (!sol(x, y + 1)) go(k, x, y + 1, 1); }
+      for (const d of [1, -1]) { const n = x + d;
+        if (free(n, y)) { let f = y; while (f < Y1 && !stand(n, f)) f++; if (f < Y1) go(k, n, f, 1 + (f - y > 5 ? 25 : f - y > 2 ? 3 : 0));
+          for (let j = 2; j <= 3; j++) { const m = x + d * j; if (!free(m, y) || sol(m, y - 2) || sol(x, y - 2)) break; if (!stand(n, y) && stand(m, y)) { go(k, m, y, j + 2); break; } } }
+        else if (free(n, y - 1) && !sol(x, y - 2)) go(k, n, y - 1, 2); else if (free(n, y - 2) && !sol(x, y - 2) && !sol(x, y - 3)) go(k, n, y - 2, 3); } } }
+  const ok = end >= 0, path = []; for (let k = ok ? end : best; k >= 0; k = from[k]) path.push([k % w + X0, Math.floor(k / w) + Y0]); return { ok, path: path.reverse(), left: bd };
+}
+function routed(a) { /* the next point on that way; the goal itself once it is close */
+  G.way = null; if (!a) return a; const R = findWay(a); if (!R || R.path.length < 3 || !R.ok && R.left > Math.abs(a.x - player.x) + Math.abs(a.y - player.y) - 4) return a; const P = R.path; G.way = P; G.left = P.length + (R.ok ? 0 : Math.round(R.left)); let i = 1, d = 0, run = 0;
+  for (; i < P.length; i++) { const q = Math.sign(P[i][0] - P[i - 1][0]); if (q && d && q !== d) { if (run > 2) break; run = 0; } if (q) { d = q; run++; } if (run >= 7) break; } /* up to seven steps ahead, or to where the way turns back */
+  if (i >= P.length - 1 && R.ok) return a; const [x, y] = P[Math.min(i, P.length - 1) - (i < P.length && run < 7 ? 1 : 0)]; return { x, y, via: 1 };
+}
 const atFire = () => nearBlock([CAMPFIRE, CAMPFIRE_OFF], 90, 50);
 const atBench = () => nearBlock([WORKBENCH], 90, 40);
 const wants = (id, key) => inHand(id) ? key : 'slot:' + id; /* first pick it in the quick bar, then press the button */
@@ -3051,8 +3081,8 @@ const GUIDE = [
   { ic: () => guide.flags.dug ? 'pi-place' : 'pi-dig', t: () => guide.flags.dug ? ['把土放回洞裡', '按 K 把土放回洞裡'] : ['按住大按鈕挖一格土', '按住 J 挖一格土'], n: () => [(guide.flags.dug ? 1 : 0) + (guide.flags.dug && guide.flags.put ? 1 : 0), 2], btn: () => guide.flags.dug ? 'tPut' : 'tAct', only: c => c.k === 'foe' || c.k === 'dig' && c.row !== 'easy', at: () => { if (guide.flags.dug) return guide.hole && get(...guide.hole) === A ? { x: guide.hole[0], y: guide.hole[1] } : null; const c = ACT.list.find(q => q.k === 'dig' && !q.hard); return c ? { x: c.x, y: c.y } : null; }, r: [I_APPLE, 1] },
   { ic: () => guide.flags.torch ? CAMPFIRE : TORCH, t: () => guide.flags.torch ? ['看看營火還能燒多久', '按 E 看看營火'] : ['拿起火把', '按 J 拿起火把'], n: () => [(guide.flags.torch ? 1 : 0) + (guide.flags.fire ? 1 : 0), 2], btn: () => 'tAct', at: () => guide.flags.torch ? atFire() : nearBlock([TORCH], 60, 40), r: [I_APPLE, 1] },
   { ic: I_APPLE, t: ['拿著蘋果，按大按鈕吃', '拿著蘋果，按 J 吃'], ok: () => dex.foods.length > 0 || player.food >= 10, btn: () => { const f = heldNow(); return f && FOOD[f] ? 'tAct' : 'slot:' + (inv[I_APPLE] > 0 ? I_APPLE : bestBite()); }, first: c => c.k === 'eat', r: [I_APPLE, 1] },
-  { ic: 'arrow', t: () => { const s = guide.exit ? sideOf({ x: guide.exit[0] }) : '外'; return [`往${s}走，跳上坡道出洞`, `往${s}走，跳上坡道出洞`]; }, ok: () => gGot(LOG) > 0 || !!guide.exit && !underHome() && Math.abs(player.x - guide.exit[0]) < 12 || !guide.exit, at: () => guide.exit ? { x: guide.exit[0], y: guide.exit[1] } : null, r: [I_APPLE, 1] },
-  { ic: LOG, t: () => { const s = sideOf(G.at); return [`往${s}走到樹旁`, `往${s}走到樹旁`]; }, ok: () => { if (gGot(LOG) > 0) return true; const a = nearTree(); return !!a && Math.abs(a.x + .5 - player.x - .3) < 3 && Math.abs(a.y - player.y) < 6; }, at: nearTree, r: [I_APPLE, 1] },
+  { ic: 'arrow', t: () => { const s = sideOf(G.at || guide.exit && { x: guide.exit[0] }); return [`往${s}走，跳上坡道出洞`, `往${s}走，跳上坡道出洞`]; }, ok: () => gGot(LOG) > 0 || !!guide.exit && !underHome() && Math.abs(player.x - guide.exit[0]) < 12 || !guide.exit, at: () => { if (!guide.exit) return null; const x = clamp(guide.exit[0] + guide.exit[2] * 2, 1, W - 2); return { x, y: sky[x] - 1 }; }, r: [I_APPLE, 1] },
+  { ic: LOG, t: () => { const s = sideOf(G.at || nearTree()), t = `往${s}走到樹旁`; return [t, t]; }, ok: () => { if (gGot(LOG) > 0) return true; const a = nearTree(); return !!a && Math.abs(a.x + .5 - player.x - .3) < 3 && Math.abs(a.y - player.y) < 6; }, at: nearTree, r: [I_APPLE, 1] },
   { ic: LOG, t: ['對著樹幹按住大按鈕', '對著樹幹按住 J'], n: () => [gGot(LOG), 3], btn: () => 'tAct', at: nearTree, r: [LOG, 6] },
   { ic: PLANK, t: ['點這裡，做木板', '點這裡，做木板'], ok: () => dex.crafted.includes(PLANK), make: PLANK, r: [LOG, 4] },
   { ic: WORKBENCH, t: ['點這裡，做工作台', '點這裡，做工作台'], ok: () => dex.crafted.includes(WORKBENCH) || !!guide.placed[WORKBENCH], make: WORKBENCH, r: [PLANK, 4] },
@@ -3104,32 +3134,35 @@ function guideProgress(s) { if (s.n) { const [c, m] = s.n(); return [Math.min(c,
 const wantId = s => G.nb === 'make' ? WORKBENCH : s.make;
 const stepText = s => { if (G.nb) return G.nb === 'make' ? '點這裡，做工作台' : touchNow() ? '選工作台，放在面前' : '選工作台，按 K 放在面前'; const t = typeof s.t === 'function' ? s.t() : s.t; return Array.isArray(t) ? t[touchNow() ? 0 : 1] : t; };
 const touchNow = () => document.body.classList.contains('touch'); /* playing with fingers right now (the on-screen buttons are showing) */
-const G = { nb: '', at: null, t: 0, tick: 0, idle: 0, best: 1e9, help: false, show: 0, step: null, c: 0, flash: 0, pit: 0, tips: 0 };
+const G = { nb: '', at: null, goal: null, way: null, left: 0, t: 0, tick: 0, idle: 0, best: 1e9, help: false, show: 0, step: null, c: 0, flash: 0, pit: 0, tips: 0 };
 function keepReady(id) { /* what this step needs is always in the quick bar */
   const i = hot.indexOf(id); if (i < QUICK || !(inv[id] > 0)) return; let j = hot.slice(0, QUICK).indexOf(null); if (j < 0) j = sel === QUICK - 1 ? QUICK - 2 : QUICK - 1; [hot[i], hot[j]] = [hot[j], hot[i]]; renderHotbar();
 }
-function stepStart(s) { G.step = s; G.c = 0; G.at = null; G.nb = ''; G.t = 0; G.tick = 0; G.idle = 0; G.best = 1e9; G.help = false; G.show = 7; guideLast = ''; document.getElementById('gMenu').hidden = true; }
+function stepStart(s) { G.step = s; G.c = 0; G.at = G.goal = G.way = null; G.nb = ''; G.t = 0; G.tick = 0; G.idle = 0; G.best = 1e9; G.help = false; G.show = 7; guideLast = ''; document.getElementById('gMenu').hidden = true; }
+function lesson() { /* two short picture lessons early on */
+  const f = guide.flags; if (guide.i >= 2 && !f.l_save) { f.l_save = 1; setTimeout(() => iconTip('save', '每完成一步都會自動存檔'), 900); } else if (guide.i >= 3 && !f.l_night) { f.l_night = 1; setTimeout(() => iconTip('moon', '天黑了就回到營火旁', CAMPFIRE), 1200); }
+}
 function giveStep(s) { const [id, n] = eraItem(s.r[0], s.r[1]); addItem(id, n); }
 function updateGuide(dt) {
-  if (!guide.on || guide.done) { if (G.step) { G.step = null; G.at = null; renderGuide(); } return; }
+  if (!guide.on || guide.done) { if (G.step) { G.step = null; G.at = G.goal = G.way = null; renderGuide(); } return; }
   guideMoveCheck(); if (time % DAY > DAY * .06 && time % DAY < DAY * .12 && guide.flags.dusk) { guide.flags.dawn = 1; } if (time % DAY > DAY * .6 && time % DAY < DAY * .9) guide.flags.dusk = 1;
   G.show = Math.max(0, G.show - dt); G.idle += dt; G.tick -= dt; if (G.tick > 0) return; G.tick = .25;
   let s = guideStep(), did = 0; const early = learning();
   while (s && stepDone(s) && guide.i < GUIDE.length) { /* things already done count too: straight on to what is still new */
-    if (!guide.quiet) { giveStep(s); addXp(5); did++; } guide.i++; guide.base.placed = stats.placed || 0; if (guide.i === 4) setTimeout(() => iconTip('pi-menu', '遊戲會自動存檔'), 1500);
+    if (!guide.quiet) { giveStep(s); addXp(5); did++; } guide.i++; guide.base.placed = stats.placed || 0; lesson();
     if (guide.i >= GUIDE.length) { sfx('ach'); if (!anyModal()) openGoals(); } s = guideStep(); }
   guide.quiet = 0; if (gGot(TORCH) > 0) guide.flags.torch = 1;
   if (G.step && !did && guide.path && s !== G.step && stepDone(G.step)) { guide.flags['g_' + guide.path + GOALS[guide.path].list.indexOf(G.step)] = 1; giveStep(G.step); addXp(5); did = 1; }
   if (did && early && anyModal() && document.getElementById('goalModal').hidden) { const q = s; setTimeout(() => { if (guideStep() !== q || bagModal.hidden && craftModal.hidden) return; if (!q || !q.make || document.querySelector('.modal:not([hidden]) .want') === null && !openStep(q)) closeModals(); }, 700); } /* made it: back to the world by itself */
   if (did) { sfx('craft'); burst(player.x + player.w / 2, player.y, '#ffd34d', 14, 'sparkle'); const el = document.getElementById('guide'); el.classList.remove('ok'); void el.offsetWidth; el.classList.add('ok'); save(); }
   if (guide.i >= GUIDE.length && !s) { const left = Object.keys(GOALS).filter(goalLeft); if (!left.length && era >= 2) guide.done = true; else if (left.length && !anyModal() && player.hp > 0 && !mobs.some(m => foeNear(m) && mobGap(m) < 8)) openGoals(); }
-  if (s !== G.step) { if (s) stepStart(s); else { G.step = null; G.at = null; } markWant(true); }
+  if (s !== G.step) { if (s) stepStart(s); else { G.step = null; G.at = G.goal = G.way = null; } markWant(true); }
   if (s) {
     const [c] = guideProgress(s); if (c !== G.c) { G.c = c; G.idle = 0; G.help = false; G.show = 5; G.best = 1e9; G.t = 0; }
-    if ((G.t -= .25) <= 0) { G.t = .75; const a = s.at ? s.at() : null; G.at = s.make && nearBench() ? null : routed(a); if (s.hold) keepReady(s.hold); const nb = s.make && s.make !== WORKBENCH && !HAND.has(s.make) && !nearBench() && !G.at ? inv[WORKBENCH] > 0 ? 'put' : 'make' : ''; if (nb !== G.nb) { G.nb = nb; G.show = 7; } if (nb === 'put') keepReady(WORKBENCH); /* the bench was packed up: put it down first */ }
+    if ((G.t -= .25) <= 0) { G.t = .75; const a = s.at ? s.at() : null; G.goal = s.make && nearBench() ? null : a; G.at = routed(G.goal); if (G.way && planet === 'earth') { const sn = seenArr(); for (const [wx, wy] of [...G.way, [G.goal.x, G.goal.y]]) for (let dy = -3; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { const mx = wx + dx, my = wy + dy; if (mx >= 0 && mx < W && my >= 0 && my < H) sn[my * W + mx] = 1; } } /* the way and its goal show on the map */ if (s.hold) keepReady(s.hold); const nb = s.make && s.make !== WORKBENCH && !HAND.has(s.make) && !nearBench() && !G.at ? inv[WORKBENCH] > 0 ? 'put' : 'make' : ''; if (nb !== G.nb) { G.nb = nb; G.show = 7; } if (nb === 'put') keepReady(WORKBENCH); /* the bench was packed up: put it down first */ }
     if ((s === GUIDE[1] && guide.flags.dug || s === GUIDE[15]) && !(heldNow() && placeable(heldNow()) && isSolid(heldNow()))) { const j = hot.findIndex((id, q) => q < QUICK && id && inv[id] > 0 && placeable(id) && isSolid(id)); if (j >= 0) select(j); }
-    if (G.at) { const d = Math.abs(G.at.x + .5 - player.x) + Math.abs(G.at.y - player.y); if (d < G.best - 1.5) { G.best = d; G.idle = Math.min(G.idle, 5); } }
-    if (G.idle > 30 && !G.help && !anyModal()) { G.help = true; G.show = 12; }
+    if (G.at) { const d = G.way ? G.left : Math.abs(G.goal.x + .5 - player.x) + Math.abs(G.goal.y - player.y); if (d < G.best - 1.5) { G.best = d; G.idle = Math.min(G.idle, 5); } }
+    if (G.idle > 30 && !anyModal()) { G.idle = 0; G.help = true; G.show = 12; if (G.at) iconTip('arrow', `往${sideOf(G.at)}，跟著黃點走`); else if (hintEl) iconTip('pi-interact', '按發亮的地方'); else iconTip(typeof s.ic === 'function' ? s.ic() : s.ic, stepText(s)); }
   }
   if ((G.tips -= .25) <= 0) { G.tips = 1; showTips(); }
   renderGuide();
@@ -3139,33 +3172,35 @@ function guideMoveCheck() { // remembers where you started, and notices once you
   if (guide.flags.moved) return; if (guide.sx == null) guide.sx = player.x; if (Math.abs(player.x - guide.sx) > .8) guide.flags.moved = 1;
 }
 /* ---------- small picture tips: each one comes up once, at the moment it is useful ---------- */
-const picOf = ic => typeof ic === 'number' ? `<img alt="" src="${icon(ic)}">` : ic === 'arrow' ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h9V4l8 8-8 8v-5H4z" fill="#ffcf4d" stroke="#5a3a1c" stroke-width="1.8" stroke-linejoin="round"/></svg>' : `<i class="pi ${ic}"></i>`;
+const picOf = ic => typeof ic === 'number' ? `<img alt="" src="${icon(ic)}">` : ic === 'arrow' ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h9V4l8 8-8 8v-5H4z" fill="#ffcf4d" stroke="#5a3a1c" stroke-width="1.8" stroke-linejoin="round"/></svg>' : ic === 'save' ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h14l4 4v14H3z" fill="#5a9ad6" stroke="#3a2614" stroke-width="1.6" stroke-linejoin="round"/><path d="M7 3h8v6H7zM6 13h12v8H6z" fill="#fff6dd" stroke="#3a2614" stroke-width="1.2"/></svg>' : ic === 'moon' ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3a9.5 9.5 0 1 0 6 13A8 8 0 0 1 15 3z" fill="#ffd96a" stroke="#3a2614" stroke-width="1.6" stroke-linejoin="round"/></svg>' : `<i class="pi ${ic}"></i>`;
 function iconTip(ic, t, ic2) { showToast(t, 5000, picOf(ic) + (ic2 ? picOf(ic2) : '')); }
 function inPit() { /* walls too high to jump on both sides */
   const p = player, ux = Math.floor(p.x + p.w / 2), fy = Math.floor(p.y + p.h - .1); if (!p.onGround || get(ux, fy) === LADDER) return false;
   return [1, -1].every(d => { let y = fy; for (let i = 1; i <= 4; i++) { let up = 0; while (up < 4 && walkSolid(ux + d * i, y - up)) up++; if (up > 2) return true; y -= up; if (!up && !walkSolid(ux + d * i, y + 1)) return false; } return false; });
 }
+const homeSide = () => { const a = planets.bed ? { x: planets.bed[0], y: planets.bed[1] } : atFire() || { x: spawn.x, y: spawn.y }, w = G.way, l = G.left, q = routed(a); G.way = w; G.left = l; return sideOf(q); };
 const TIPS = [
   { id: 'pit', when: () => (G.pit = G.step !== GUIDE[15] && inPit() ? G.pit + 1 : 0) > 5, go: () => iconTip('pi-place', touchNow() ? '搖桿往下推再放方塊，墊高腳下' : '按住 S 再按 K，墊高腳下') },
   { id: 'hungry', when: () => player.food <= 4 && bestBite(), go: () => iconTip('pi-eat', touchNow() ? '肚子餓了，按蘋果鈕吃' : '肚子餓了，拿食物按 J') },
-  { id: 'dusk', when: () => { const t = time % DAY / DAY; return t > .44 && t < .6 && planet === 'earth'; }, go: () => iconTip(CAMPFIRE, `天快黑了，往${sideOf(planets.bed ? { x: planets.bed[0] } : routed(atFire() || { x: spawn.x, y: spawn.y }))}回${planets.bed ? '家' : '營火'}旁`) },
+  { id: 'dusk', when: () => { const t = time % DAY / DAY; return t > .44 && t < .6 && planet === 'earth'; }, go: () => iconTip(CAMPFIRE, `天快黑了，往${homeSide()}回${planets.bed ? '家' : '營火'}旁`) },
   { id: 'fuel', when: () => inv[LOG] > 0 && nearBlock([CAMPFIRE, CAMPFIRE_OFF], 3, 2), go: () => iconTip(LOG, '拿原木對營火互動，可以加柴', CAMPFIRE) },
-  { id: 'foe', when: () => mobs.some(m => foeNear(m) && mobGap(m) < 6), go: () => iconTip('pi-attack', touchNow() ? '怪物靠近，按出現的劍' : '怪物靠近，按 J 攻擊') },
+  { id: 'foe', when: () => !(learning() && guide.i < 5) && mobs.some(m => foeNear(m) && mobGap(m) < 6), go: () => iconTip('pi-attack', touchNow() ? '怪物靠近，按出現的劍' : '怪物靠近，按 J 攻擊') },
   { id: 'seed', when: () => !learning() && [I_SEED, I_CSEED, I_PSEED].some(id => inv[id] > 0), go: () => iconTip(I_SEED, '拿種子對草地使用，就能種田', GRASS) },
   { id: 'folk', when: () => mobs.some(m => m.kind === 'npc' && !m.dead && mobGap(m) < 3), go: () => iconTip('pi-interact', touchNow() ? '按手掌跟村民說話' : '按 E 跟村民說話') },
   { id: 'bloom', when: () => growth === GROW.length - 1, go: () => iconTip(I_BLOSSOM, touchNow() ? '頭上開花了，在選單裡摘下來' : '頭上開花了，按 F 摘下來') },
 ];
 function showTips() { if (anyModal() || player.hp <= 0) return; for (const q of TIPS) if (!guide.flags['t_' + q.id] && q.when()) { guide.flags['t_' + q.id] = 1; q.go(); return; } }
 /* ---------- a mistake: the button shakes and the target blinks red, without a long message ---------- */
-function wrong(id) { G.flash = .7; const el = document.getElementById(touchNow() ? id : 'deskAct'); if (el) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); } }
+function wrong(id) { G.flash = .7; const el = document.getElementById(touchNow() ? id : id === 'tPut' ? 'deskPut' : 'deskAct'); if (el) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); } }
 /* ---------- the arrow in the world ---------- */
 let hintEl = null, hintKey = '';
-function pulseHint(key) { let el = null; if (key && key.startsWith('slot:')) { const i = hot.indexOf(+key.slice(5)); el = i >= 0 && i < QUICK ? hotbarEl.children[i + 1] : null; } else if (key) el = document.getElementById(key); if (el === hintEl) return; if (hintEl) hintEl.classList.remove('hint'); hintEl = el; if (el) el.classList.add('hint'); }
+function pulseHint(key) { let el = null; if (key && key.startsWith('slot:')) { const i = hot.indexOf(+key.slice(5)); el = i >= 0 && i < QUICK ? hotbarEl.children[i + 1] : null; } else if (key) el = document.getElementById(touchNow() ? key : { tAct: 'deskAct', tPut: 'deskPut', tJ: 'deskJump' }[key] || key); if (el === hintEl) return; if (hintEl) hintEl.classList.remove('hint'); hintEl = el; if (el) el.classList.add('hint'); }
 function drawArrow(x, y, a, s, hot3) { ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.beginPath(); for (const [i, [px, py]] of [[-1, -.36], [0, -.36], [0, -.85], [1, 0], [0, .85], [0, .36], [-1, .36]].entries()) ctx[i ? 'lineTo' : 'moveTo'](px * s, py * s); ctx.closePath(); ctx.lineJoin = 'round'; ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(60,36,16,.9)'; ctx.stroke(); ctx.fillStyle = hot3 ? '#ff9a3c' : '#ffcf4d'; ctx.fill(); ctx.restore(); }
 function drawGuideHint(now) {
   const s = G.step; pulseHint(anyModal() || !s ? null : G.nb === 'put' ? wants(WORKBENCH, 'tPut') : s.btn ? s.btn() : null); if (!s || !G.at || anyModal()) return;
-  const a = G.at, x = (a.x + .5 - camX) * T, y = (a.y + .5 - camY) * T, d = Math.round(Math.hypot(a.x + .5 - player.x - .36, a.y + .5 - player.y - .7)), bob = Math.sin(now * 5) * T * .1, big = G.help ? 1.35 : 1, q = T * .34 * big;
+  const a = G.at, x = (a.x + .5 - camX) * T, y = (a.y + .5 - camY) * T, d = G.way ? G.left : Math.round(Math.hypot(a.x + .5 - player.x - .36, a.y + .5 - player.y - .7)), bob = Math.sin(now * 5) * T * .1, big = G.help ? 1.35 : 1, q = T * .34 * big;
   const st = document.getElementById('status').getBoundingClientRect(), top = Math.max(st.bottom + 34, 70), low = VH * .56;
+  if (G.way) for (let i = 2; i < Math.min(G.way.length, 16); i++) { const [wx, wy] = G.way[i], k = 1 - (i - now * 5 % 4 + 8) % 4 / 4; ctx.globalAlpha = .4 + k * .6; ctx.beginPath(); ctx.arc((wx + .5 - camX) * T, (wy + .72 - camY) * T, T * (.07 + k * .05), 0, 7); ctx.fillStyle = '#ffcf4d'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(60,36,16,.8)'; ctx.stroke(); } ctx.globalAlpha = 1; /* footsteps along the way */
   if (x > T * .6 && x < VW - T * .6 && y > T * 1.6 && y < VH * .73) {
     if (!a.via) { ctx.beginPath(); const e = 2 + (Math.sin(now * 5) + 1) * 2; ctx.roundRect(x - T / 2 - e, y - T / 2 - e, T + e * 2, T + e * 2, T * .16); ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(60,36,16,.6)'; ctx.stroke(); ctx.lineWidth = 3; ctx.strokeStyle = G.help ? '#ff9a3c' : '#ffcf4d'; ctx.stroke(); }
     const c = ACT.cur, lift = c && c.x === a.x && c.y === a.y ? T * .5 : 0, up = y - T * 1.9 - lift < top + 8 || x > VW - 440 && y - T * 1.9 < 148 ? -1 : 1; /* no room above: point from below */
@@ -3177,10 +3212,10 @@ function drawGuideHint(now) {
 let guideLast = '';
 function renderGuide() {
   const el = document.getElementById('guide'), s = guideStep(); if (el.hidden !== !s) { el.hidden = !s; placeNotes(); } if (!s) { guideLast = ''; return; }
-  const [c, m] = guideProgress(s), d = G.at ? Math.round(Math.hypot(G.at.x - player.x, G.at.y - player.y)) : 0, dir = d > 2 ? Math.abs(G.at.x - player.x) > Math.abs(G.at.y - player.y) * .6 ? G.at.x < player.x ? '←' : '→' : G.at.y < player.y ? '↑' : '↓' : '', open = G.show > 0 || !!G.pin || !!s.make && !G.at, txt = stepText(s), key = [guide.i, guide.path, c, m, dir, d, open, txt, G.help].join('|'); if (key === guideLast) return; guideLast = key;
+  const [c, m] = guideProgress(s), d = !G.at ? 0 : G.way ? G.left : Math.round(Math.hypot(G.at.x - player.x, G.at.y - player.y)), dir = d > 2 ? Math.abs(G.at.x - player.x) > Math.abs(G.at.y - player.y) * .6 ? G.at.x < player.x ? '←' : '→' : G.at.y < player.y ? '↑' : '↓' : '', open = G.show > 0 || !!G.pin || !!s.make && !G.at, txt = stepText(s), key = [guide.i, guide.path, c, m, dir, d, open, txt, G.help].join('|'); if (key === guideLast) return; guideLast = key;
   const ic = document.getElementById('gIc'), pic = picOf(typeof s.ic === 'function' ? s.ic() : s.ic); if (ic._p !== pic) { ic._p = pic; ic.innerHTML = pic; }
   document.getElementById('gNum').textContent = m > 1 ? `${c}/${m}` : ''; document.getElementById('gDir').textContent = dir ? `${dir} ${d}` : ''; document.getElementById('gText').textContent = txt;
-  document.getElementById('gStep').textContent = guide.i < GUIDE.length ? `${guide.i + 1}/${GUIDE.length}` : GOALS[guide.path].name; if (el.classList.contains('open') !== open) { el.classList.toggle('open', open); placeNotes(); } el.classList.toggle('help', G.help); el.classList.toggle('tapme', !!(s.make || s.open) && !(s.at && G.at));
+  document.getElementById('gStep').textContent = guide.i < GUIDE.length ? `${guide.i + 1}/${GUIDE.length}` : GOALS[guide.path].name; if (el.classList.contains('open') !== open) { el.classList.toggle('open', open); placeNotes(); } el.classList.toggle('help', G.help); document.getElementById('gHelp').hidden = !(G.help && G.at); el.classList.toggle('tapme', !!(s.make || s.open) && !(s.at && G.at));
 }
 function openStep(s) { /* a step about making something: the capsule takes you straight there */
   if (s.open) { openDex(s.open); return true; } if (!s.make) return false; if (HAND.has(wantId(s))) { openBag('隨手合成'); markWant(true); return true; }
@@ -3200,7 +3235,7 @@ function openGoals() { /* the steps are over: choose what to do next */
   for (const k in GOALS) { const Q = GOALS[k], left = goalLeft(k), b = document.createElement('button'); b.className = 'btn goal-card'; b.disabled = !left; b.innerHTML = `${picOf(Q.ic)}<b>${Q.name}</b><small>${left ? Q.d : '都完成了'}</small>`; b.onclick = () => { guide.path = k; closeModals(); G.step = null; G.tick = 0; save(); }; box.appendChild(b); }
   document.getElementById('goalModal').hidden = false;
 }
-function stopGuide() { guide.on = false; G.step = null; G.at = null; pulseHint(null); renderGuide(); markWant(); iconTip('pi-menu', '選單裡可以再打開引導'); save(); }
+function stopGuide() { guide.on = false; G.step = null; G.at = G.goal = G.way = null; pulseHint(null); renderGuide(); markWant(); iconTip('pi-menu', '選單裡可以再打開引導'); save(); }
 function startGuide() { closeModals(); if (guide.done) { guide = freshGuide(true); if (era) guide.i = GUIDE.length; } guide.on = guide.asked = true; if (guide.i >= GUIDE.length) guide.path = null; G.step = null; G.tick = 0; G.pin = false; guideLast = ''; save(); }
 // ---------- inventory ----------
 let quietAdd = false; const gotRows = {};
@@ -3634,9 +3669,9 @@ document.getElementById('bHelp').onclick = () => { closeModals(); for (const e o
 document.getElementById('bGuide').onclick = document.getElementById('bGuide2').onclick = () => { if (guide.on && !guide.done) { closeModals(); stopGuide(); } else startGuide(); };
 document.getElementById('gMain').onclick = () => { const s = G.step; if (!s) return; if (!openStep(s)) { G.show = 7; G.tick = 0; } };
 document.getElementById('gMore').onclick = () => { const el = document.getElementById('gMenu'); el.hidden = !el.hidden; G.pin = !el.hidden; G.tick = 0; };
-document.getElementById('gSkip').onclick = () => { const s = G.step; document.getElementById('gMenu').hidden = true; G.pin = false; if (!s) return; if (guide.i < GUIDE.length) { giveStep(s); guide.i++; guide.base.placed = stats.placed || 0; if (guide.i >= GUIDE.length) openGoals(); } else guide.flags['g_' + guide.path + GOALS[guide.path].list.indexOf(s)] = 1; G.step = null; G.tick = 0; save(); };
+document.getElementById('gSkip').onclick = () => { const s = G.step; document.getElementById('gMenu').hidden = true; G.pin = false; if (!s) return; if (guide.i < GUIDE.length) { giveStep(s); guide.i++; lesson(); guide.base.placed = stats.placed || 0; if (guide.i >= GUIDE.length) openGoals(); } else guide.flags['g_' + guide.path + GOALS[guide.path].list.indexOf(s)] = 1; G.step = null; G.tick = 0; save(); };
 document.getElementById('gAll').onclick = () => { document.getElementById('gMenu').hidden = true; G.pin = false; stopGuide(); };
-document.getElementById('gFree').onclick = () => { document.getElementById('gMenu').hidden = true; G.pin = false; getFree(); };
+document.getElementById('gHelp').onclick = document.getElementById('gFree').onclick = () => { G.help = false; G.idle = 0; G.tick = 0; document.getElementById('gMenu').hidden = true; G.pin = false; getFree(); };
 document.getElementById('goalNo').onclick = () => { closeModals(); stopGuide(); };
 document.getElementById('dexModal').addEventListener('click', e => { const q = e.target.closest('[data-make]'); if (q) lookUp(+q.dataset.make); });
 for (const m of ['bagModal', 'craftModal'].map(q => document.getElementById(q))) m.addEventListener('click', e => { const q = e.target.closest('.ing.out'), r = q && q.closest('.recipe'); if (r && FOOD[r.dataset.out]) openDex('食物'); });
@@ -3677,6 +3712,7 @@ window.addEventListener('keydown', e => {
   if (k === 'f' && !anyModal()) { pickFlower(); return; }
   if (k === 'q' && !anyModal()) { const id = hot[sel]; if (id && inv[id] > 0) throwAway(id, e.shiftKey ? inv[id] : 1); else toast('手上沒有東西可以丟'); return; } // Q: throw it
   if (anyModal()) return;
+  if (k === ' ' && document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); /* the space bar only ever jumps, it never presses a button you clicked before */
   keys[k] = true;
   if (k >= '1' && k <= String(QUICK) && !e.repeat) { if (sel === +k - 1 && hot[sel] != null) emptyHand(); else select(+k - 1); }
   if ([' ', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) e.preventDefault();
@@ -4479,7 +4515,7 @@ function renderMap() {
   if (mapView === 'near') { w = 64; h = 30; x0 = clamp(Math.floor(player.x - w / 2), 0, W - w); y0 = clamp(Math.floor(player.y - h / 2), 0, H - h); }
   else { // only the part of the island you have explored, with a little margin, so it can be drawn bigger
     if (!seen) { bx0 = Math.floor(player.x) - 10; bx1 = bx0 + 20; by0 = Math.floor(player.y) - 6; by1 = by0 + 12; }
-    if (G.at && planet === 'earth') { bx0 = Math.min(bx0, G.at.x); bx1 = Math.max(bx1, G.at.x); by0 = Math.min(by0, G.at.y); by1 = Math.max(by1, G.at.y); }
+    if (G.goal && planet === 'earth') { bx0 = Math.min(bx0, G.goal.x - 1); bx1 = Math.max(bx1, G.goal.x + 1); by0 = Math.min(by0, G.goal.y - 1); by1 = Math.max(by1, G.goal.y + 1); }
     x0 = clamp(bx0 - 4, 0, W - 1); y0 = clamp(by0 - 3, 0, H - 1); w = Math.min(W, bx1 + 5) - x0; h = Math.min(H, by1 + 4) - y0;
     w = Math.max(w, 40); h = Math.max(h, 14); if (x0 + w > W) x0 = Math.max(0, W - w); if (y0 + h > H) y0 = Math.max(0, H - h);
   }
@@ -4504,7 +4540,8 @@ function renderMap() {
     if (planets.bed) house(planets.bed[0] + .4, planets.bed[1] + .4, '#d9a46a');
   }
   if (net.ready) for (const r of net.peers.values()) dot(r.dx + .36, r.dy + .7, '#5aa8e6', '#1e4a74');
-  if (G.at && inView(G.at.x, G.at.y)) { const [px, py] = at(G.at.x + .5, G.at.y + .5), q = R * 1.7; g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? q * .45 : q; g.lineTo(px + Math.cos(a) * r, py + Math.sin(a) * r); } g.closePath(); g.fillStyle = '#ffcf4d'; g.fill(); g.lineWidth = Math.max(1.5 * dpr, R * .3); g.strokeStyle = '#5a3a1c'; g.stroke(); }
+  if (G.way && planet === 'earth') { g.beginPath(); G.way.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](...at(x + .5, y + .5))); g.setLineDash([z * .9, z * .9]); g.lineWidth = Math.max(2 * dpr, z * .35); g.strokeStyle = '#ffcf4d'; g.stroke(); g.setLineDash([]); }
+  if (G.goal && planet === 'earth' && inView(G.goal.x, G.goal.y)) { const q = R * 1.7, C = at(G.goal.x + .5, G.goal.y + .5), px = clamp(C[0], q + 2, cv.width - q - 2), py = clamp(C[1], q + 2, cv.height - q - 2); g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? q * .45 : q; g.lineTo(px + Math.cos(a) * r, py + Math.sin(a) * r); } g.closePath(); g.fillStyle = '#ffcf4d'; g.fill(); g.lineWidth = Math.max(1.5 * dpr, R * .3); g.strokeStyle = '#5a3a1c'; g.stroke(); }
   dot(player.x + player.w / 2, player.y + player.h / 2, '#d9483e', '#fff6e6');
   document.getElementById('mapInfo').textContent = lastClock + `　已經走過這座${planet === 'moon' ? '月球' : '島'}的 ${Math.max(1, Math.round(seen / (W * H) * 100))}%${mapView === 'all' ? '，地圖只畫出走過的範圍' : ''}${mapKey() === 'guest' ? '（朋友的島，離開後不會保留）' : ''}`;
   for (const b of document.querySelectorAll('#mapTabs .opt')) b.classList.toggle('on', b.dataset.map === mapView);
@@ -8175,7 +8212,7 @@ function phaseName(t) { return t < .1 ? '早上' : t < .45 ? '白天' : t < .58 
 // ---------- update ----------
 let ctxOn = false, regen = 0, saveTimer = 0, jumpBuf = 0, coyote = 0;
 function update(dt) {
-  time += dt * (learning() && !netOn() ? .4 : 1); fxTick(dt); updateBombs(dt); coreHeat(dt);
+  time += dt * (learning() && !netOn() ? .2 : 1); fxTick(dt); updateBombs(dt); coreHeat(dt);
   const t = (time % DAY) / DAY, dl = dayLight(t), night = 1 - (dl - .28) / .72;
   const p = player;
   const left = keys['a'] || keys['arrowleft'], right = keys['d'] || keys['arrowright'], upAim = touchAim && PUT.by === 'key' || ACT.press && ACT.press.by === 'key', jump = keys[' '] || !upAim && (keys['w'] || keys['arrowup']), down = keys['s'] || keys['arrowdown'];

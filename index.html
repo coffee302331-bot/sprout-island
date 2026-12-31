@@ -46,7 +46,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 #top > *{pointer-events:auto}
 #status{display:flex;flex-direction:column;gap:6px}
 #hearts{font-size:22px;line-height:1.2;letter-spacing:1px;color:var(--pink);text-shadow:0 2px 0 rgba(255,255,255,.8)}
-#hearts .off{color:#d9cde0}
+#hearts .off{opacity:.9}
+.mk{width:1.050em;height:1.050em;vertical-align:-.16em;display:inline-block}
 #clock{font-size:13px;font-weight:800;color:var(--ink-soft)}
 #menu{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 
@@ -160,9 +161,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .gear-btn img{width:41px;height:41px}
 .gear-btn small{font-size:11px;font-weight:600;color:var(--ink-soft)}
 .equip-row{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:4px 0 12px;padding:10px;background:#fff;border:2px solid var(--line);border-radius:16px}
-.eq-grid{display:grid;grid-template-columns:repeat(4,56px);gap:8px}
+.eq-grid{display:grid;grid-template-columns:repeat(5,56px);gap:8px}
 .eq-grid .bslot{background:#f6f0fa;border-style:dashed}
-.eq-grid .bslot.has{border-style:solid;background:#fff4f9}
+.eq-grid .bslot.has{border-style:solid;background:#fff4f9}#shoeSlot{font:inherit;padding:0;color:inherit}
 .bslot .lbl{font-size:11px;font-weight:800;color:var(--ink-soft);pointer-events:none}
 .eq-stats{font-size:14px;font-weight:800;line-height:1.7;min-width:0}
 .eq-stats small{display:block;font-weight:600;color:var(--ink-soft);font-size:12px}
@@ -394,6 +395,14 @@ body.touch #hotbar.win{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,
   #bossBar{bottom:calc(100px + env(safe-area-inset-bottom,0px));zoom:.8}
 }
 .map-panel{width:min(1000px,100%)}
+#start{position:fixed;inset:0;z-index:39;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:12px;padding:calc(5vh + env(safe-area-inset-top,0px)) calc(16px + env(safe-area-inset-right,0px)) calc(7vh + env(safe-area-inset-bottom,0px)) calc(16px + env(safe-area-inset-left,0px));background:linear-gradient(rgba(38,24,58,.42),rgba(38,24,58,0) 45%,rgba(38,20,20,.1) 55%,rgba(38,20,20,.62))}
+#start[hidden]{display:none}
+#start h1{margin:0;font-size:clamp(60px,21vh,128px);line-height:1.1;letter-spacing:.12em;text-indent:.12em;font-weight:900;color:#fff3d2;-webkit-text-stroke:10px #4a2f18;paint-order:stroke fill;text-shadow:0 6px 0 #4a2f18,0 14px 24px rgba(30,16,40,.5)}
+.st-btns{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;width:min(760px,100%)}
+.st-btns .btn{flex:1 1 170px;max-width:300px;min-height:76px;padding:8px 14px;display:grid;align-content:center;justify-items:center;gap:3px}
+.st-btns b{font-size:22px;font-weight:900}.st-btns small{font-size:13px;font-weight:700;opacity:.85}
+#stCode{flex:0 1 150px}#stCode b{font-size:18px}
+body:has(#start:not([hidden])) :is(#top,#hotbar,#touch,#guide,#eraGoal,#saveIc,#toast,#gotFeed,#deskAct,#deskPut,#bossBar,#stickZone,.play-only){display:none!important}
 .hk{opacity:.6;font-size:.86em}
 .modal{z-index:40;padding:calc(12px + env(safe-area-inset-top,0px)) calc(12px + env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) calc(12px + env(safe-area-inset-left,0px))!important}
 .card-panel{max-height:100%!important;overflow-x:hidden!important}
@@ -492,7 +501,7 @@ body.tall{background:#3f2c1b}
 <div id="bossBar" class="chip" hidden><b id="bossName">Boss</b><span class="bar"><i id="bossHp"></i></span></div>
 
 <div id="touch" hidden>
-  <div id="stick" role="slider" aria-label="移動搖桿：往左右推走路，推到底跑步，往上下推爬梯子"><div id="stickKnob"></div></div>
+  <div id="stick" role="slider" aria-label="移動搖桿：往左右推走路，穿鞋推到底跑步，往上下推爬梯子"><div id="stickKnob"></div></div>
   <div class="tright">
     <button class="ab eat" id="tEat" hidden aria-label="吃東西"><i class="pi pi-eat"></i></button>
     <button class="ab put" id="tPut" aria-label="把手上的方塊放在面前，按住滑動可以換位置"><i class="pi pi-place"></i></button>
@@ -541,7 +550,7 @@ body.tall{background:#3f2c1b}
     <div class="keys">
       <b>A / D 或 ← →</b><span>左右移動</span>
       <b>空白鍵 / W / ↑</b><span>跳。一格高的方塊直接走過去就會跨上去</span>
-      <b>Shift</b><span>按住跑步</span>
+      <b>Shift</b><span>穿著鞋子時按住會跑步</span>
       <b>J</b><span>看情況做事：怪物靠近就攻擊，火把就拿，箱子和工作台就打開，其他就挖。按住會一直挖或一直打；同時按 W 挖上面，按 S 挖下面</span>
       <b>K</b><span>把手上的方塊放在面前半透明的位置，按住連續放。同時按 W 放上面；按 S 會墊在腳下，人跟著升高一格</span>
       <b>E</b><span>互動：打開工作台、箱子、熔爐，跟人說話、睡床、幫營火加柴、吃掉手上的食物</span>
@@ -571,7 +580,7 @@ body.tall{background:#3f2c1b}
     </div>
     <h3>手機和平板</h3>
     <div class="keys">
-      <b>搖桿</b><span>左半邊按在哪裡，搖桿就在哪裡。推到底會跑步，在梯子上往上下推就爬</span>
+      <b>搖桿</b><span>左半邊按在哪裡，搖桿就在哪裡。穿著鞋子推到底會跑步，在梯子上往上下推就爬</span>
       <b>大按鈕</b><span>圖示會變：鎬子是挖，劍是攻擊，手掌是互動，蘋果是吃。按住會一直挖或一直打；按住往左右滑可以換目標，放開就執行</span>
       <b>箭頭</b><span>跳</span>
       <b>草地方塊</b><span>放在面前半透明的位置，按住連續放，手指滑動可以換位置。搖桿往下推會墊在腳下</span>
@@ -688,7 +697,7 @@ body.tall{background:#3f2c1b}
     <div class="opt-row" id="mapTabs"><button class="opt on" data-map="all">走過的範圍</button><button class="opt" data-map="near">附近</button></div>
     <canvas id="mapCanvas" aria-label="走過的地方"></canvas>
     <p id="mapInfo"></p>
-    <div class="map-legend"><span><b style="color:#d99a1c">★</b> 引導的目標</span><span><i style="background:#d9483e"></i>你</span><span><i class="hs" style="background:#d9a46a"></i>你的床</span><span><i style="background:#e8b33a"></i>商店</span><span><i class="hs" style="background:#7fbf6a"></i>村民的家</span><span><i style="background:#5aa8e6"></i>連線的朋友</span></div>
+    <div class="map-legend"><span><svg class="mk" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500l2.900 6.100 6.600.8-4.900 4.500 1.300 6.600L12 17.200l-5.900 3.300 1.300-6.600L2.500 9.400l6.600-.8z" fill="#ffcf4d" stroke="#5a3a1c" stroke-width="1.700" stroke-linejoin="round"/></svg> 引導的目標</span><span><i style="background:#d9483e"></i>你</span><span><i class="hs" style="background:#d9a46a"></i>你的床</span><span><i style="background:#e8b33a"></i>商店</span><span><i class="hs" style="background:#7fbf6a"></i>村民的家</span><span><i style="background:#5aa8e6"></i>連線的朋友</span></div>
   </div>
 </div>
 
@@ -734,6 +743,15 @@ body.tall{background:#3f2c1b}
   </div>
 </div>
 
+<div id="start" role="dialog" aria-label="歡迎來到芽島" hidden>
+  <h1>芽島</h1>
+  <div class="st-btns">
+    <button class="btn" id="stNew"><b>新遊戲</b><small>從石器時代開始</small></button>
+    <button class="btn" id="stLoad"><b>讀取存檔</b><small id="stInfo"></small></button>
+    <button class="btn" id="stCode"><b>存檔碼</b><small>從別的裝置搬來</small></button>
+  </div>
+</div>
+
 <div class="modal" id="lookModal" hidden>
   <div class="card-panel">
     <h2>捏一個你的芽人</h2>
@@ -750,15 +768,15 @@ body.tall{background:#3f2c1b}
 <div class="modal" id="saveModal" hidden>
   <div class="card-panel" style="width:min(480px,100%)">
     <div class="panel-head"><h2>存檔</h2><button class="btn" data-close>關閉</button></div>
-    <p id="saveInfo">遊戲每 8 秒會自動存檔在這台裝置的瀏覽器裡。</p>
-    <div class="row" style="justify-content:flex-start"><button class="btn primary" id="bSaveNow">立即存檔</button><button class="btn" id="bCopySave">複製存檔碼</button></div>
+    <p id="saveInfo" class="play-only">遊戲每 8 秒會自動存檔在這台裝置的瀏覽器裡。</p>
+    <div class="row play-only" style="justify-content:flex-start"><button class="btn primary" id="bSaveNow">立即存檔</button><button class="btn" id="bCopySave">複製存檔碼</button></div>
     <h3>在別的裝置繼續玩</h3>
     <p>在原本的裝置按「複製存檔碼」，到新裝置把存檔碼貼在下面，再按「讀取存檔碼」。讀取後會取代這台裝置上的進度。</p>
     <textarea id="saveCode" rows="4" aria-label="存檔碼" placeholder="把存檔碼貼在這裡" style="width:100%;box-sizing:border-box;font:inherit;font-size:12px;border:2px solid var(--line);border-radius:12px;padding:8px;resize:vertical"></textarea>
-    <div class="row" style="justify-content:flex-start"><button class="btn" id="bLoadCode">讀取存檔碼</button></div>
-    <h3>新世界</h3>
-    <p>換一座全新的島重新開始。現在的島和背包都會被清掉。</p>
-    <div class="row" style="justify-content:flex-start"><button class="btn" id="bNew2">開一個新世界</button></div>
+    <div class="row" style="justify-content:flex-start"><button class="btn" id="bLoadCode">讀取存檔碼</button><button class="btn" id="bCopySave2" hidden>複製這裡的存檔碼</button></div>
+    <h3 class="play-only">新世界</h3>
+    <p class="play-only">換一座全新的島重新開始。現在的島和背包都會被清掉。</p>
+    <div class="row play-only" style="justify-content:flex-start"><button class="btn" id="bNew2">開一個新世界</button></div>
   </div>
 </div>
 
@@ -871,11 +889,18 @@ const GEAR = {
 const EQ_KEYS = ['head', 'body', 'weapon', 'back'], EQ_LABEL = { head: '頭盔', body: '盔甲', weapon: '武器', back: '背部' };
 let equip = { head: null, body: null, weapon: null, back: null };
 let vanity = { head: 'gear', body: 'gear', feet: 'none' };
-const BAREFOOT = .85, BAREJUMP = .88; // without shoes you're a bit slower and can't jump as high
-const SHOES = { sandal: { speed: 1, jump: 1, col: ['#b89a5a', '#d9bf7a'] }, boots: { speed: 1.12, jump: 1.03, col: ['#5a3a1e', '#7a5634'] }, sneaker: { speed: 1.25, jump: 1.08, col: ['#e8ecf2', '#ff6a4a'] }, jetboot: { speed: 1.4, jump: 1.12, col: ['#9fb4cc', '#5ff2ff'] } }; // shoes: faster walking
+const BARE = { walk: 3.2, run: 0, jump: 1.7 }; /* no shoes: walking only, blocks a second; jump = how many blocks high */
+const SHOES = { sandal: { walk: 3.6, run: 5.25, jump: 2.3, col: ['#b89a5a', '#d9bf7a'] }, boots: { walk: 3.8, run: 5.55, jump: 2.35, col: ['#5a3a1e', '#7a5634'] }, sneaker: { walk: 4, run: 6, jump: 2.4, col: ['#e8ecf2', '#ff6a4a'] }, jetboot: { walk: 4.3, run: 6.5, jump: 2.6, col: ['#9fb4cc', '#5ff2ff'] } }; // shoes: with them you can run and jump higher
 const OUTFITS = { 188: ['feet', 'sandal', '草鞋'], 189: ['feet', 'boots', '皮靴'], 190: ['feet', 'sneaker', '跑鞋'], 191: ['feet', 'jetboot', '太空靴'], 170: ['head', 'flower', '花圈'], 171: ['head', 'beret', '貝雷帽'], 172: ['head', 'cap', '鴨舌帽'], 173: ['head', 'bow', '蝴蝶結'], 174: ['body', 'hoodie', '連帽衣'], 175: ['body', 'sailor', '水手服'], 176: ['body', 'floral', '碎花衣'] };
 const OUTFIT_ID = {}; for (const id in OUTFITS) OUTFIT_ID[OUTFITS[id][1]] = +id;
 const ownOutfit = k => !OUTFIT_ID[k] || dex.crafted.includes(OUTFIT_ID[k]); // what shows on the character: the gear, nothing (your era's own clothes), or a nice outfit
+const shoeOn = () => OUTFIT_ID[vanity.feet] && ownOutfit(vanity.feet) && SHOES[vanity.feet] || null;
+const bestShoe = () => Object.keys(SHOES).filter(ownOutfit).pop() || null;
+const legs = () => shoeOn() || BARE, hopV = h => Math.sqrt(h * 80 + .11) - .33; /* the push-off that takes you h blocks up */
+const hopMax = () => Math.floor(legs().jump * (fx.jump > 0 ? 1.49 : 1) / grav() + .25); /* how high a wall you can get onto, in blocks */
+let shoeNew = false, shoeTipT = -99, shoeTips = 0;
+function shoeTip(t) { if (shoeTips >= 4 || clk - shoeTipT < 45) return; shoeTipT = clk; shoeTips++; iconTip(188, t); }
+function wearShoe(k) { vanity.feet = k; shoeNew = false; portraits.length = 0; if (k !== 'none') { shoeTips = 0; sfx('place', LEAF); } save(); }
 const playerDef = () => (equip.head ? GEAR[equip.head].def : 0) + (equip.body ? GEAR[equip.body].def : 0);
 const fx = { speed: 0, jump: 0, night: 0, str: 0, fire: 0, breath: 0 }; // potion effects: seconds left
 const playerAtk = held => (equip.weapon ? GEAR[equip.weapon].atk : held && GEAR[held] && GEAR[held].atk ? GEAR[held].atk : held === TORCH ? 2 : 1) + (fx.str > 0 ? 2 : 0); // a lit torch hits a little harder than a bare hand
@@ -1111,7 +1136,7 @@ function paint(g, id, v = 0) {
     case COAL: oreBase(g, v, 300, R([0, '#3a3a40'], [.5, '#1c1c20'], [1, '#0d0d10']), .6); speck(g, 301 + v, 6, 'rgba(200,200,220,.5)', .5, .9); break;
     case COPPER: oreBase(g, v, 400, R([0, '#7d4520'], [.5, '#b0652f'], [.85, '#d08a4c'], [1, '#e8b07a']), .6); speck(g, 401 + v, 5, '#4f9a7e', .7, 1.3); break;
     case GEM: oreBase(g, v, 500, R([0, '#8a2e60'], [.5, '#d0559a'], [1, '#ffc0e2']), .63); speck(g, 501 + v, 6, 'rgba(255,255,255,.9)', .5, 1); break;
-    case SAND: pixels(g, (x, y) => ramp(fbm(x, y, 600 + v, 4, 4, 3) * .6 + vnoise(x, y, 64, 64, 61 + v) * .45 - .05, SAND_R)); break;
+    case SAND: pixels(g, (x, y) => { const n = blendN(x, y, v, q => fbm(x, y, 600 + q, 4, 4, 3)), w = blendN(x, y, v, q => vnoise(x, y, 3, 3, 640 + q)), b = Math.sin((y * 5 + (w - .5) * 1.8) * 6.2832); return ramp(n * .6 + vnoise(x, y, 64, 64, 61 + v) * .42 - .04 + b * .045, SAND_R); }); for (let i = 0; i < [5, 9, 3, 7][v]; i++) { const x = 6 + r() * 52, y = 8 + r() * 48, q = .8 + r() * 1.3; g.fillStyle = 'rgba(92,74,96,.4)'; ell(g, x + .8, y + .8, q, q * .7); g.fillStyle = r() < .5 ? '#f6e6b8' : '#b99a64'; ell(g, x, y, q, q * .7); } break;
     case LOG: pixels(g, (x, y) => { const n = fbm(x, y, 700, 9, 1, 4), m = vnoise(x, y, 24, 3, 71), s = vnoise(x + (vnoise(x, y, 4, 4, 72) - .5) * .05, y, 14, 1, 73); let k = n * .7 + m * .3; if (s < .3) k -= .32; else if (s < .38) k += .14; return ramp(k, BARK_R); }); g.lineCap = 'round'; for (let i = 0; i < 9; i++) { const x = 5 + r() * 54, y = 6 + r() * 40; g.strokeStyle = 'rgba(38,20,18,.6)'; g.lineWidth = 1.3; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 2 - r() * 4, y + 6, x, y + 8 + r() * 8); g.stroke(); } break;
     case SILVER: oreBase(g, v, 450, R([0, '#5f6670'], [.5, '#aeb6c0'], [1, '#f2f5f8']), .62); speck(g, 451 + v, 6, 'rgba(255,255,255,.9)', .5, 1); break;
     case GOLD: oreBase(g, v, 470, R([0, '#7d5c14'], [.5, '#d4a22a'], [1, '#ffe88f']), .64); speck(g, 471 + v, 6, 'rgba(255,250,210,.95)', .5, 1); break;
@@ -1212,6 +1237,7 @@ function baseTex(id, v) {
   const key = id * 4 + v + (id === LEAF ? leafSeason() * 1000 : 0); let c = baseCache.get(key); if (c) return c;
   c = document.createElement('canvas'); c.width = c.height = S; paint(c.getContext('2d'), id, v); baseCache.set(key, c); return c;
 }
+const EARTHY = new Set([GRASS, DIRT, SAND, STONE, SNOWGRASS, SWAMPGRASS]); /* natural ground runs on from block to block, without a grid */
 function blockTex(id, mask, v = 0) {
   const key = (id * 16 + mask) * 4 + v + (id === LEAF ? leafSeason() * 100000 : 0); let c = texCache.get(key); if (c) return c;
   c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d');
@@ -1221,17 +1247,17 @@ function blockTex(id, mask, v = 0) {
   g.drawImage(baseTex(id, v), 0, 0);
   if (id !== GLASS && id !== STAINED && id !== CLOUD && id !== ICE && id !== CACTUS && id !== AUTODOOR) {
     const side = (x0, y0, x1, y1, col) => { const gr = g.createLinearGradient(x0, y0, x1, y1); gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, S, S); };
-    if (t || b) { const gr = g.createLinearGradient(0, 0, 0, S); gr.addColorStop(0, t ? 'rgba(255,226,166,.2)' : 'rgba(255,226,166,0)'); gr.addColorStop(.45, 'rgba(255,226,166,0)'); gr.addColorStop(1, b ? 'rgba(44,28,84,.3)' : 'rgba(44,28,84,0)'); g.fillStyle = gr; g.fillRect(0, 0, S, S); } /* warm light from above, blue-violet shade below */
+    if (t || b) { const gr = g.createLinearGradient(0, 0, 0, S); gr.addColorStop(0, t ? 'rgba(255,226,166,.27)' : 'rgba(255,226,166,0)'); gr.addColorStop(.45, 'rgba(255,226,166,0)'); gr.addColorStop(1, b ? 'rgba(50,40,108,.38)' : 'rgba(44,28,84,0)'); g.fillStyle = gr; g.fillRect(0, 0, S, S); } /* warm light from above, blue-violet shade below */
     if (t && id !== GRASS) { side(0, 0, 0, 8, 'rgba(255,240,205,.42)'); g.fillStyle = 'rgba(255,246,220,.4)'; g.fillRect(0, 0, S, 1.6); }
-    if (b) side(0, S, 0, S - 15, 'rgba(26,16,56,.62)'); else side(0, S, 0, S - 5, 'rgba(26,16,56,.08)');
-    if (l) side(0, 0, 8, 0, 'rgba(26,16,56,.3)'); else side(0, 0, 4, 0, 'rgba(26,16,56,.05)');
-    if (r) side(S, 0, S - 10, 0, 'rgba(26,16,56,.42)'); else side(S, 0, S - 5, 0, 'rgba(26,16,56,.06)');
-    if (!t && id !== GRASS) side(0, 0, 0, 4, 'rgba(26,16,56,.05)');
+    if (b) side(0, S, 0, S - 15, 'rgba(26,16,56,.62)'); else if (!EARTHY.has(id)) side(0, S, 0, S - 5, 'rgba(26,16,56,.08)');
+    if (l) side(0, 0, 8, 0, 'rgba(26,16,56,.3)'); else if (!EARTHY.has(id)) side(0, 0, 4, 0, 'rgba(26,16,56,.05)');
+    if (r) side(S, 0, S - 10, 0, 'rgba(26,16,56,.42)'); else if (!EARTHY.has(id)) side(S, 0, S - 5, 0, 'rgba(26,16,56,.06)');
+    if (!t && !EARTHY.has(id)) side(0, 0, 0, 4, 'rgba(26,16,56,.05)');
   }
   g.restore();
   texCache.set(key, c); return c;
 }
-const flipCache = new Map(), FLIPS = new Set([DIRT, STONE]), flipBit = (x, y) => hash2(x, y, 77) < .5;
+const flipCache = new Map(), FLIPS = new Set([DIRT, STONE, SAND]), flipBit = (x, y) => hash2(x, y, 77) < .5;
 function flipTex(id, v) { /* the four pictures mirrored: eight looks in all, and the rims still meet */
   const key = id * 4 + v; let c = flipCache.get(key); if (c) return c; c = mirrored(blockTex(id, 0, v)); flipCache.set(key, c); return c;
 }
@@ -1417,8 +1443,8 @@ function drawFireAt(g, x, y, s, ph, logs, calm) { /* calm: a torch flame, standi
   const f = (w, h, c, lean, hot) => { h *= br; const tx = x + lean * s, ty = y - h * s, wob = Math.sin(ph * 8 + h) * w * .16 * s, gr = hot && g.createLinearGradient(0, y, 0, ty); if (hot) { gr.addColorStop(0, hot); gr.addColorStop(.45, c); gr.addColorStop(1, c); } g.fillStyle = gr || c; g.beginPath(); g.moveTo(x - w * .72 * s, y - 3 * s); g.bezierCurveTo(x - w * 1.5 * s, y - h * .34 * s, x - w * (calm ? .4 : .5) * s + wob * sway, y - h * (calm ? .62 : .52) * s, tx, ty); g.bezierCurveTo(x + w * (calm ? .4 : .3) * s + wob * sway + lean * s * .4, y - h * (calm ? .62 : .66) * s, x + w * 1.5 * s, y - h * (calm ? .34 : .36) * s, x + w * .72 * s, y - 3 * s); g.quadraticCurveTo(x, y + 2 * s, x - w * .72 * s, y - 3 * s); g.fill(); };
   if (g === ctx) { const al = g.globalAlpha; for (let i = 0; i < 3; i++) { const p = (ph * .24 + i / 3) % 1, w = (9 + p * 20) * s, h = w * 1.25; g.globalAlpha = al * .34 * Math.sin(p * Math.PI); g.drawImage(smokePuff(), x + (Math.sin(p * 4 + i * 2 + ph * .5) * 6 + p * 9) * s - w, y - (46 + p * 62) * s - h, w * 2, h * 2); } g.globalAlpha = al; } /* thin smoke */
   const sway = calm ? .35 : 1, tip = (k, a) => (Math.sin(ph * 3.3 + k) * a + Math.sin(ph * 7.7 + k * 2) * a * .5) * sway; /* every tongue licks in its own time */
-  { const X = x; x = X - 8 * s; f(8, (calm ? 31 : 34) + tip(2, 5), '#f0641c', tip(1, 4) - (calm ? 4 : 7)); x = X + 8 * s; f(8, (calm ? 31 : 29) + tip(5, 6), '#f0641c', tip(3, 4) + (calm ? 4 : 8)); x = X; } /* side tongues */
-  f(15, 52, '#f0641c', tip(0, 5), '#e8501a'); f(10.5, 37, '#FFB62e', tip(.6, 4), '#ffa024'); f(5.6, 22, '#FFF8DC', tip(1.2, 2.5), '#ffe58a'); /* orange outside, yellow, nearly white inside */
+  { const X = x; x = X - 8 * s; f(8, (calm ? 31 : 34) + tip(2, 5), '#FF7A2F', tip(1, 4) - (calm ? 4 : 7)); x = X + 8 * s; f(8, (calm ? 31 : 29) + tip(5, 6), '#FF7A2F', tip(3, 4) + (calm ? 4 : 8)); x = X; } /* side tongues */
+  f(15, 52, '#FF7A2F', tip(0, 6), '#ee5a1c'); f(10.5, 37, '#FFB03A', tip(.6, 4.6), '#ff9a2c'); f(5.6, 22, '#FFE9A8', tip(1.2, 2.8), '#fff6d8'); /* orange outside, yellow, nearly white inside */
   if (g === ctx) for (let i = 0; i < 5; i++) { const p = (ph * .85 + i * .2 + hash2(i, Math.floor(ph * .85 + i * .2), 5) * .1) % 1, side = hash2(i, Math.floor(ph * .85 + i * .2), 9) - .5; const ga = g.globalAlpha; g.globalAlpha = ga * (1 - p); g.fillStyle = p < .5 ? '#FFF3C4' : '#ff9a3c'; const q = (1.9 - p * 1.4) * s; ell(g, x + (side * 26 * (.3 + p) + Math.sin(ph * 5 + i) * 2) * s, y - (30 + p * 56) * s, q, q); g.globalAlpha = ga; } /* about four sparks a second */
 }
 const ingot = (g, dark, mid, light) => { g.fillStyle = dark; poly(g, [8, 44, 16, 24, 48, 24, 56, 44, 50, 50, 14, 50]); g.fillStyle = mid; poly(g, [8, 44, 16, 24, 48, 24, 56, 44]); g.fillStyle = light; poly(g, [16, 24, 48, 24, 44, 30, 20, 30]); g.fillStyle = 'rgba(255,255,255,.85)'; ell(g, 22, 36, 4, 1.6); };
@@ -1595,10 +1621,10 @@ SPRITE[CAMPFIRE_OFF] = special(g => { // cold logs and a little grey ash
 });
 // game seconds (one day is 300)
 const DAY = 600; // seconds in one game day
-const TORCH_HELD = DAY * 1.5, TORCH_PLACED = DAY * 1.5, FUEL_START = DAY / 4, FUEL_LOG = DAY * 2.5 / 24, FUEL_PLANK = DAY / 24, FUEL_MAX = DAY; /* a log burns two and a half hours */
+const TORCH_HELD = DAY * 1.5, TORCH_PLACED = DAY * 1.5, FUEL_LOG = DAY * 2.5 / 24, FUEL_START = FUEL_LOG, FUEL_PLANK = DAY / 24, FUEL_MAX = DAY; /* a log burns two and a half hours */
 let torchLeft = TORCH_HELD, torchOutT = 0, flameScanT = 0;
 let flames = {}; // "x,y" -> the game time a placed torch or campfire burns out
-const gameHours = s => Math.max(1, Math.round(s / DAY * 24));
+const gameHours = s => Math.max(.5, Math.round(s / DAY * 48) / 2); /* to the half hour */
 function swapItem(from, to) { // turn a whole stack into another item, keeping its slot
   const n = inv[from] || 0; if (!n) return 0;
   const i = hot.indexOf(from); delete inv[from]; inv[to] = (inv[to] || 0) + n;
@@ -1608,7 +1634,8 @@ function swapItem(from, to) { // turn a whole stack into another item, keeping i
 }
 const QUICK = 5; /* squares in the quick bar; the rest of the 45 is the bag */
 function campfireUse(x, y) { // right-click a campfire: add wood, light torches, or check how long it will burn
-  const id = get(x, y), held = G.step === S_LIGHT && inv[I_TORCHOFF] > 0 ? I_TORCHOFF : hot[sel] && inv[hot[sel]] > 0 ? hot[sel] : null, k = x + ',' + y; guide.flags.fire = 1;
+  const id = get(x, y), held = G.step === S_LIGHT && id === CAMPFIRE && inv[I_TORCHOFF] > 0 ? I_TORCHOFF : G.step === S_LIGHT && id === CAMPFIRE_OFF && (inv[PLANK] > 0 || inv[LOG] > 0) ? (inv[PLANK] > 0 ? PLANK : LOG) : hot[sel] && inv[hot[sel]] > 0 ? hot[sel] : null, k = x + ',' + y; guide.flags.fire = 1;
+  if (id === CAMPFIRE_OFF && dampH(x, y)) { toast('營火還泡在水裡，把水擋住或排掉才點得起來'); return true; }
   if (held === LOG || held === PLANK) {
     const base = id === CAMPFIRE ? Math.max(time, flames[k] ?? time) : time;
     if (base - time >= FUEL_MAX - 30) { toast('營火的柴已經夠多了'); return true; }
@@ -1640,7 +1667,7 @@ function updateFlames(dt) { // placed torches burn out, campfires run out of woo
   for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
     const id = world[idx(x, y)]; if (id !== TORCH && id !== CAMPFIRE) continue;
     const k = x + ',' + y, end = flames[k] ?? time + (id === TORCH ? TORCH_PLACED : FUEL_START);
-    if (id === CAMPFIRE && learning()) { next[k] = Math.max(end, time + DAY * .3); continue; } /* never goes out while you are learning */
+    if (id === CAMPFIRE && learning()) { next[k] = Math.max(end, time + FUEL_LOG); continue; } /* never goes out while you are learning: it always holds at least one log's worth */
     if (id === CAMPFIRE && mobs.some(m => m.camp === 'tribe' && Math.abs(m.x - x) < 8 && Math.abs(m.y - y) < 5)) { next[k] = Math.max(end, time + FUEL_LOG); continue; } /* the tribe keeps its own fire going */
     if (time < end) { next[k] = end; continue; }
     if (id === TORCH) { world[idx(x, y)] = A; calcSky(x); } else world[idx(x, y)] = CAMPFIRE_OFF;
@@ -1782,7 +1809,7 @@ SPRITE[FURNACE] = special(g => {
   g.fillStyle = '#4a4c54'; g.fillRect(24, 0, 16, 8); // chimney
 });
 const nearFurnace = () => { const px = Math.floor(player.x + player.w / 2), py = Math.floor(player.y + player.h / 2); for (let y = py - 2; y <= py + 2; y++) for (let x = px - 2; x <= px + 2; x++) if (get(x, y) === FURNACE) return true; return false; };
-const HAND = new Set([PLANK, WORKBENCH, I_TORCHOFF, CAMPFIRE, THATCH, I_TREAT, I_WSWORD, I_BREAD, I_STEAK, LADDER, I_ARROW]); // what you can make with bare hands
+const HAND = new Set([PLANK, WORKBENCH, I_TORCHOFF, CAMPFIRE, THATCH, I_TREAT, I_WSWORD, I_BREAD, I_STEAK, LADDER, I_ARROW, 188]); // what you can make with bare hands
 SPRITE[WORKBENCH] = special(g => { // a thick plank top on sturdy legs, with a stone hammer and a flint knife on it
   g.fillStyle = '#6e4826'; g.fillRect(8, 36, 8, 28); g.fillRect(48, 36, 8, 28); g.fillRect(8, 50, 48, 4);
   const top = g.createLinearGradient(0, 26, 0, 38); top.addColorStop(0, '#d9a46a'); top.addColorStop(1, '#9a6b3f'); g.fillStyle = top; g.fillRect(3, 27, 58, 11);
@@ -1809,6 +1836,7 @@ function craftRow(rc, after) { // one recipe line with a button
   const row = document.createElement('div'); row.className = 'recipe' + (ok ? '' : ' locked'); row.dataset.out = rc.out[0];
   row.innerHTML = recipeHTML(rc);
   const b = document.createElement('button'); b.className = 'btn primary'; b.textContent = '合成'; b.disabled = !ok;
+  if (OUTFITS[rc.out[0]] && dex.crafted.includes(rc.out[0])) { b.textContent = '已有'; b.disabled = true; row.classList.add('locked'); const k = row.querySelector('.lack'); if (k) k.remove(); } /* one pair is enough */
   b.onclick = () => {
     if (!rc.in.every(([id, n]) => (inv[id] || 0) >= n)) return;
     if (rc.fire && !nearFire()) { toast('要站在營火旁邊才能煮'); return; }
@@ -1830,7 +1858,7 @@ function craftRowMulti(vs, after) { /* one row per item: each way of making it i
   row.innerHTML = `<span class="ing out">${pic(rc.out[0], rc.out[1])}${NAMES[rc.out[0]]}</span>`
     + vs.map((v, j) => `<span class="mats${j === i ? ' pick' : ''}" data-j="${j}" title="點一下選這個做法（做出 ${v.out[1]} 個）">`
       + v.in.map(([id, n]) => `<span class="ing${(inv[id] || 0) >= n ? '' : ' miss'}" title="${NAMES[id]} ×${n}（有 ${inv[id] || 0}）">${pic(id, n)}<small>${NAMES[id]}</small></span>`).join('')
-      + (v.fire ? '<span class="mini-fire" title="要在營火旁">🔥</span>' : '') + '</span>').join('<span class="or">或</span>')
+      + (v.fire ? '<span class="mini-fire" title="要在營火旁">' + mark('fire') + '</span>' : '') + '</span>').join('<span class="or">或</span>')
     + '<span class="grow"></span>' + lackOf(rc); /* the little fire mark in each box says where it is cooked */
   row.querySelectorAll('.mats').forEach(el => el.onclick = () => { craftPick[key] = +el.dataset.j; sfx('place', PLANK); after(); });
   const b = document.createElement('button'); b.className = 'btn primary'; b.textContent = '合成'; b.disabled = !ok;
@@ -2159,7 +2187,7 @@ function voice(text) {
   if (era === 0) { // no words yet: a couple of grunts, a feeling, and pictures of the things they mean
     let h = 0; for (const ch of text) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
     const g = GRUNTS[h % GRUNTS.length] + GRUNTS[(h >>> 4) % GRUNTS.length] + (mood === 'happy' && h % 2 ? GRUNTS[(h >>> 8) % GRUNTS.length] : '');
-    return { t: g + { thanks: '♥', ask: '？', sad: '…', happy: '！', calm: '。' }[mood], items };
+    return { t: g + { thanks: '♥\uFE0E', ask: '？', sad: '…', happy: '！', calm: '。' }[mood], items };
   }
   // bronze age: short and simple
   if (SHORT_TALK[text]) return { t: SHORT_TALK[text], items: [] };
@@ -2397,7 +2425,7 @@ const rootTex = (() => { /* drawn 2 tiles wide: the trunk sits at 46-82, the gro
 const wallMore = {}; /* four pictures of each cave wall */
 for (const id of [DIRT, STONE, SAND]) { wallMore[id] = [0, 1, 2, 3].map(v => special(g => { const r = rng((id * 7919 + v * 104729) * 31 + 17), pal = id === STONE ? R([0, '#1b2136'], [.45, '#2c3650'], [.8, '#3E4A63'], [1, '#56647f']) : id === DIRT ? R([0, '#22161c'], [.5, '#3c2824'], [1, '#5a3c2c']) : R([0, '#41362f'], [.5, '#63523f'], [1, '#83704f']);
   pixels(g, (x, y) => { const w = blendN(x, y, v, q => vnoise(x, y, 3, 2, 2200 + q) * .8 + vnoise(x, y, 6, 4, 2210 + q) * .2), n = blendN(x, y, v, q => fbm(x, y, 2240 + q)), b = (((y * 3 + (w - .5) * 1.1) % 1) + 1) % 1; let k = n * .6 + .16; k += b < .09 ? -.24 : b < .2 ? .13 : 0; return ramp(k, pal); });
-  r(); r(); if (id !== SAND) { strata(g, r, 'rgba(8,6,20,.5)', 'rgba(160,176,206,.16)'); crackLines(g, r, [1, 2, 0, 1][v], 'rgba(8,6,20,.72)', 'rgba(150,166,196,.24)'); if (id === STONE && v === 2) { g.fillStyle = 'rgba(8,8,24,.4)'; poly(g, [14, 30, 30, 22, 50, 27, 47, 38, 24, 41]); g.fillStyle = 'rgba(98,114,146,.4)'; poly(g, [13, 28, 29, 20, 48, 25, 44, 34, 23, 38]); } } if (id === DIRT) for (let i = 0; i < 4; i++) { g.fillStyle = 'rgba(120,96,90,.5)'; ell(g, 6 + r() * 52, 6 + r() * 52, 1 + r() * 2, 1 + r()); } })); bgTex[id] = wallMore[id][0]; wallMore[id].push(...wallMore[id].map(mirrored)); }
+  r(); r(); if (id !== SAND) { strata(g, r, 'rgba(8,6,20,.5)', 'rgba(160,176,206,.16)'); crackLines(g, r, [1, 2, 0, 1][v], 'rgba(8,6,20,.72)', 'rgba(150,166,196,.24)'); if (id === STONE && v === 2) { g.fillStyle = 'rgba(8,8,24,.4)'; poly(g, [14, 30, 30, 22, 50, 27, 47, 38, 24, 41]); g.fillStyle = 'rgba(98,114,146,.4)'; poly(g, [13, 28, 29, 20, 48, 25, 44, 34, 23, 38]); } if (id === STONE && v % 2) { const cx = 16 + r() * 32, cy = 16 + r() * 30, n = v === 3 ? 80 : 26, wd = v === 3 ? 13 : 6; for (let i = 0; i < n; i++) { const a = r() * 6.283, d = Math.pow(r(), .7) * wd, x = cx + Math.cos(a) * d * 1.3, y = cy + Math.sin(a) * d * .6; g.fillStyle = ['rgba(26,48,46,.55)', 'rgba(44,76,58,.5)', 'rgba(74,108,74,.38)'][Math.min(2, Math.floor(r() * 1.6 + (cy - y > 0 ? 1 : 0)))]; ell(g, x, y, 1 + r() * 1.6, .8 + r()); } } } if (id === DIRT) for (let i = 0; i < 4; i++) { g.fillStyle = 'rgba(120,96,90,.5)'; ell(g, 6 + r() * 52, 6 + r() * 52, 1 + r() * 2, 1 + r()); } })); bgTex[id] = wallMore[id][0]; wallMore[id].push(...wallMore[id].map(mirrored)); }
 const wallAt = (b, x, y) => { const m = wallMore[b]; return m ? m[tileV(x + 77, y) + (flipBit(x, y) ? 4 : 0)] : bgTex[b]; };
 bgTex[ALLOY] = special(g => { // the inside wall of the moon base: dark metal panels with rivets and a glowing seam
   const gr = g.createLinearGradient(0, 0, 0, S); gr.addColorStop(0, '#3b4252'); gr.addColorStop(1, '#2c3240'); g.fillStyle = gr; g.fillRect(0, 0, S, S);
@@ -2961,7 +2989,9 @@ function saveData() {
 let saveMarkT = 0; function saveMark(now) { /* a little disk in the corner, at most once a minute */
   const t = Date.now(); if (!now && t - saveMarkT < 60000 || !lookModal.hidden) return; saveMarkT = t; const el = document.getElementById('saveIc'); if (!el.firstChild) el.innerHTML = picOf('save'); el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
 }
+const startEl = document.getElementById('start'), startOn = () => !startEl.hidden;
 function save() {
+  if (startOn()) return false; /* nothing has been played yet: never write over the real save from the welcome screen */
   try { const d = net.role === 'guest' && net.stash ? guestSaveData() : saveData(); localStorage.setItem(KEY, JSON.stringify(d)); lastSaved = Date.now(); saveMark(); return true; }
   catch (e) { if (!saveWarned) { saveWarned = true; toast('存檔失敗：這個瀏覽器不允許儲存資料'); } return false; }
 }
@@ -3007,7 +3037,7 @@ function load(src) {
     guide = d.guide ? Object.assign(freshGuide(false), d.guide) : freshGuide(false); // older saves: the guide can be turned on from the help screen
     if ((d.guide ? d.guide.v || 1 : 1) < 14) { /* the older, longer guide: go on from what you have already done */
       if (guide.on && !guide.asked) guide.on = false; if (guide.i >= 20 || era > 0) guide.i = GUIDE.length; else { if (guide.i > 2) guide.flags.moved = guide.flags.jumped = guide.flags.swung = 1; guide.i = 0; guide.quiet = 1; } guide.path = null; if (guide.done) guide.i = GUIDE.length; }
-    if (guide.v < 15 && guide.i > 10 && guide.i < GUIDE.length) { guide.i = 11; guide.quiet = 1; } guide.v = 15; /* the last steps changed places: skip what is done already */
+    if (d.guide && d.guide.v >= 14 && d.guide.v < 16) { if (guide.v < 15 && guide.i > 10 && guide.i < 20) { guide.i = 11; guide.quiet = 1; } if (guide.i >= 20) guide.i = GUIDE.length; else if (guide.i >= I_SHOE) { guide.back = guide.i + 1; guide.i = I_SHOE; } /* the shoe step is new: make a pair, then go on where you were */ } guide.v = 16; /* the last steps changed places: skip what is done already */
     G.step = null; G.at = G.goal = G.way = null;
     if (!d.benchV) { addItem(WORKBENCH, 1); setTimeout(() => toast('合成改了！簡單的東西在背包裡做，其他的要用工作台：送你一個，放在地上就能用'), 3000); }
     if ((d.feetV || 0) < 3 && planet === 'earth') fixTreeFeet();
@@ -3035,7 +3065,7 @@ function load(src) {
   } catch (e) { setSize(4); return false; }
 }
 
-// ---------- the guide: twenty short steps, each with a picture, one short line and an arrow; after that you pick your own next goal ----------
+// ---------- the guide: twenty-one short steps, each with a picture, one short line and an arrow; after that you pick your own next goal ----------
 const gGot = id => (guide.got[id] || 0);
 const gSince = k => (stats[k] || 0) - (guide.base[k] ?? (stats[k] || 0));
 const nearestShop = type => { let best = null; for (const s of shops) if (s.type === type && (!best || Math.abs(s.x0 - player.x) < Math.abs(best.x0 - player.x))) best = s; return best; };
@@ -3068,7 +3098,7 @@ const underHome = () => { const ex = guide.exit, px = player.x + .4; return !!ex
 function findWay(a, near = 1) {
   const p = player, sx = Math.floor(p.x + p.w / 2); let sy = Math.floor(p.y + p.h - .1); const gx = Math.floor(a.x), gy = Math.floor(a.y);
   const X0 = Math.max(1, Math.min(sx, gx) - 26), X1 = Math.min(W - 2, Math.max(sx, gx) + 26), Y0 = Math.max(YMIN + 3, Math.min(sy, gy) - 18), Y1 = Math.min(H - 3, Math.max(sy, gy) + 18), w = X1 - X0 + 1, h = Y1 - Y0 + 1; if (w * h > 30000 || sx < X0 || sx > X1) return null;
-  const sol = walkSolid, wet = (x, y) => { const v = get(x, y); return v === LADDER || v === WATER; }, free = (x, y) => !sol(x, y) && !sol(x, y - 1), stand = (x, y) => sol(x, y + 1) || wet(x, y), at = (x, y) => (y - Y0) * w + x - X0;
+  const hop2 = hopMax() > 1, sol = walkSolid, wet = (x, y) => { const v = get(x, y); return v === LADDER || v === WATER; }, free = (x, y) => !sol(x, y) && !sol(x, y - 1), stand = (x, y) => sol(x, y + 1) || wet(x, y), at = (x, y) => (y - Y0) * w + x - X0;
   while (sy < Y1 && !stand(sx, sy)) sy++; const dist = new Int32Array(w * h).fill(1e9), from = new Int32Array(w * h).fill(-1), B = [[at(sx, sy)]]; dist[at(sx, sy)] = 0; let end = -1, best = at(sx, sy), bd = 1e9;
   const go = (k, x, y, c) => { if (x < X0 || x > X1 || y < Y0 || y > Y1) return; const n = at(x, y), d = dist[k] + c; if (d >= dist[n]) return; dist[n] = d; from[n] = k; (B[d] = B[d] || []).push(n); };
   for (let c = 0; c < B.length && end < 0; c++) { const L = B[c]; if (!L) continue; for (const k of L) { if (dist[k] !== c) continue; const x = k % w + X0, y = Math.floor(k / w) + Y0, far = Math.abs(x - gx) + Math.abs(y - gy) * 1.2;
@@ -3077,7 +3107,7 @@ function findWay(a, near = 1) {
       for (const d of [1, -1]) { const n = x + d;
         if (free(n, y)) { let f = y; while (f < Y1 && !stand(n, f)) f++; if (f < Y1) go(k, n, f, 1 + (f - y > 5 ? 25 : f - y > 2 ? 3 : 0));
           for (let j = 2; j <= 3; j++) { const m = x + d * j; if (!free(m, y) || sol(m, y - 2) || sol(x, y - 2)) break; if (!stand(n, y) && stand(m, y)) { go(k, m, y, j + 2); break; } } }
-        else if (free(n, y - 1) && !sol(x, y - 2)) go(k, n, y - 1, 2); else if (free(n, y - 2) && !sol(x, y - 2) && !sol(x, y - 3)) go(k, n, y - 2, 3); } } }
+        else if (free(n, y - 1) && !sol(x, y - 2)) go(k, n, y - 1, 2); else if (hop2 && free(n, y - 2) && !sol(x, y - 2) && !sol(x, y - 3)) go(k, n, y - 2, 3); } } }
   const ok = end >= 0, path = []; for (let k = ok ? end : best; k >= 0; k = from[k]) path.push([k % w + X0, Math.floor(k / w) + Y0]); return { ok, path: path.reverse(), left: bd };
 }
 function routed(a) { /* the next point on that way; the goal itself once it is close */
@@ -3089,11 +3119,12 @@ const atFire = () => nearBlock([CAMPFIRE, CAMPFIRE_OFF], 90, 50);
 const atBench = () => nearBlock([WORKBENCH], 90, 40);
 const wants = (id, key) => inHand(id) ? key : 'slot:' + id; /* first pick it in the quick bar, then press the button */
 const GUIDE = [
-  { ic: () => !guide.flags.moved ? 'arrow' : !guide.flags.jumped ? 'pi-jump' : 'pi-attack', t: () => !guide.flags.moved ? ['推搖桿走走看', '按 A 或 D 走走看'] : !guide.flags.jumped ? ['按箭頭跳起來', '按空白鍵跳起來'] : ['按大按鈕揮一下', '按 J 揮一下'], n: () => [(guide.flags.moved ? 1 : 0) + (guide.flags.jumped ? 1 : 0) + (guide.flags.swung ? 1 : 0), 3], btn: () => !guide.flags.moved ? 'stick' : !guide.flags.jumped ? 'tJ' : 'tAct', only: c => c.k === 'foe', r: [I_APPLE, 2] },
+  { ic: () => !guide.flags.moved ? 'arrow' : !guide.flags.jumped ? 'pi-jump' : 'pi-attack', t: () => !guide.flags.moved ? ['推搖桿走走看', '按 A 或 D 走走看'] : !guide.flags.jumped ? ['按箭頭跳起來', '按空白鍵跳起來'] : ['按大按鈕揮一下', '按 J 揮一下'], n: () => [(guide.flags.moved ? 1 : 0) + (guide.flags.jumped ? 1 : 0) + (guide.flags.swung ? 1 : 0), 3], btn: () => !guide.flags.moved ? 'stick' : !guide.flags.jumped ? 'tJ' : 'tAct', only: c => c.k === 'foe', r: [I_SEED, 2] },
   { ic: () => guide.flags.dug ? 'pi-place' : 'pi-dig', t: () => guide.flags.dug ? ['把土放回洞裡', '按 K 把土放回洞裡'] : ['按住大按鈕挖一格土', '按住 J 挖一格土'], n: () => [(guide.flags.dug ? 1 : 0) + (guide.flags.dug && guide.flags.put ? 1 : 0), 2], btn: () => guide.flags.dug ? 'tPut' : 'tAct', only: c => c.k === 'foe' || c.k === 'dig' && c.row !== 'easy', at: () => { if (guide.flags.dug) return guide.hole && get(...guide.hole) === A ? { x: guide.hole[0], y: guide.hole[1] } : null; const c = ACT.list.find(q => q.k === 'dig' && !q.hard); return c ? { x: c.x, y: c.y } : null; }, r: [LEAF, 2] },
-  { ic: () => guide.flags.torch ? CAMPFIRE : TORCH, t: () => guide.flags.torch ? ['看看營火還能燒多久', '按 E 看看營火'] : ['拿起火把', '按 J 拿起火把'], n: () => [(guide.flags.torch ? 1 : 0) + (guide.flags.fire ? 1 : 0), 2], btn: () => 'tAct', use: 1, at: () => guide.flags.torch ? atFire() : nearBlock([TORCH], 60, 40), r: [LEAF, 2] },
-  { ic: I_APPLE, t: ['拿著蘋果，按大按鈕吃', '拿著蘋果，按 J 吃'], ok: () => dex.foods.length > 0, btn: () => { const f = heldNow(); return f && FOOD[f] ? 'tAct' : 'slot:' + (inv[I_APPLE] > 0 ? I_APPLE : bestBite()); }, first: c => c.k === 'eat', r: [I_SEED, 2] },
+  { ic: () => guide.flags.torch ? CAMPFIRE : TORCH, t: () => guide.flags.torch ? ['看看營火還能燒多久', '按 E 看看營火'] : ['拿起火把', '按 J 拿起火把'], n: () => [(guide.flags.torch ? 1 : 0) + (guide.flags.fire ? 1 : 0), 2], btn: () => 'tAct', use: 1, at: () => guide.flags.torch ? atFire() : nearBlock([TORCH], 60, 40), r: [LEAF, 4] },
+  { ic: I_APPLE, t: () => bestBite() ? ['拿著蘋果，按大按鈕吃', '拿著蘋果，按 J 吃'] : ['撿起地上的蘋果', '撿起地上的蘋果'], ok: () => dex.foods.length > 0, btn: () => { const f = heldNow(); return f && FOOD[f] ? 'tAct' : 'slot:' + (inv[I_APPLE] > 0 ? I_APPLE : bestBite()); }, first: c => c.k === 'eat', r: [I_SEED, 2] },
   { ic: 'arrow', t: () => { const s = sideOf(G.at || guide.exit && { x: guide.exit[0] }); return [`往${s}走，上坡道出洞`, `往${s}走，上坡道出洞`]; }, ok: () => gGot(LOG) > 0 || !!guide.exit && !underHome() && Math.abs(player.x - guide.exit[0]) < 12 || !guide.exit, at: () => { if (!guide.exit) return null; const x = clamp(guide.exit[0] + guide.exit[2] * 2, 1, W - 2); return { x, y: sky[x] - 1 }; }, r: [DIRT, 4] },
+  { ic: 188, shoe: 1, t: () => bestShoe() ? ['點這裡，穿上鞋子', '點這裡，穿上鞋子'] : ['點這裡，做草鞋', '點這裡，做草鞋'], ok: () => !!shoeOn(), get make() { return bestShoe() ? 0 : 188; }, r: [LEAF, 2] }, /* now you can run and jump up two blocks */
   { ic: LOG, t: () => { const s = sideOf(G.at || nearTree()), t = `往${s}走到樹旁`; return [t, t]; }, ok: () => { if (gGot(LOG) > 0) return true; const a = nearTree(); return !!a && Math.abs(a.x + .5 - player.x - .3) < 3 && Math.abs(a.y - player.y) < 6; }, at: nearTree, r: [LEAF, 2] },
   { ic: LOG, t: ['對著樹幹按住大按鈕', '對著樹幹按住 J'], n: () => [gGot(LOG), 3], btn: () => 'tAct', at: nearTree, r: [LOG, 6] },
   { ic: PLANK, t: ['點這裡，做木板', '點這裡，做木板'], ok: () => dex.crafted.includes(PLANK), make: PLANK, r: [LEAF, 2] },
@@ -3110,9 +3141,9 @@ const GUIDE = [
   { ic: BED, t: () => guide.placed[BED] ? ['躺一下，床邊就是重生點', '按 E 躺一下，床邊就是重生點'] : ['按方塊鈕，放下床', '按 K 放下床'], ok: () => !!guide.flags.bed, btn: () => guide.placed[BED] ? 'tAct' : wants(BED, 'tPut'), hold: BED, use: 1, at: () => guide.placed[BED] ? nearBlock([BED], 60, 40) : null, r: [I_COAL, 2] },
   { ic: DIRT, t: ['放方塊，把四周和頭上圍起來', '按 K 放方塊，把四周和頭上圍起來'], n: () => { const L = shelterCells(), k = L.length; return sealedIn() ? [k, k] : [Math.min(k - 1, L.filter(q => shut(...q)).length), k]; }, at: () => { const q = shelterCells().find(q => !shut(...q)); return q ? { x: q[0], y: q[1] } : null; }, btn: () => { const h = heldNow(); return h && placeable(h) && isSolid(h) ? 'tPut' : null; }, r: [I_SEED, 4] },
 ];
-const S_DIG = GUIDE[1], S_LIGHT = GUIDE[15], S_HOME = GUIDE[19];
+const S_EAT = GUIDE[3], S_DIG = GUIDE[1], S_LIGHT = GUIDE[16], S_HOME = GUIDE[20], I_SHOE = 5;
 /* a little shelter: both sides, and over your head */
-function shut(x, y) { return walkSolid(x, y) || isDoor(get(x, y)); }
+function shut(x, y) { const v = get(x, y); return walkSolid(x, y) || isDoor(v) || v !== TORCH && THINGS().has(v); } /* furniture fills its square too */
 function shelterCells() { const p = player, a = Math.floor(p.x + .04), b = Math.floor(p.x + p.w - .04), f = Math.floor(p.y + p.h - .1), L = [[a - 1, f], [a - 1, f - 1], [b + 1, f], [b + 1, f - 1], [a - 1, f - 2]]; for (let x = a; x <= b; x++) L.push([x, f - 2]); for (let x = a; x <= b; x++) if (!shut(x, f + 1)) L.unshift([x, f + 1]); return L; }
 function sealedIn() { /* no way in or out through the air: also true for a real little house */
   const p = player, q = [[Math.floor(p.x + p.w / 2), Math.floor(p.y + p.h - .1)]], seen = new Set([q[0].join()]); for (let i = 0; i < q.length; i++) { if (q.length > 60) return false; const [x, y] = q[i]; for (const [u, v] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) if (!shut(u, v) && !seen.has(u + ',' + v)) { seen.add(u + ',' + v); q.push([u, v]); } } return true;
@@ -3145,8 +3176,8 @@ const GOALS = { /* what comes after: three roads, taken one goal at a time in an
     { ic: I_COIN, era: 2, t: '服務 5 位客人，賺 40 朵花', n: () => [Math.min(5, shopCust()) + (shopEarn() >= SHOP_NEED[1] ? 1 : 0), 6], r: [I_COIN, 20] } ] },
 };
 let guide = { on: false, i: 0, done: false, got: {}, placed: {}, flags: {}, base: {}, path: null };
-const freshGuide = on => ({ v: 15, on, i: 0, done: false, got: {}, placed: {}, flags: {}, base: { placed: stats.placed || 0 }, path: null, exit: homeCave && homeCave.exit || null });
-const learning = () => guide.on && !guide.done && guide.i < GUIDE.length; /* still in the twenty steps: days pass slowly and the campfire stays lit */
+const freshGuide = on => ({ v: 16, on, i: 0, done: false, got: {}, placed: {}, flags: {}, base: { placed: stats.placed || 0 }, path: null, exit: homeCave && homeCave.exit || null });
+const learning = () => guide.on && !guide.done && guide.i < GUIDE.length; /* still in the guide's steps: days pass slowly and the campfire stays lit */
 const goalLeft = k => GOALS[k].list.find(s => (s.era || 0) <= era && !(guide.flags['g_' + k + GOALS[k].list.indexOf(s)]) && !stepDone(s));
 const stepDone = s => { const [c, m] = guideProgress(s); return c >= m; };
 function guideStep() { return !guide.on || guide.done ? null : guide.i < GUIDE.length ? GUIDE[guide.i] : guide.path ? goalLeft(guide.path) || null : null; }
@@ -3189,17 +3220,18 @@ function updateGuide(dt) {
   G.show = Math.max(0, G.show - dt); G.idle += dt; G.tick -= dt; if (G.tick > 0) return; G.tick = .25;
   let s = guideStep(), did = 0; const early = learning();
   while (s && stepDone(s) && guide.i < GUIDE.length) { /* things already done count too: straight on to what is still new */
-    if (!guide.quiet) { giveStep(s); addXp(5); did++; } guide.i++; guide.base.placed = stats.placed || 0; lesson();
+    if (!guide.quiet) { giveStep(s); addXp(5); did++; } guide.i = guide.i === I_SHOE && guide.back ? guide.back : guide.i + 1; guide.base.placed = stats.placed || 0; lesson();
     if (guide.i >= GUIDE.length) { sfx('ach'); if (!anyModal()) openGoals(); } s = guideStep(); }
-  guide.quiet = 0; if (gGot(TORCH) > 0) guide.flags.torch = 1;
+  guide.quiet = 0; if (gGot(TORCH) > 0 || gGot(I_TORCHOFF) > 0) guide.flags.torch = 1;
   if (G.step && !did && guide.path && s !== G.step && stepDone(G.step)) { guide.flags['g_' + guide.path + GOALS[guide.path].list.indexOf(G.step)] = 1; giveStep(G.step); addXp(5); did = 1; }
-  if (did && early && anyModal() && document.getElementById('goalModal').hidden) { const q = s; setTimeout(() => { if (guideStep() !== q || bagModal.hidden && craftModal.hidden) return; if (!q || !q.make || document.querySelector('.modal:not([hidden]) .want') === null && !openStep(q)) closeModals(); }, 700); } /* made it: back to the world by itself */
+  if (did && early && anyModal() && document.getElementById('goalModal').hidden) { const q = s; setTimeout(() => { if (guideStep() !== q || bagModal.hidden && craftModal.hidden) return; if (!q || !q.make && !q.shoe || document.querySelector('.modal:not([hidden]) .want') === null && !openStep(q)) closeModals(); }, 700); } /* made it: back to the world by itself */
   if (did) { sfx('craft'); burst(player.x + player.w / 2, player.y, '#ffd34d', 14, 'sparkle'); const el = document.getElementById('guide'); el.classList.remove('ok'); void el.offsetWidth; el.classList.add('ok'); save(); }
   if (guide.i >= GUIDE.length && !s) { const left = Object.keys(GOALS).filter(goalLeft); if (!left.length && era >= 2) guide.done = true; else if (left.length && !anyModal() && player.hp > 0 && !mobs.some(m => foeNear(m) && mobGap(m) < 8)) openGoals(); }
-  if (s !== G.step) { if (s) stepStart(s); else { G.step = null; G.at = G.goal = G.way = null; } markWant(true); }
+  if (s !== G.step) { if (s === S_EAT && !bestBite() && !drops.some(l => l.id === I_APPLE && Math.hypot(l.x - player.x, l.y - player.y) < 6)) dropLoot(I_APPLE, 1, player.x + player.w / 2, player.y, false, .6); /* one apple to learn eating with */ if (s) stepStart(s); else { G.step = null; G.at = G.goal = G.way = null; } markWant(true); }
   if (s) {
     const [c] = guideProgress(s); if (c !== G.c) { G.c = c; G.idle = 0; G.help = false; G.show = 5; G.best = 1e9; G.t = 0; }
     if ((G.t -= .25) <= 0) { G.t = .75; const a = s.at ? s.at() : null; const lk = s.make ? guideLack(s.make !== WORKBENCH && !HAND.has(s.make) && !nearBench() && !a && !(inv[WORKBENCH] > 0) ? WORKBENCH : s.make) : ''; if (lk !== G.lack) { G.lack = lk; G.show = 7; G.idle = 0; } G.goal = lk === 'wood' || lk === 'leaf' ? nearTree() : lk === 'stone' ? nearStone() : lk === 'plank' || s.make && nearBench() ? null : a; G.at = routed(G.goal); if (G.way && planet === 'earth') { const sn = seenArr(); for (const [wx, wy] of [...G.way, [G.goal.x, G.goal.y]]) for (let dy = -3; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { const mx = wx + dx, my = wy + dy; if (mx >= 0 && mx < W && my >= 0 && my < H) sn[my * W + mx] = 1; } } /* the way and its goal show on the map */ if (s.hold) keepReady(s.hold); const nb = !LACK[lk] && s.make && s.make !== WORKBENCH && !HAND.has(s.make) && !nearBench() && !G.at ? inv[WORKBENCH] > 0 ? 'put' : 'make' : ''; if (nb !== G.nb) { G.nb = nb; G.show = 7; } if (nb === 'put') keepReady(WORKBENCH); const want = nb === 'put' ? WORKBENCH : s.hold; if (want && G.pick !== s && inv[want] > 0 && placeable(want)) { G.pick = s; const j = hot.indexOf(want); if (j >= 0 && j < QUICK && heldNow() !== want) select(j); } /* already in your hand: the next press puts down the right thing */ /* the bench was packed up: put it down first */ }
+    if (s === S_EAT && G.pick !== s && bestBite()) { G.pick = s; keepReady(bestBite()); const j = hot.indexOf(bestBite()); if (!FOOD[heldNow()] && j >= 0 && j < QUICK) select(j); } /* the apple you just picked up goes into your hand */
     if ((s === S_DIG && guide.flags.dug || s === S_HOME) && (s === S_HOME && G.pick !== s && (heldNow() === LOG || heldNow() === PLANK) || !(heldNow() && placeable(heldNow()) && isSolid(heldNow())))) { const good = ok => hot.findIndex((id, q) => q < QUICK && id && inv[id] > 0 && placeable(id) && isSolid(id) && ok(id)), a = good(id => [DIRT, STONE, SAND].includes(id)), j = a >= 0 ? a : good(() => true); G.pick = s; if (j >= 0 && heldNow() !== hot[j]) select(j); } /* earth and stone first, wood is for crafting */
     if (G.at) { const d = G.way ? G.left : Math.abs(G.goal.x + .5 - player.x) + Math.abs(G.goal.y - player.y); if (d < G.best - 1.5) { G.best = d; G.idle = Math.min(G.idle, 5); } }
     if (G.idle > 30 && !anyModal()) { G.idle = 0; G.help = true; G.show = 12; if (G.at) iconTip('arrow', `往${sideOf(G.at)}，跟著黃點走`); else if (hintEl) iconTip('pi-interact', '按發亮的地方'); else iconTip(typeof s.ic === 'function' ? s.ic() : s.ic, stepText(s)); }
@@ -3207,7 +3239,7 @@ function updateGuide(dt) {
   if ((G.tips -= .25) <= 0) { G.tips = 1; showTips(); }
   renderGuide();
 }
-function updateGuidePaused(dt) { if (anyModal() && lookModal.hidden && helpModal.hidden) { const was = G.idle; updateGuide(dt); G.idle = was; } } /* crafting inside a panel still counts */
+function updateGuidePaused(dt) { if (startOn()) return; if (anyModal() && lookModal.hidden && helpModal.hidden) { const was = G.idle; updateGuide(dt); G.idle = was; } } /* crafting inside a panel still counts */
 function guideMoveCheck() { // remembers where you started, and notices once you've walked a few steps
   if (guide.flags.moved) return; if (guide.sx == null) guide.sx = player.x; if (Math.abs(player.x - guide.sx) > .8) guide.flags.moved = 1;
 }
@@ -3237,7 +3269,7 @@ let hintEl = null, hintKey = '';
 function pulseHint(key) { let el = null; if (key && key.startsWith('slot:')) { const i = hot.indexOf(+key.slice(5)); el = i >= 0 && i < QUICK ? hotbarEl.children[i + 1] : null; } else if (key) el = document.getElementById(touchNow() ? key : { tAct: 'deskAct', tPut: 'deskPut', tJ: 'deskJump' }[key] || key); if (el === hintEl) return; if (hintEl) hintEl.classList.remove('hint'); hintEl = el; if (el) el.classList.add('hint'); }
 function drawArrow(x, y, a, s, hot3) { ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.beginPath(); for (const [i, [px, py]] of [[-1, -.36], [0, -.36], [0, -.85], [1, 0], [0, .85], [0, .36], [-1, .36]].entries()) ctx[i ? 'lineTo' : 'moveTo'](px * s, py * s); ctx.closePath(); ctx.lineJoin = 'round'; ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(60,36,16,.9)'; ctx.stroke(); ctx.fillStyle = hot3 ? '#ff9a3c' : '#ffcf4d'; ctx.fill(); ctx.restore(); }
 function drawGuideHint(now) {
-  const s = G.step; pulseHint(anyModal() || !s ? null : LACK[G.lack] ? 'tAct' : G.nb === 'put' ? wants(WORKBENCH, 'tPut') : s.btn ? s.btn() : null); if (!s || !G.at || anyModal()) return;
+  const s = G.step; pulseHint(anyModal() || !s ? null : learning() && player.tall && player.hitWall ? 'tJ' : LACK[G.lack] ? 'tAct' : G.nb === 'put' ? wants(WORKBENCH, 'tPut') : s.btn ? s.btn() : null); if (!s || !G.at || anyModal()) return;
   const a = G.at, x = (a.x + .5 - camX) * T, y = (a.y + .5 - camY) * T, d = G.way ? G.left : Math.round(Math.hypot(a.x + .5 - player.x - .36, a.y + .5 - player.y - .7)), bob = Math.sin(now * 5) * T * .1, big = G.help ? 1.35 : 1, q = T * .34 * big;
   const st = document.getElementById('status').getBoundingClientRect(), top = Math.max(st.bottom + 34, 70), low = VH * .56;
   if (G.way) for (let i = 2; i < Math.min(G.way.length, 16); i++) { const [wx, wy] = G.way[i], k = 1 - (i - now * 5 % 4 + 8) % 4 / 4; ctx.globalAlpha = .4 + k * .6; ctx.beginPath(); ctx.arc((wx + .5 - camX) * T, (wy + .72 - camY) * T, T * (.07 + k * .05), 0, 7); ctx.fillStyle = '#ffcf4d'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(60,36,16,.8)'; ctx.stroke(); } ctx.globalAlpha = 1; /* footsteps along the way */
@@ -3252,18 +3284,18 @@ function drawGuideHint(now) {
 let guideLast = '';
 function renderGuide() {
   const el = document.getElementById('guide'), s = guideStep(), any = !!s || !!G.stuck; if (el.hidden !== !any) { el.hidden = !any; placeNotes(); } document.getElementById('gMain').hidden = !s; if (!s) { guideLast = ''; el.classList.remove('open'); document.getElementById('gHelp').hidden = !G.stuck; return; }
-  const [c, m] = guideProgress(s), d = !G.at ? 0 : G.way ? G.left : Math.round(Math.hypot(G.at.x - player.x, G.at.y - player.y)), dir = d > 2 ? Math.abs(G.at.x - player.x) > Math.abs(G.at.y - player.y) * .6 ? G.at.x < player.x ? '←' : '→' : G.at.y < player.y ? '↑' : '↓' : '', open = G.show > 0 || !!G.pin || !!s.make && !G.at, txt = stepText(s), key = [guide.i, guide.path, c, m, dir, d, open, txt, G.help, G.stuck].join('|'); if (key === guideLast) return; guideLast = key;
+  const [c, m] = guideProgress(s), d = !G.at ? 0 : G.way ? G.left : Math.round(Math.hypot(G.at.x - player.x, G.at.y - player.y)), dir = d > 2 ? Math.abs(G.at.x - player.x) > Math.abs(G.at.y - player.y) * .6 ? G.at.x < player.x ? '←' : '→' : G.at.y < player.y ? '↑' : '↓' : '', open = G.show > 0 || !!G.pin || !!(s.make || s.shoe) && !G.at, txt = stepText(s), key = [guide.i, guide.path, c, m, dir, d, open, txt, G.help, G.stuck].join('|'); if (key === guideLast) return; guideLast = key;
   const ic = document.getElementById('gIc'), pic = picOf(LACK[G.lack] ? LACK[G.lack][0] : G.lack === 'plank' ? PLANK : typeof s.ic === 'function' ? s.ic() : s.ic); if (ic._p !== pic) { ic._p = pic; ic.innerHTML = pic; }
   document.getElementById('gNum').textContent = m > 1 ? `${c}/${m}` : ''; document.getElementById('gDir').textContent = dir ? `${dir} ${d}` : ''; document.getElementById('gText').textContent = txt;
-  document.getElementById('gStep').textContent = guide.i < GUIDE.length ? `${guide.i + 1}/${GUIDE.length}` : GOALS[guide.path].name; if (el.classList.contains('open') !== open) { el.classList.toggle('open', open); placeNotes(); } el.classList.toggle('help', G.help); document.getElementById('gHelp').hidden = !(G.help && G.at || G.stuck); el.classList.toggle('tapme', !!(s.make || s.open) && !(s.at && G.at));
+  document.getElementById('gStep').textContent = guide.i < GUIDE.length ? `${guide.i + 1}/${GUIDE.length}` : GOALS[guide.path].name; if (el.classList.contains('open') !== open) { el.classList.toggle('open', open); placeNotes(); } el.classList.toggle('help', G.help); document.getElementById('gHelp').hidden = !(G.help && G.at || G.stuck); el.classList.toggle('tapme', !!(s.make || s.open || s.shoe) && !(s.at && G.at));
 }
 function openStep(s) { /* a step about making something: the capsule takes you straight there */
-  if (s.open) { openDex(s.open); return true; } if (!s.make) return false; if (HAND.has(wantId(s))) { openBag('隨手合成'); markWant(true); return true; }
+  if (s.shoe && bestShoe()) { openBag('裝備'); return true; } if (s.open) { openDex(s.open); return true; } if (!s.make) return false; if (HAND.has(wantId(s))) { openBag('隨手合成'); markWant(true); return true; }
   if (nearBench()) { const rc = RECIPES.find(r => r.out[0] === s.make); if (rc) recipeTab = recipeCat(rc); openBench(); markWant(true); return true; } return false;
 }
 let findId = 0;
 function markWant(scroll) { /* the row to press glows */
-  const s = G.step, id = findId || (s && s.make && wantId(s)); for (const o of document.querySelectorAll('.want')) o.classList.remove('want'); if (!id) return;
+  const s = G.step, id = findId || (s && s.make && wantId(s)); for (const o of document.querySelectorAll('.want')) o.classList.remove('want'); const sh = document.getElementById('shoeSlot'); if (sh && !shoeOn() && bestShoe() && (shoeNew || s && s.shoe)) { sh.classList.add('want'); if (!bagModal.hidden && bagTab === '裝備') sh.scrollIntoView({ block: 'center' }); } if (!id) return;
   for (const box of [bagModal, craftModal]) if (!box.hidden) { const r = box.querySelector(`.recipe[data-out="${id}"]`); if (r) { r.classList.add('want'); if (scroll) r.scrollIntoView({ block: 'center' }); } }
 }
 function lookUp(id) { /* from the encyclopedia to the place where it is made */
@@ -3291,7 +3323,7 @@ function addItem(id, n) {
   if (id === 212 && !(stats.coreGem > 0)) setTimeout(() => stat('coreGem'), 0); /* the core treasure achievement */
   showGot(id, n);
   if (GEAR[id] && GEAR[id].atk && !(inv[id] > 0) && !hot.slice(0, QUICK).includes(id)) { let e = hot.slice(0, QUICK).indexOf(null); if (e < 0) { const spare = hot.indexOf(null, QUICK); if (spare >= 0) { hot[spare] = hot[QUICK - 1]; e = QUICK - 1; hot[QUICK - 1] = null; } } /* quick bar full: the last one moves into the bag to make room */ if (e >= 0 && hot.indexOf(id) < 0) { inv[id] = (inv[id] || 0) + n; hot[e] = id; guide.got[id] = (guide.got[id] || 0) + n; renderHotbar(); iconTip(+id, '在快捷欄點兩下就能裝上'); return; } }
-  if (OUTFITS[id]) { dexAdd('crafted', +id); toast(`${NAMES[id]}放進衣櫃了！到裝備 U 的外觀就能換上`); renderVanity(); return; }
+  if (OUTFITS[id]) { dexAdd('crafted', +id); if (OUTFITS[id][0] === 'feet' && !shoeOn()) { shoeNew = true; if (!bagModal.hidden) bagTab = '裝備'; setTimeout(() => iconTip(+id, '點發亮的鞋子格，穿上'), 60); renderVanity(); return; } toast(`${NAMES[id]}放進衣櫃了！到裝備 U 的外觀就能換上`); renderVanity(); return; }
   const room = typeof roomFor === 'function' ? roomFor(id) : Infinity, over = n - Math.min(n, room);
   if (over > 0) { dropLoot(id, over); bagFullToast(id, over); n -= over; if (n <= 0) { renderHotbar(); return; } } // what doesn't fit falls on the ground
   inv[id] = (inv[id] || 0) + n; guide.got[id] = (guide.got[id] || 0) + n;
@@ -3587,7 +3619,7 @@ function renderPets() {
   if (!pets.length) { el.innerHTML = '<div class="empty">還沒有寵物。做一把捕捉網，拿著它點兔子、小雞、青蛙或史萊姆就有機會抓到。</div>'; return; }
   for (const m of pets) {
     const row = document.createElement('div'); row.className = 'recipe';
-    row.innerHTML = `<span class="ing">♥ ${m.big ? '大' : ''}${ANIMAL_NAMES[m.kind]} Lv.${petLv(m)}</span><span class="pet-state ${m.atHome ? 'home' : 'out'}">${m.atHome ? '在家' : '出門中'}</span><small style="color:var(--ink-soft)">${petLv(m) >= 2 ? PET_SKILL[m.kind] || '' : 'Lv.2 會學會新技能'}</small>`;
+    row.innerHTML = `<span class="ing">${mark('heart')} ${m.big ? '大' : ''}${ANIMAL_NAMES[m.kind]} Lv.${petLv(m)}</span><span class="pet-state ${m.atHome ? 'home' : 'out'}">${m.atHome ? '在家' : '出門中'}</span><small style="color:var(--ink-soft)">${petLv(m) >= 2 ? PET_SKILL[m.kind] || '' : 'Lv.2 會學會新技能'}</small>`;
     const inp = document.createElement('input'); inp.type = 'text'; inp.maxLength = 8; inp.value = m.name || ''; inp.placeholder = '還沒有名字'; inp.className = 'name-in'; inp.setAttribute('aria-label', '寵物名字');
     const nb = document.createElement('button'); nb.className = 'btn primary'; nb.textContent = '取名';
     nb.onclick = () => { const v = inp.value.trim(); if (!v) { toast('先輸入一個名字'); return; } m.name = v; m.nameT = 4; toast(`牠現在叫「${v}」了`); save(); };
@@ -3612,7 +3644,7 @@ function openModal(m) { m.hidden = false; if (m === invModal || m === craftModal
 const lookModal = document.getElementById('lookModal');
 function closeModals() { findId = 0; invModal.hidden = helpModal.hidden = newModal.hidden = lookModal.hidden = bagModal.hidden = chestModal.hidden = dexModal.hidden = craftModal.hidden = saveModal.hidden = petModal.hidden = shopModal.hidden = netModal.hidden = mapModal.hidden = pauseModal.hidden = askModal.hidden = soundModal.hidden = photoModal.hidden = furnaceModal.hidden = brewModal.hidden = document.getElementById('goalModal').hidden = ctlModal.hidden = document.getElementById('stallModal').hidden = true; openChestKey = null; }
 const ctlModal = document.getElementById('ctlModal'), pauseModal = document.getElementById('pauseModal'), askModal = document.getElementById('askModal');
-const anyModal = () => !pauseModal.hidden || !askModal.hidden || !invModal.hidden || !helpModal.hidden || !newModal.hidden || !lookModal.hidden || !bagModal.hidden || !chestModal.hidden || !dexModal.hidden || !craftModal.hidden || !saveModal.hidden || !petModal.hidden || !shopModal.hidden || !netModal.hidden || !mapModal.hidden || !soundModal.hidden || !photoModal.hidden || !furnaceModal.hidden || !document.getElementById('goalModal').hidden || !brewModal.hidden || !ctlModal.hidden || !document.getElementById('stallModal').hidden;
+const anyModal = () => startOn() || !pauseModal.hidden || !askModal.hidden || !invModal.hidden || !helpModal.hidden || !newModal.hidden || !lookModal.hidden || !bagModal.hidden || !chestModal.hidden || !dexModal.hidden || !craftModal.hidden || !saveModal.hidden || !petModal.hidden || !shopModal.hidden || !netModal.hidden || !mapModal.hidden || !soundModal.hidden || !photoModal.hidden || !furnaceModal.hidden || !document.getElementById('goalModal').hidden || !brewModal.hidden || !ctlModal.hidden || !document.getElementById('stallModal').hidden;
 const timeStops = () => anyModal() && !netOn() && netModal.hidden; /* panels stop the clock; playing together, or joining, it keeps going */
 let panelOpen = false;
 const NAVS = [['背包', () => picOf(STORAGE), () => openBag()], ['合成', () => picOf(WORKBENCH), () => openBag('隨手合成')], ['修理', () => picOf(toolId('pick', 1)), () => openBag('修理')], ['裝備', () => picOf(I_CUSWORD), openGear], ['圖鑑', () => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5C9 3 5 3 2.5 4v14.5C5 17.5 9 17.5 12 19.5c3-2 7-2 9.5-1V4C19 3 15 3 12 5z" fill="#fff3d2" stroke="#5a3a1c" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 5v14.5M5 8.5c1.5-.3 3-.2 4.5.3M5 12c1.5-.3 3-.2 4.5.3M19 8.5c-1.5-.3-3-.2-4.5.3M19 12c-1.5-.3-3-.2-4.5.3" fill="none" stroke="#8a5a32" stroke-width="1.3"/></svg>', () => { dexModal.hidden && openDex(); }], ['地圖', () => '<i class="pi pi-map"></i>', () => { closeModals(); mapModal.hidden = false; renderMap(); }], ['選單', () => '<i class="pi pi-menu"></i>', () => openPause()]];
@@ -3620,7 +3652,7 @@ let navKey = '';
 function syncNav() { /* the same row on top of every main panel: one tap to any other */
   const m = [bagModal, dexModal, mapModal, pauseModal].find(q => !q.hidden), on = !m ? '' : m === bagModal ? { '隨手合成': '合成' }[bagTab] || bagTab : m === dexModal ? '圖鑑' : m === mapModal ? '地圖' : '選單'; if (on === navKey) return; navKey = on; if (!m) return;
   const head = m.querySelector('.panel-head'); let nav = head.querySelector('.pnav');
-  if (!nav) { nav = document.createElement('div'); nav.className = 'pnav'; head.classList.add('has-nav'); head.prepend(nav); for (const [n, pic, go] of NAVS) { const b = document.createElement('button'); b.className = 'btn'; b.dataset.nav = n; b.innerHTML = pic() + '<span>' + n + '</span>'; b.onclick = go; nav.appendChild(b); } const x = head.querySelector('[data-close]'); x.textContent = '✕'; x.setAttribute('aria-label', '關閉'); }
+  if (!nav) { nav = document.createElement('div'); nav.className = 'pnav'; head.classList.add('has-nav'); head.prepend(nav); for (const [n, pic, go] of NAVS) { const b = document.createElement('button'); b.className = 'btn'; b.dataset.nav = n; b.innerHTML = pic() + '<span>' + n + '</span>'; b.onclick = go; nav.appendChild(b); } const x = head.querySelector('[data-close]'); x.innerHTML = mark('no'); x.setAttribute('aria-label', '關閉'); }
   for (const b of nav.children) { b.classList.toggle('primary', b.dataset.nav === on); b.setAttribute('aria-pressed', b.dataset.nav === on); }
 }
 function syncPanels() { syncNav(); /* while a panel is open nothing underneath can be pressed, and every panel says whether time is standing still */
@@ -3681,6 +3713,20 @@ function drawLookPreview(now) {
   drawHero(lookG, era, { face: 1, a: 0, bob: Math.sin(now * 2) * .4, vx: 0, swinging: false, swing: 0, blink: (now % 3.2) < .12 ? -1 : 1, squash: 0, onGround: true, inv: 0, held: null, now }, 3.6);
   figPicture(lookG.canvas, 3); lookG.globalCompositeOperation = 'destination-over'; lookG.fillStyle = 'rgba(70,110,50,.25)'; lookG.fillRect(0, 222, 220, 28); lookG.globalCompositeOperation = 'source-over';
 }
+/* ---------- the welcome screen: your island behind it, a new game or the saved one ---------- */
+let startSave = false;
+function showStart(ok) {
+  startSave = ok; startEl.hidden = false; const a = document.getElementById('stNew'), b = document.getElementById('stLoad'); a.classList.toggle('primary', !ok); b.classList.toggle('primary', ok); b.disabled = !ok; if (ok) b.after(a); /* the likely choice comes first */
+  document.getElementById('stInfo').textContent = ok ? `${look.name || '小種子'}・${ERAS[era].name}・第 ${dayNum()} 天` : '還沒有存檔'; startView();
+}
+function startView() { if (startSave || !startOn() || !homeCave || !homeCave.exit) return; const x = clamp(homeCave.exit[0] + homeCave.exit[2] * 6, 2, W - 3); camX = clamp(x - VW / T / 2, 0, W - VW / T); camY = sky[x] - VH / T * .62; } /* a brand new island: look at the ground above, not into the cave */
+function hideStart() { startEl.hidden = true; snapCam(); }
+document.getElementById('stLoad').onclick = () => { if (!startSave) return; hideStart(); if (!look.name && !guide.on && era === 0 && time < DAY) openLook(true); }; /* left while still choosing a face: go on there */
+document.getElementById('stNew').onclick = () => {
+  if (!startSave) { hideStart(); look.name = ''; openLook(true); return; }
+  askFirst('開始新遊戲？', '<p>原本的島和背包會被新的島蓋掉。想留著的話，先到「存檔碼」複製一份。</p>', '開始新遊戲', () => { hideStart(); freshStart(Math.floor(Math.random() * 1e9), '新的島準備好了'); });
+};
+document.getElementById('stCode').onclick = () => { closeModals(); saveModal.hidden = false; document.getElementById('bCopySave2').hidden = !startSave; };
 function openLook(first) { lookFirst = !!first; closeModals(); renderLook(); lookModal.hidden = false; lookModal.firstElementChild.scrollTop = 0; }
 // appearance is chosen once, at the start of a new game
 document.getElementById('bRand').onclick = () => { for (const k in LOOK_OPTS) look[k] = Math.floor(Math.random() * LOOK_OPTS[k].length); portraits.length = 0; renderLook(); };
@@ -3691,9 +3737,9 @@ document.querySelectorAll('[data-close]').forEach(b => b.onclick = closeModals);
 document.querySelectorAll('.modal').forEach(m => { let down = false; m.addEventListener('pointerdown', e => { down = e.target === m; }); m.addEventListener('click', e => { if (e.target === m && down && m !== lookModal && m !== askModal) closeModals(); down = false; }); }); /* only a whole click outside closes it, so nothing underneath gets pressed */
 // the village and pets now live in the encyclopedia, crafting at a workbench
 function renderSaveInfo() { document.getElementById('saveInfo').textContent = (lastSaved ? `上次存檔：${new Date(lastSaved).toLocaleTimeString()}。` : '') + '遊戲每 10 秒會自動存檔在這台裝置的瀏覽器裡，關掉頁面前也會再存一次。'; }
-document.getElementById('bSave').onclick = () => { closeModals(); saveModal.hidden = false; renderSaveInfo(); };
+document.getElementById('bSave').onclick = () => { closeModals(); document.getElementById('bCopySave2').hidden = true; saveModal.hidden = false; renderSaveInfo(); };
 document.getElementById('bSaveNow').onclick = () => { if (save()) toast('存檔完成！'); renderSaveInfo(); };
-document.getElementById('bCopySave').onclick = () => {
+document.getElementById('bCopySave').onclick = document.getElementById('bCopySave2').onclick = () => {
   let code = ''; try { save(); code = localStorage.getItem(KEY) || ''; } catch (e) {}
   if (!code) { toast('目前沒有存檔可以複製'); return; }
   const ta = document.getElementById('saveCode'), fallback = () => { ta.value = code; ta.select(); toast('存檔碼放在下面的框裡了，請手動全選複製'); };
@@ -3703,7 +3749,7 @@ document.getElementById('bLoadCode').onclick = () => {
   const code = document.getElementById('saveCode').value.trim();
   if (net.room) netLeave(true);
   try { const d = JSON.parse(code); if (!d || !d.w) throw 0; localStorage.setItem(KEY, code); } catch (e) { toast('存檔碼不正確，請確認有完整貼上'); return; }
-  if (load()) { closeModals(); renderHotbar(); renderEra(); renderGrow(); renderFood(); toast('讀取完成，歡迎回來！'); } else toast('讀取失敗');
+  if (load()) { closeModals(); hideStart(); renderHotbar(); renderEra(); renderGrow(); renderFood(); toast('讀取完成，歡迎回來！'); } else toast('讀取失敗');
 };
 // (simple crafting is in the backpack)
 // (pets are a page of the encyclopedia)
@@ -3713,7 +3759,7 @@ document.getElementById('bHelp').onclick = () => { closeModals(); for (const e o
 document.getElementById('bGuide').onclick = document.getElementById('bGuide2').onclick = () => { if (guide.on && !guide.done) { closeModals(); stopGuide(); } else startGuide(); };
 document.getElementById('gMain').onclick = () => { const s = G.step; if (!s) return; if (!openStep(s)) { G.show = 7; G.tick = 0; } };
 document.getElementById('gMore').onclick = () => { const el = document.getElementById('gMenu'); el.hidden = !el.hidden; G.pin = !el.hidden; G.tick = 0; };
-document.getElementById('gSkip').onclick = () => { const s = G.step; document.getElementById('gMenu').hidden = true; G.pin = false; if (!s) return; if (guide.i < GUIDE.length) { giveStep(s); guide.i++; lesson(); guide.base.placed = stats.placed || 0; if (guide.i >= GUIDE.length) openGoals(); } else guide.flags['g_' + guide.path + GOALS[guide.path].list.indexOf(s)] = 1; G.step = null; G.tick = 0; save(); };
+document.getElementById('gSkip').onclick = () => { const s = G.step; document.getElementById('gMenu').hidden = true; G.pin = false; if (!s) return; if (guide.i < GUIDE.length) { giveStep(s); guide.i = guide.i === I_SHOE && guide.back ? guide.back : guide.i + 1; lesson(); guide.base.placed = stats.placed || 0; if (guide.i >= GUIDE.length) openGoals(); } else guide.flags['g_' + guide.path + GOALS[guide.path].list.indexOf(s)] = 1; G.step = null; G.tick = 0; save(); };
 document.getElementById('gAll').onclick = () => { document.getElementById('gMenu').hidden = true; G.pin = false; stopGuide(); };
 document.getElementById('gHelp').onclick = document.getElementById('gFree').onclick = () => { stuckN = 0; tryT = -9; G.stuck = false; guideLast = ''; G.help = false; G.idle = 0; G.tick = 0; document.getElementById('gMenu').hidden = true; G.pin = false; getFree(); renderGuide(); };
 document.getElementById('goalNo').onclick = () => { closeModals(); stopGuide(); };
@@ -3747,6 +3793,7 @@ function stopActs() { ACT.press = ACT.auto = ACT.tap = null; ACT.run.length = 0;
 window.addEventListener('keydown', e => {
   const k = keyOf(e);
   const tag = e.target && e.target.tagName; if ((tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') && k !== 'escape') return; // typing a name
+  if (startOn()) { if (k === 'escape') closeModals(); return; }
   if (k === 'escape') { if (e.repeat || !lookModal.hidden && lookFirst) return; if (anyModal()) closeModals(); else openPause(); return; }
   if (!lookModal.hidden || !askModal.hidden || e.ctrlKey || e.metaKey || e.altKey) return;
   if (PANEL_KEYS[k]) { if (!e.repeat) PANEL_KEYS[k](); return; }
@@ -3937,6 +3984,8 @@ function putCell() {
   if (G.step === S_DIG && guide.hole && inDigReach(...guide.hole) && canPlaceQuiet(id, ...guide.hole)) return { x: guide.hole[0], y: guide.hole[1], ok: true }; /* back into the hole you dug, never in your way */
   const L = []; if (isSolid(id) && free(fx, feet + 1) && free(fx, feet)) for (let i = 0; i < 4; i++) L.push([fx + f * i, feet + 1]); /* a gap in the floor: bridge it */
   for (let i = 0; i < 3; i++) for (let j = 0; j < 5; j++) L.push([fx + f * i, feet - j]);
+  if (!isSolid(id)) for (let i = 0; i < 2; i++) for (let j = 1; j < 3; j++) if (free(fx + f * i, feet + j - 1)) L.push([fx + f * i, feet + j]); /* at the edge of a step: down on the lower ground in front */
+  if (G.step === S_DIG) for (let i = 0; i < 3; i++) for (let j = 0; j < 4; j++) L.push([Math.floor(cx - f * (p.w / 2 + .5)) - f * i, feet - j]); /* standing in your own hole against a wall: behind you is fine */
   for (const q of L) if (inDigReach(...q) && canPlaceQuiet(id, ...q)) return { x: q[0], y: q[1], ok: true };
   return { x: fx, y: feet, ok: false };
 }
@@ -4031,7 +4080,7 @@ function tapLens(c) { /* a copy of what you touch, above the finger where you ca
 }
 /* ---------- buttons and stick ---------- */
 const stickEl = document.getElementById('stick'), zoneEl = document.getElementById('stickZone'), knobEl = document.getElementById('stickKnob'); let STK = null;
-function stickSet(dx, dy) { const r = stickEl.offsetWidth * .4 || 50, d = Math.hypot(dx, dy), k = d > r ? r / d : 1; dx *= k; dy *= k; knobEl.style.transform = `translate(${dx}px,${dy}px)`; const nx = dx / r, ny = dy / r; keys.a = nx < -.3; keys.d = nx > .3; keys.s = ny > .62; keys.climb = ny < -.62; keys.run = Math.abs(nx) > .9 && d >= r * 1.02; stickEl.classList.toggle('run', keys.run); }
+function stickSet(dx, dy) { const r = stickEl.offsetWidth * .4 || 50, d = Math.hypot(dx, dy), k = d > r ? r / d : 1; dx *= k; dy *= k; knobEl.style.transform = `translate(${dx}px,${dy}px)`; const nx = dx / r, ny = dy / r; keys.a = nx < -.3; keys.d = nx > .3; keys.s = ny > .62; keys.climb = ny < -.62; keys.run = Math.abs(nx) > .9 && d >= r * 1.02; stickEl.classList.toggle('run', keys.run && !!shoeOn()); }
 function stickOff() { if (!STK) return; STK = null; stickSet(0, 0); keys.a = keys.d = keys.s = keys.climb = keys.run = false; stickEl.style.transform = ''; stickEl.classList.remove('live', 'run'); }
 function stickDown(e, floaty) { e.preventDefault(); if (STK || anyModal()) return; const b = stickEl.getBoundingClientRect(); let cx = b.left + b.width / 2, cy = b.top + b.height / 2;
   STK = { id: e.pointerId, x: cx, y: cy, x0: e.clientX, y0: e.clientY, t: performance.now(), floaty }; try { e.currentTarget.setPointerCapture(e.pointerId); } catch (_) {}
@@ -4597,12 +4646,12 @@ function renderMap() {
 // ---------- world actions ----------
 let mining = null, hitDone = false;
 function setBlock(x, y, id) { world[idx(x, y)] = id; wm[idx(x, y)] = id === WATER ? 1 : 0; calcSky(x); if (netRec && net.ready) netEdit(x, y, id); }
-function breakBlock(x, y) {
+function breakBlock(x, y, crumbled) { /* crumbled: rock beaten to bits by hand, nothing left to pick up */
   const id = get(x, y), b = BL[id]; sfx('break', id);
   setBlock(x, y, A);
   const bid = id === LEVER_ON ? LEVER : id === IRONDOOR_OPEN ? IRONDOOR : id, early = itemEra(bid) > era && bid in EARLY_DROP; // a vine gives a leaf, an old stone wall gives stone, nothing turns into something from the future
   const got = early ? EARLY_DROP[bid] : b.drop;
-  if (got) dropLoot(got, 1, x + .5, y + .45, false, .3); // it pops out of the block, then you pick it up // a hide bundle or a pot doesn't turn into a wooden chest
+  if (got && !crumbled) dropLoot(got, 1, x + .5, y + .45, false, .3); // it pops out of the block, then you pick it up // a hide bundle or a pot doesn't turn into a wooden chest
   addXp(id === GEM || id === GOLD || id === STARORE ? 5 : id === COAL || id === COPPER || id === SILVER ? 3 : 1);
   burst(x + .5, y + .5, b.color, 10);
   onBreak(id, x, y);
@@ -4750,6 +4799,19 @@ function updateFlow(dt) {
     if (wm[k] > 0 && wm[k] < .02 && world[k - W] !== WATER && world[k + W] !== WATER) wm[k] -= .0004; // thin films slowly soak away
     if (wm[k] > .0001) world[k] = WATER; else { wm[k] = 0; if (id === WATER) world[k] = A; }
   }
+}
+
+/* water puts every flame out: torches and lanterns are washed off, a campfire goes cold until it is dry and gets new wood */
+const dampId = id => id !== A && id !== WATER && id !== LAVA && !isSolid(id) && !LEAFY(id) && id !== LOG && !isDoor(id);
+function dampH(x, y) { /* how high the water stands in a cell that holds a thing (a campfire, a flower): the same as beside it */
+  if (get(x, y - 1) === WATER && wm[idx(x, y - 1)] > .05) return 1; let h = 0; for (const s of [-1, 1]) if (get(x + s, y) === WATER) h = Math.max(h, Math.min(1, wm[idx(x + s, y)])); return h > .12 ? h : 0; }
+const WET_OUT = new Set([TORCH, LANTERN, CAMPFIRE, FIRE]); let douseT = 0;
+function updateDouse(dt) {
+  if ((douseT -= dt) > 0) return; douseT = .2;
+  const xa = Math.max(2, Math.floor(camX) - 20), xb = Math.min(W - 3, Math.ceil(camX + VW / T) + 20), ya = Math.max(YMIN + 1, Math.floor(camY) - 20), yb = Math.min(H - 3, Math.ceil(camY + VH / T) + 20);
+  for (let y = ya; y <= yb; y++) for (let x = xa; x <= xb; x++) { const id = world[idx(x, y)]; if (!WET_OUT.has(id) || dampH(x, y) < .2) continue;
+    delete flames[x + ',' + y]; setBlock(x, y, id === CAMPFIRE ? CAMPFIRE_OFF : A); if (id === TORCH) dropLoot(I_TORCHOFF, 1, x + .5, y + .45, false, .3); else if (id === LANTERN) dropLoot(LANTERN, 1, x + .5, y + .45, false, .3);
+    burst(x + .5, y + .3, '#e6ebf0', 12); sfx('break', SAND); if (id === CAMPFIRE && Math.abs(x - player.x) < 12) toast('營火被水澆熄了，等水退了再加柴'); }
 }
 
 // ---------- floating sky islands (space era) ----------
@@ -5296,7 +5358,7 @@ function renderVillage() {
   for (const m of npcs) {
     const box = document.createElement('div'); box.className = 'villager';
     const lv = m.love || 0, f = Math.floor(lv / 20), L = npcLikes(m);
-    box.innerHTML = `<div class="v-head"><img class="v-pic" alt="${m.name}的樣子" src="${npcPortrait(m)}"><b>${m.name}</b><small>${ERAS[m.era].name}的${ERAS[m.era].who}${m.follow ? ' · 跟你同行中' : ''}${m.home && m.home.withYou ? ' · 住在你家' : ''}</small><span class="v-love" title="好感度 ${lv}/100">${'♥'.repeat(f)}<span>${'♥'.repeat(5 - f)}</span></span></div>`
+    box.innerHTML = `<div class="v-head"><img class="v-pic" alt="${m.name}的樣子" src="${npcPortrait(m)}"><b>${m.name}</b><small>${ERAS[m.era].name}的${ERAS[m.era].who}${m.follow ? ' · 跟你同行中' : ''}${m.home && m.home.withYou ? ' · 住在你家' : ''}</small><span class="v-love" title="好感度 ${lv}/100">${mark('heart').repeat(f)}${mark('heart', 1).repeat(5 - f)}</span></div>`
       + `<div class="v-meter"><span class="bar"><i style="width:${lv}%"></i></span><small>${loveName(lv)} ${lv}/100</small></div>`
       + `<small class="v-likes">${lv >= 20 ? `最喜歡${NAMES[L.love]}，也喜歡${NAMES[L.like[0]]}和${NAMES[L.like[1]]}` : '多聊天、送禮物，慢慢就會知道他喜歡什麼'}</small>`;
     { // gifts: one per day
@@ -5369,7 +5431,7 @@ const BOSSES = [
 const kingReady = () => prog.kingDay !== dayNum();
 function askBoss(raidB) { /* say what is coming before it comes */
   const B = BOSSES[0], atk = playerAtk(null), def = playerDef(), day = dayNum(), need = raidB ? 4 : Math.max(2, Math.ceil(B.hp / 14)), okA = atk >= need, okH = player.hp >= Math.ceil(maxHp() * .8), okF = player.food >= 6;
-  const li = (ok, t) => `<li class="${ok ? 'good' : 'bad'}">${ok ? '✓' : '✗'} ${t}</li>`;
+  const li = (ok, t) => `<li class="${ok ? 'good' : 'bad'}">${mark(ok ? 'ok' : 'no')} ${t}</li>`;
   const risk = [okA, okH, okF, def > 0 || era === 0].filter(v => !v).length;
   askFirst(raidB ? '點起烽火？' : `召喚${B.name}？`, `<p>${raidB ? '侵略者會馬上乘船來襲，分三波進攻。' : `${B.name}會馬上出現在你旁邊，有 ${B.hp} 點血，開始之後不能取消。`}</p><ul class="warn-list">`
     + li(!!equip.weapon && okA, `攻擊力：建議 ${need} 以上，你現在 ${atk}${equip.weapon ? '' : '，還沒裝備武器'}`) + li(okH, `生命：建議 ${Math.ceil(maxHp() * .8)} 以上，你現在 ${player.hp}`) + li(okF, `飽足：建議 6 以上，你現在 ${player.food}`)
@@ -5459,11 +5521,11 @@ function drawBreath() {
 }
 function updateWorldSystems(dt, night, dl) {
   if (planet === 'earth') updateWeather(dt, dl);
-  updateFire(dt); updateCrops(dt); updatePower(dt); updateShots(dt);
+  updateFire(dt); updateDouse(dt); updateCrops(dt); updatePower(dt); updateShots(dt);
   const p = player;
   foodT += dt;
   // hunger: about 1⅓ days from full to empty, whatever the day length
-  if (foodT > DAY / 12.5 * (learning() ? 2 : 1)) { /* while learning the basics you get hungry much more slowly */ foodT = 0; p.food = Math.max(0, p.food - 1); renderFood(); if (p.food === 2) toast('肚子好餓，找點東西吃吧'); }
+  if (foodT > DAY / 14 * (learning() ? 1.5 : 1)) { /* from full to hungry (4) in about ten hours; a little slower while learning the basics */ foodT = 0; p.food = Math.max(0, p.food - 1); renderFood(); if (p.food === 2) toast('肚子好餓，找點東西吃吧'); }
   if (p.food <= 0) { starveT += dt; if (starveT > 12) { starveT = 0; p.hp--; renderHearts(); toast('太餓了，生命在減少！'); if (p.hp <= 0) { toast('餓昏了…回到重生點'); respawn(); p.food = 6; renderFood(); renderHearts(); } } } else starveT = 0;
   // hazards: lava, fire, cactus spines
   const cx = Math.floor(p.x + p.w / 2), here = get(cx, Math.floor(p.y + p.h * .6));
@@ -5582,9 +5644,9 @@ function renderVanity() { // the wardrobe: only what you own, small cards, and a
     const grid = document.createElement('div'); grid.className = 'ward-grid';
     for (const [k, name] of opts) {
       const id = OUTFIT_ID[k], on = vanity[slot] === k, b = document.createElement('button'); b.className = 'btn ward-card' + (on ? ' primary' : '');
-      const note = on ? '穿著中' : slot === 'feet' ? (SHOES[k] ? `快 ${Math.round((SHOES[k].speed / BAREFOOT - 1) * 100)}%` : '走得慢') : '';
+      const note = on ? '穿著中' : slot === 'feet' ? (SHOES[k] ? `跑 ${SHOES[k].run}` : '不能跑') : '';
       b.innerHTML = (id ? '<img alt="" src="' + icon(id) + '">' : '') + '<span>' + name + '</span>' + (note ? '<small>' + note + '</small>' : '');
-      b.onclick = () => { vanity[slot] = k; renderVanity(); save(); };
+      b.onclick = () => { if (slot === 'feet') { wearShoe(k); renderBag(); return; } vanity[slot] = k; renderVanity(); save(); };
       b.onmouseenter = () => drawWardPrev({ slot, k }); b.onmouseleave = () => drawWardPrev(); b.onfocus = b.onmouseenter; b.onblur = b.onmouseleave;
       grid.appendChild(b);
     }
@@ -5592,14 +5654,20 @@ function renderVanity() { // the wardrobe: only what you own, small cards, and a
   }
   drawWardPrev();
 }
+function shoeSlot() { /* shoes: tap to put on, tap again to take off */
+  const on = shoeOn(), d = document.createElement('button'), id = OUTFIT_ID[on ? vanity.feet : 'sandal']; d.type = 'button'; d.id = 'shoeSlot'; d.className = 'bslot' + (on ? ' has' : '');
+  d.innerHTML = on ? `<img alt="" src="${icon(id)}">` : `<img class="ghost" alt="" src="${icon(id)}"><span class="lbl">鞋子</span>`; d.setAttribute('aria-label', on ? `脫下${NAMES[id]}` : '鞋子，穿鞋才能跑'); d.title = on ? '點一下脫下' : '穿鞋才能跑';
+  d.onclick = () => { const b = bestShoe(); if (on) wearShoe('none'); else if (b) { wearShoe(b); toast(`穿上了${NAMES[OUTFIT_ID[b]]}，可以跑步了`); } else { iconTip(188, '穿鞋才能跑，先做一雙'); lookUp(188); return; } renderBag(); };
+  return d;
+}
 function renderBag() {
   for (const b of document.querySelectorAll('#bagTabs .opt')) { const on = b.dataset.bag === bagTab; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); b.onclick = () => { bagTab = b.dataset.bag; renderBag(); }; }
   for (const p of document.querySelectorAll('[data-bagpane]')) p.hidden = p.dataset.bagpane !== bagTab;
   if (bagPick && !(inv[bagPick] > 0)) keepBagInfo(); /* used up: move on before the squares are drawn */
   renderGearList(); renderVanity(); renderArrows();
-  fillGrid(document.getElementById('equipSlots'), 'equip', 0, 4);
+  { const box = document.getElementById('equipSlots'); fillGrid(box, 'equip', 0, 4); box.insertBefore(shoeSlot(), box.children[2] || null); }
   const def = playerDef();
-  document.getElementById('equipStats').innerHTML = `攻擊力 ${playerAtk(null)}　防禦力 ${def}<small>${def ? `有 ${Math.round(Math.min(.6, def * .06) * 100)}% 機率擋下攻擊${def >= 6 ? '，重擊少扣 1 顆心' : ''}` : '穿上防具可以減少受到的傷害'}</small><small>把裝備拖到格子上就能穿，點一下格子裡的裝備可以脫下。</small>`;
+  document.getElementById('equipStats').innerHTML = `攻擊力 ${playerAtk(null)}　防禦力 ${def}<small>${def ? `有 ${Math.round(Math.min(.6, def * .06) * 100)}% 機率擋下攻擊${def >= 6 ? '，重擊少扣 1 顆心' : ''}` : '穿上防具可以減少受到的傷害'}</small><small>${shoeOn() ? `走 ${shoeOn().walk}　跑 ${shoeOn().run}　跳 ${shoeOn().jump} 格` : `走 ${BARE.walk}　跳 ${BARE.jump} 格　穿鞋才能跑`}</small><small>把裝備拖到格子上就能穿，點一下格子裡的裝備可以脫下。</small>`;
   fillGrid(document.getElementById('bagHot'), 'bag', 0, QUICK); fillGrid(document.getElementById('bagMain'), 'bag', QUICK, bagShown());
   renderBagCraft(); renderRepair(); renderBagCap(); keepBagInfo(); markWant();
   if (!chestModal.hidden) renderChest();
@@ -5723,7 +5791,7 @@ function renderDex() {
   if (dexTab === '礦物') for (const o of ORE_LIST) h += card(icon(BL[o].drop), NAMES[BL[o].drop], dex.ores.includes(o) ? '挖到過' : '還沒挖到', dex.ores.includes(o), 0, BL[o].drop);
   if (dexTab === '食物') for (const f of Object.keys(FOOD).map(Number)) h += card(icon(f), NAMES[f], dex.foods.includes(f) ? `飽足 +${FOOD[f]}` : '還沒吃過', dex.foods.includes(f), 0, f);
   h += '</div>';
-  if (dexTab === '成就') { h = `<p>已達成 ${achDone.length} / ${ACH.length}</p><div class="ach-list">`; for (const a of ACH) { const done = achDone.includes(a.id); h += `<div class="recipe${done ? '' : ' locked'}"><span class="ing">${done ? '★' : '☆'} ${a.name}</span><span class="ing" style="color:var(--ink-soft);font-weight:600">${a.desc}</span><span class="grow"></span><span class="ing"><img alt="" src="${icon(a.reward[0])}">×${a.reward[1]}</span></div>`; } h += '</div>'; }
+  if (dexTab === '成就') { h = `<p>已達成 ${achDone.length} / ${ACH.length}</p><div class="ach-list">`; for (const a of ACH) { const done = achDone.includes(a.id); h += `<div class="recipe${done ? '' : ' locked'}"><span class="ing">${mark('star', !done)} ${a.name}</span><span class="ing" style="color:var(--ink-soft);font-weight:600">${a.desc}</span><span class="grow"></span><span class="ing"><img alt="" src="${icon(a.reward[0])}">×${a.reward[1]}</span></div>`; } h += '</div>'; }
   body.innerHTML = h;
 }
 
@@ -6822,7 +6890,7 @@ RECIPES.push(
   { in: [[I_FUR, 4], [FLOWER, 2]], out: [174, 1], era: KNIGHT },
   { in: [[I_FUR, 4], [I_BLOSSOM, 1]], out: [175, 1], era: KNIGHT },
   { in: [[I_FUR, 3], [FLOWER, 5]], out: [176, 1], era: KNIGHT },
-  { in: [[THATCH, 2], [LEAF, 2]], out: [188, 1] },
+  { in: [[LEAF, 4]], out: [188, 1] },
   { in: [[I_FUR, 3], [PLANK, 1]], out: [189, 1], era: 2 },
   { in: [[I_FUR, 2], [I_JELLY, 3]], out: [190, 1], era: MODERN },
   { in: [[ALLOY, 2], [I_STARDUST, 1]], out: [191, 1], era: SPACE },
@@ -7558,7 +7626,7 @@ function updateRaider(m, dt, pcx) {
   const tgt = beastTarget(m, pcx), dx = tgt.x - (m.x + m.w / 2);
   if (m.isle && !m.alert) { if (Math.abs(dx) < 12 && Math.abs(tgt.y - m.y) < 5) { m.alert = true; m.say = m.chief ? '竟敢闖進我們的島！' : '有人闖進來了！'; m.sayT = 2.5; } else { m.vx = 0; move(m, dt); return; } } // island guards stand watch until they spot you
   if (Math.abs(dx) > .3) m.face = Math.sign(dx);
-  const sp = m.chief ? 2.4 : 3;
+  const sp = m.chief ? 1.8 : 2.25;
   if (m.onGround) m.vx = lerp(m.vx, Math.abs(dx) > .5 ? m.face * sp : 0, 1 - Math.pow(.01, dt));
   if (m.hitWall && m.onGround) m.vy = -9.5;
   m.atk = Math.max(0, (m.atk || 0) - dt); m.swing = Math.max(0, (m.swing || 0) - dt); m.sayT = Math.max(0, (m.sayT || 0) - dt);
@@ -8224,7 +8292,7 @@ function updateBeast(m, dt, pcx) {
   if (fireShy && !(m.burn > 0)) { m.face = Math.sign(m.x + m.w / 2 - m.fireX) || -m.face || 1; target = m.face * 4; m.charge = 0; }
   else if (afraid) { m.face = -(Math.sign(dx) || 1); target = m.face * (m.burn > 0 ? 6.5 : 3.2); if (!(m.burn > 0) && Math.abs(dx) > 3.2) target = 0; }
   else if (near && m.cd <= 0) {
-    m.face = Math.sign(dx) || 1; target = m.face * (wolf ? 3.8 : spi ? 4.3 : bad ? 2.7 : zom ? 2.1 : m.kind === 'bear' ? 3.4 : 5.2); /* about 20% slower, like you */ // zombies shamble
+    m.face = Math.sign(dx) || 1; target = m.face * (wolf ? 2.85 : spi ? 3.2 : bad ? 2 : zom ? 1.6 : m.kind === 'bear' ? 2.55 : 3.9); /* about 20% slower, like you */ // zombies shamble
     if (m.kind === 'boar') { m.charge = (m.charge || 0) + dt; if (m.charge > 1.6) { m.charge = 0; m.cd = 1.4; } }
   } else {
     if (m.t <= 0) { m.t = 1.5 + Math.random() * 2.5; m.wander = Math.random() < .4 ? 0 : (Math.random() < .5 ? -1 : 1); if (m.wander) m.face = m.wander; }
@@ -8270,21 +8338,29 @@ let shake = 0;
 
 // ---------- hud ----------
 const heartsEl = document.getElementById('hearts'), clockEl = document.getElementById('clock');
-function renderHearts() { let s = ''; for (let i = 0; i < maxHp(); i++) s += i < player.hp ? '♥' : '<span class="off">♥</span>'; heartsEl.innerHTML = s; heartsEl.classList.toggle('low', player.hp <= 2); }
+const MARKS = { heart: ['#dc4a40', 'M12 21C5 15.5 2.6 12 2.8 8.2 3 5 5.2 3.2 7.6 3.3c2 .1 3.5 1.2 4.4 3 .9-1.800 2.500-2.900 4.500-3 2.500 0 4.600 1.900 4.700 4.900C21.400 12 19 15.500 12 21z', '<path d="M6 8.600C6.200 7 7 6.200 8.200 6" stroke="#ffd9c8" stroke-width="1.900" fill="none" stroke-linecap="round"/>'], star: ['#ffcf4d', 'M12 2.500l2.900 6.100 6.600.8-4.900 4.500 1.300 6.600L12 17.200l-5.900 3.300 1.300-6.600L2.500 9.400l6.600-.8z', ''], ok: ['#6cae48', 'M3 12.600l3.200-3.300 3.900 3.700L18 4.600 21 7.800 10.300 19.600z', ''], no: ['#d9573f', 'M4 6.800L6.800 4 12 9.200 17.200 4 20 6.800 14.800 12 20 17.200 17.200 20 12 14.800 6.800 20 4 17.200 9.200 12z', ''], fire: ['#FF7A2F', 'M12.500 2c.6 4 5.900 6.500 5.900 12a6.500 6.500 0 0 1-13 0c0-3 1.800-4.400 2.600-6.700 1 .7 1.700 1.600 1.900 2.700C11.600 8 12.700 5.200 12.500 2z', '<path d="M12 11.500c.5 2 2.900 3 2.900 5.300a3 3 0 0 1-6 0c0-2 1.800-2.800 3.100-5.300z" fill="#FFE9A8"/>'] };
+function mark(k, off) { const m = MARKS[k]; return `<svg class="mk${off ? ' off' : ''}" viewBox="0 0 24 24" aria-hidden="true"><path d="${m[1]}" fill="${off ? 'rgba(120,88,52,.28)' : m[0]}" stroke="#5a3a1c" stroke-width="1.700" stroke-linejoin="round"/>${off ? '' : m[2]}</svg>`; }
+function renderHearts() { let s = ''; for (let i = 0; i < maxHp(); i++) s += mark('heart', i >= player.hp); heartsEl.innerHTML = s; heartsEl.classList.toggle('low', player.hp <= 2); }
 let lastClock = '';
 function phaseName(t) { return t < .1 ? '早上' : t < .45 ? '白天' : t < .58 ? '黃昏' : t < .9 ? '晚上' : '清晨'; }
 
 // ---------- update ----------
 /* walking into a single block takes you up it, like a stair: no jump, and never while digging or placing */
+let THING_SET = null; const THINGS = () => THING_SET || (THING_SET = new Set([...USE_BLOCKS(), THATCH, TABLE, FESTEGG, BOUNCE, LANTERN])); /* objects standing on the ground, not the ground itself */
 function autoStep(p, dt, dir, speed, off) {
+  if (p.hitWall !== dir) { p.pushT = 0; p.tall = false; }
   if (off || !dir || p.vy < -1 || mining || mouse.l || mouse.r || ACT.press || PUT.on) { p.step = null; return; }
   if (p.step == null) {
-    if (p.hitWall !== dir || !p.onGround) return; const fx = dir > 0 ? Math.floor(p.x + p.w + .05) : Math.floor(p.x - .05), fy = Math.floor(p.y + p.h - .05), id = get(fx, fy);
-    if (!blocksFor(p, fx, fy) || blocksFor(p, fx, fy - 1) || blocksFor(p, fx, fy - 2) || isDoor(id) || id === CACTUS || USE_BLOCKS().has(id)) return;
-    for (let x = Math.floor(p.x + .02); x <= Math.floor(p.x + p.w - .02); x++) if (blocksFor(p, x, fy - 2)) return;
-    p.step = fy;
+    if (p.hitWall !== dir || !p.onGround) return; p.pushT = (p.pushT || 0) + dt;
+    const fx = dir > 0 ? Math.floor(p.x + p.w + .05) : Math.floor(p.x - .05), fy = Math.floor(p.y + p.h - .05), id = get(fx, fy), up = get(fx, fy - 1);
+    if (!blocksFor(p, fx, fy) || isDoor(id) || isDoor(up) || id === CACTUS || up === CACTUS) return;
+    const two = blocksFor(p, fx, fy - 1), rise = two ? 2 : 1, own = [Math.floor(p.x + .02), Math.floor(p.x + p.w - .02)];
+    for (let k = rise; k <= rise + 1; k++) if (blocksFor(p, fx, fy - k) || own.some(x => blocksFor(p, x, fy - k))) return;
+    if (two && !THINGS().has(up)) { if (p.pushT > .5) { if (hopMax() > 1) p.tall = true; else shoeTip('穿鞋才跳得上兩格高'); } return; } /* a real wall two high: that one you jump */
+    if ((two || THINGS().has(id)) && p.pushT < .35) return; /* a chest or a box in the way: keep walking and you climb over it */
+    p.step = fy - rise + 1;
   }
-  const top = p.step - p.h - .01; p.y = Math.max(top, p.y - 9 * dt); p.vy = 0; p.onGround = true; p.vx = dir * speed * .7; if (p.y <= top + .001) p.step = null;
+  const top = p.step - p.h - .01; p.y = Math.max(top, p.y - 9 * dt); p.vy = 0; p.onGround = true; p.vx = dir * speed * .7; if (p.y <= top + .001) { p.step = null; p.pushT = 0; }
 }
 let ctxOn = false, regen = 0, saveTimer = 0, jumpBuf = 0, coyote = 0;
 function update(dt) {
@@ -8295,7 +8371,9 @@ function update(dt) {
   const water = inWater(p);
   if (left || right || jump) tryT = clk;
   const target = (right ? 1 : 0) - (left ? 1 : 0);
-  const shoe = OUTFIT_ID[vanity.feet] && ownOutfit(vanity.feet) && SHOES[vanity.feet], speed = water ? 3.5 : 5 * (shoe ? shoe.speed : BAREFOOT) * (fx.speed > 0 ? 1.35 : 1) * (webT > 0 ? .45 : 1) * (!water && (keys.shift || keys.run) ? 1.65 : 1); /* barefoot: 4.25 blocks a second, running 7 */ // shoes make you quicker, and so does running
+  const shoe = shoeOn(), L = shoe || BARE, wantRun = keys.shift || keys.run, speed = water ? 2.6 : (wantRun && L.run || L.walk) * (fx.speed > 0 ? 1.35 : 1) * (webT > 0 ? .45 : 1); /* only shoes let you run */
+  if (wantRun && !shoe && target && !water && !ufoRide && p.onGround) shoeTip('穿鞋才能跑');
+  if (p.onGround || water || p.ladderTop || ufoRide || equip.back === I_ROCKET || p.baseY == null) p.baseY = p.y + p.h; /* where the jump starts from */
   if (target) p.face = target;
   if (p.inv < .9) p.vx = lerp(p.vx, target * speed, 1 - Math.pow(.0001, dt * (p.onGround ? 1.6 : .7)));
   p.vy = Math.min(p.vy + (water ? 10 : 40 * grav()) * dt, water ? 3.5 : 24);
@@ -8303,15 +8381,15 @@ function update(dt) {
   jumpBuf = jumpPressed ? .13 : Math.max(0, jumpBuf - dt); /* pressed a moment too early still jumps on landing */ coyote = p.onGround ? .1 : Math.max(0, coyote - dt); /* and a moment after walking off an edge */
   if (p.onGround || water) p.dbl = false;
   const lx = Math.floor(p.x + p.w / 2), onLadder = [p.y + .1, p.y + p.h * .5, p.y + p.h - .05].some(y => get(lx, Math.floor(y)) === LADDER); // any part of you on a ladder
-  if ((jump || jumpBuf > 0) && !onLadder) { if (water) { if (jump) p.vy = Math.max(p.vy - 30 * dt, -5); } else if ((p.onGround && !p.ladderTop) || (!p.onGround && coyote > 0 && jumpBuf > 0 && p.vy >= 0 && !p.crawl && !ufoRide) || (p.ladderTop && jumpPressed)) { jumpBuf = coyote = 0; p.ladderTop = false; /* on top of a ladder: only a fresh press jumps, so holding up just stops there */ p.vy = cult.dance && partyNear() ? -8.6 : -15 * (shoe ? shoe.jump : BAREJUMP) * (fx.jump > 0 ? 1.22 : 1) * (webT > 0 ? .72 : 1); /* shoes change how high you jump too */ /* on the dance floor: a quick hop that lands within one beat */ p.squash = -.6; sfx('jump'); guide.flags.jumped = 1; } }
+  if ((jump || jumpBuf > 0) && !onLadder) { if (water) { if (jump) p.vy = Math.max(p.vy - 30 * dt, -5); } else if ((p.onGround && !p.ladderTop) || (!p.onGround && coyote > 0 && jumpBuf > 0 && p.vy >= 0 && !p.crawl && !ufoRide) || (p.ladderTop && jumpPressed)) { jumpBuf = coyote = 0; p.ladderTop = false; /* on top of a ladder: only a fresh press jumps, so holding up just stops there */ p.vy = cult.dance && partyNear() ? -8.6 : -hopV(L.jump) * (fx.jump > 0 ? 1.22 : 1) * (webT > 0 ? .72 : 1); /* shoes change how high you jump too */ /* on the dance floor: a quick hop that lands within one beat */ p.squash = -.6; sfx('jump'); guide.flags.jumped = 1; } }
   if (water && jump) { const hx = Math.floor(p.x + p.w / 2); if (get(hx, Math.floor(p.y + .2)) !== WATER || p.hitWall) p.vy = Math.min(p.vy, -9.5); } // leap out onto the shore
   // space era: hold jump in the air to fly with the jetpack
   if (equip.back === I_ROCKET && jump && !p.onGround && !water) { p.vy = Math.max(p.vy - 62 * dt, -7.5); if (Math.random() < .5) burst(p.x + p.w / 2 - p.face * .35, p.y + p.h * .8, '#ffb347', 1, 'sparkle'); }
   // ladders: no gravity, climb with up and down
   const climb = jump || keys['climb']; /* the touch joystick pushed up climbs ladders without jumping */
   if (onLadder) { p.ladderTop = false; // a steady climb: same speed all the way, no hops, and you hang still when you let go
-    p.vy = climb ? -4 : down ? 4 : 0;
-    if (climb) { let c = [p.y + p.h - .05, p.y + p.h * .5, p.y + .1].map(y => Math.floor(y)).find(y => get(lx, y) === LADDER); while (get(lx, c - 1) === LADDER) c--; p.vy = Math.max(-4, Math.min(0, (c - (p.y + p.h)) / dt)); } // stop with your feet right on the top rung
+    p.baseY = p.y + p.h; p.vy = climb ? -3 : down ? 3 : 0;
+    if (climb) { let c = [p.y + p.h - .05, p.y + p.h * .5, p.y + .1].map(y => Math.floor(y)).find(y => get(lx, y) === LADDER); while (get(lx, c - 1) === LADDER) c--; p.vy = Math.max(-3, Math.min(0, (c - (p.y + p.h)) / dt)); } // stop with your feet right on the top rung
     if ((climb || down) && !target) p.x = lerp(p.x, lx + .5 - p.w / 2, 1 - Math.pow(.002, dt)); // drift to the middle of the ladder
     p.walk += Math.abs(p.vy) * dt * 1.6;
   } else if (!down && p.vy > -5) { // standing on the very top of a ladder (a real jump still takes you off it)
@@ -8328,14 +8406,14 @@ function update(dt) {
     if (!p.crawl && p.onGround && !onLadder && !water && !ufoRide && (lowAhead || (!fits(STAND) && fits(LOW)))) { p.crawl = true; p.h = LOW; p.y = feet - LOW; }
     if (p.crawl) {
       if (fits(STAND) && (!lowAhead || onLadder || water || ufoRide)) { p.crawl = false; p.h = STAND; p.y = feet - STAND; }
-      else { p.vx = clamp(p.vx, -2.2, 2.2); if (p.vy < 0) p.vy = 0; } /* slow, and no jumping in a tunnel */
+      else { p.vx = clamp(p.vx, -1.65, 1.65); if (p.vy < 0) p.vy = 0; } /* slow, and no jumping in a tunnel */
     }
   }
   move(p, dt);
   autoStep(p, dt, target, speed, water || onLadder || p.crawl || ufoRide || jump);
   if (jump && target && p.hitWall && !p.onGround && !onLadder && !water && !p.crawl && !ufoRide && p.vy > -7) { /* holding jump against a wall: pull yourself up when the edge is within reach */
     const fx = p.hitWall > 0 ? Math.floor(p.x + p.w + .05) : Math.floor(p.x - .05), feet = p.y + p.h, ly = Math.floor(feet - .02), up = y => blocksFor(p, fx, y), over = [Math.floor(p.x + .02), Math.floor(p.x + p.w - .02)].some(x => blocksFor(p, x, Math.floor(p.y - .12)));
-    const edge = up(ly) && !up(ly - 1) && !up(ly - 2); if (edge && feet - ly <= 1.02 && !over) { p.vy = -7; p.climbT = .25; } }
+    const edge = up(ly) && !up(ly - 1) && !up(ly - 2); if (edge && feet - ly <= 1.02 && !over && (shoe || p.baseY - ly <= hopMax() + .1 || feet - ly < .1)) { p.vy = -7; p.climbT = .25; } }
   p.climbT = Math.max(0, (p.climbT || 0) - dt);
   { const cx2 = Math.floor(p.x + p.w / 2), my = Math.floor(p.y + p.h * .5); if (walkSolid(cx2, my) && !walkSolid(cx2, my - 1)) { p.y = my - p.h - .001; p.vy = 0; } } // pushed up by falling sand
   { /* stuck inside blocks (a block placed on you, a door, a crawl gone wrong): step out to the nearest free spot */
@@ -8355,11 +8433,6 @@ function update(dt) {
   if (era >= 2 && W >= 600 && !netOn() && !ufoRide && (p.x < 1.2 || p.x > W - 2.2)) { if (planet === 'earth' && era < RAID_ERA) { if (clk - seaT > 20) { seaT = clk; toast('海流太急了，等你成為騎士再來挑戰'); } } else if (planet === 'earth') goIsle(p.x < W / 2 ? 'left' : 'right'); else if (planet === 'isle') leaveIsle(); } // swim off the edge: across the sea
   if (p.onGround && p.landOn === BOUNCE) { p.vy = -21; p.squash = -.8; burst(p.x + p.w/2, p.y + p.h, '#ff9fd0', 6, 'sparkle'); }
   else if (p.onGround && p.landV > 10) { p.squash = Math.min(1, p.landV / 22); p.landV = 0; }
-  // little step-up so walking over one block feels smooth
-  if (p.hitWall && p.onGround && target && !onLadder && !water && !p.crawl && !ufoRide && !(ACT.press && ACT.press.k === 'dig') && !ACT.auto && !ctxOn) { /* one block high is just a step; not while you are digging it away */
-    const fx = p.hitWall > 0 ? Math.floor(p.x + p.w + .01) : Math.floor(p.x - .01), fy = Math.floor(p.y + p.h - .01);
-    if (walkSolid(fx, fy) && !walkSolid(fx, fy - 1) && !walkSolid(fx, fy - 2) && !walkSolid(Math.floor(p.x), fy - 2) && !walkSolid(Math.floor(p.x + p.w - .01), fy - 2) && !isDoor(get(fx, fy - 1))) p.vy = -Math.sqrt(80 * grav() * 1.16);
-  }
   if (p.y > H + 5) { respawn(); }
   p.squash = lerp(p.squash, 0, 1 - Math.pow(.001, dt));
   p.walk += Math.abs(p.vx) * dt * 2.2;
@@ -8408,12 +8481,12 @@ function update(dt) {
         mining = null; player.toolTex = null;
         if (toolWarnT <= 0) { toolWarnT = 2.5; wrong('tAct'); showToast(`要用${tierName(mi.need)}`, 2200, picOf(toolId('pick', mi.need))); }
       } else if (mi) {
-        if (!mining || mining.x !== tx || mining.y !== ty) { mining = { x: tx, y: ty, p: digKeep && digKeep.x === tx && digKeep.y === ty && performance.now() - digKeep.t < 1500 ? digKeep.p : 0 }; digKeep = null; if (mi.slow && toolWarnT <= 0 && !learning()) { toolWarnT = 4; toast(`${held ? '拿這個' : '空手'}挖${blockName(id)}很慢，拿${TOOL_CALL[mi.slow]}會快很多`); } }
+        if (!mining || mining.x !== tx || mining.y !== ty) { mining = { x: tx, y: ty, p: digKeep && digKeep.x === tx && digKeep.y === ty && performance.now() - digKeep.t < 1500 ? digKeep.p : 0 }; digKeep = null; if (mi.slow === 'pick' && BARE_ROCK.has(id)) { if (toolWarnT <= 0) { toolWarnT = 6; showToast('用手只會敲碎，拿鎬才有石頭', 2600, picOf(WPICK)); } } else if (mi.slow && toolWarnT <= 0 && !learning()) { toolWarnT = 4; toast(`${held ? '拿這個' : '空手'}挖${blockName(id)}很慢，拿${TOOL_CALL[mi.slow]}會快很多`); } }
         mining.p += dt + tapDig; tapDig = 0; mining.speed = mi.speed; player.toolTex = mi.tex; mining.laser = !!mi.laser; // only the laser drill shines a beam
         mining.st = (mining.st || 0) - dt; if (mining.st <= 0) { mining.st = .22; sfx('dig', id); }
         { const beat = Math.floor(player.swing / 6.2832 + .46); if (mining.beat != null && beat !== mining.beat) burst(tx + .5 - player.face * .4, ty + .4, BL[id].color, 5); mining.beat = beat; } /* chips fly at the moment the tool lands */
         mining.hard = chopHard(id, tx, ty, mi);
-        if (mining.p >= mining.hard / mi.speed) { breakBlock(tx, ty); ACT.dugT = clk; if (!guide.flags.dug || G.step === S_DIG) guide.hole = [tx, ty]; guide.flags.dug = 1; mining = null; digStreak = true; if (mi.tool) wearOut(mi.tool, false); }
+        if (mining.p >= mining.hard / mi.speed) { breakBlock(tx, ty, mi.slow === 'pick' && BARE_ROCK.has(id)); ACT.dugT = clk; if (!guide.flags.dug || G.step === S_DIG) guide.hole = [tx, ty]; guide.flags.dug = 1; mining = null; digStreak = true; if (mi.tool) wearOut(mi.tool, false); }
       } else mining = null;
     } else mining = null;
     }
@@ -8474,8 +8547,8 @@ const craters = [[-.3, -.2, .22], [.25, .1, .16], [-.05, .35, .12], [.3, -.35, .
 function paintCloud(c, dl, sunset, mood) {
   const s = c.s, q = 2, cc = c.cv || (c.cv = document.createElement('canvas')); cc.width = Math.ceil(s * 4.8 * q); cc.height = Math.ceil(s * 3 * q); c.mood = mood; const g = cc.getContext('2d'); g.scale(q, q); g.translate(s * 2.4, s * 1.6);
   const P = c.puffs.map(([x, y, r]) => [x * s * .72, y * s * .72, r * s * .78]), blob = (dx, dy, k) => { g.beginPath(); for (const [x, y, r] of P) { g.moveTo(x + dx + r * k, y + dy); g.ellipse(x + dx, y + dy, r * k, r * .84 * k, 0, 0, 7); } g.fill(); };
-  g.fillStyle = mix('#232b4c', '#9fb4d0', dl); blob(0, s * .1, 1); /* the underside */
-  const body = g.createLinearGradient(0, -s * .9, 0, s * .55); body.addColorStop(0, mix('#4a5580', '#ffffff', dl)); body.addColorStop(.55, mix('#3a4468', '#f2f6fc', dl)); body.addColorStop(1, mix('#2a3356', '#b9cae0', dl)); g.fillStyle = body; blob(0, 0, .96);
+  g.fillStyle = mix('#1f2648', '#8f9fcb', dl); blob(0, s * .15, 1); /* the underside */
+  const body = g.createLinearGradient(0, -s * .9, 0, s * .55); body.addColorStop(0, mix('#4a5580', '#ffffff', dl)); body.addColorStop(.55, mix('#3a4468', '#f2f6fc', dl)); body.addColorStop(1, mix('#2a3356', '#a4b3dc', dl)); g.fillStyle = body; blob(0, 0, .96);
   g.globalCompositeOperation = 'source-atop'; for (const [x, y, r] of P) { const h = g.createRadialGradient(x - r * .4, y - r * .5, r * .1, x - r * .1, y - r * .1, r); h.addColorStop(0, `rgba(255,252,236,${.2 + dl * .5})`); h.addColorStop(1, 'rgba(255,252,236,0)'); g.fillStyle = h; g.fillRect(x - r, y - r, r * 2, r * 2); }
   if (sunset > 0) { const w = g.createLinearGradient(0, -s * .3, 0, s * .8); w.addColorStop(0, 'rgba(255,180,120,0)'); w.addColorStop(1, `rgba(255,142,96,${.7 * Math.min(1, sunset)})`); g.fillStyle = w; g.fillRect(-s * 2.4, -s * 1.6, s * 4.8, s * 3); }
   g.globalCompositeOperation = 'destination-over'; g.fillStyle = `rgba(255,250,226,${.1 + dl * .14})`; blob(-s * .015, -s * .02, 1.01); g.globalCompositeOperation = 'source-over'; /* light shining through the edge */
@@ -8517,16 +8590,19 @@ function drawSky(t, dl, now) {
   for (const c of clouds) { const x = ((c.x + now * c.sp - camX * T * .12) % (VW + 400) + VW + 400) % (VW + 400) - 200, y = c.y * VH; if (c.mood !== mood) paintCloud(c, dl, sunset, mood); ctx.globalAlpha = .94; ctx.drawImage(c.cv, x - c.s * 2.4, y - c.s * 1.6, c.s * 4.8, c.s * 3); ctx.globalAlpha = 1; }
   // mountains and forest with atmospheric haze
   const layers = [
-    { par: .04, base: -40, amp: 120, freq: 190, top: '#a9c6e2', bot: '#dcebf4', ntop: '#1f2a50', nbot: '#2b3763', peaks: true },
-    { par: .1, base: 30, amp: 50, freq: 140, top: '#8fb7a0', bot: '#bcd6c2', ntop: '#182646', nbot: '#223256', trees: 7 },
+    { par: .02, base: -58, amp: 150, freq: 265, top: '#bcd3ec', bot: '#e4eff8', ntop: '#262f58', nbot: '#303c6a', peaks: true },
+    { par: .04, base: -40, amp: 120, freq: 190, top: '#a9c6e2', bot: '#dcebf4', ntop: '#1f2a50', nbot: '#2b3763', peaks: true, mist: .55 },
+    { par: .1, base: 30, amp: 50, freq: 140, top: '#8fb7a0', bot: '#bcd6c2', ntop: '#182646', nbot: '#223256', trees: 7, mist: .42 },
     { par: .22, base: 90, amp: 26, freq: 90, top: '#3f7350', bot: '#6fa074', ntop: '#101b34', nbot: '#182744', trees: 13 },
   ];
   layers.forEach((Ly, n) => {
     const hy = (SEA - 6 - camY) * T * Ly.par + VH * (1 - Ly.par) * .6 + Ly.base, off = camX * T * Ly.par, H0 = Ly.amp + 40, y = hy - H0, st = hillStrip(n, Ly, off, dl, H0), k = st.k, end = y + st.h;
     if (y < VH) ctx.drawImage(st.cv, 0, 0, st.cv.width, st.cv.height, st.off - off, y, st.w, st.h);
     if (end < VH) ctx.drawImage(st.cv, 0, st.cv.height - 3, 4, 1, 0, end - 1, VW, VH - end + 1); /* the plain colour carries on down */
+    if (Ly.mist) { const mw = 900, mh = Math.min(120, VH * .2), my = hy - mh * .35, mx = -(((off * 1.3 - now * (3 + n * 2) + n * 310) % mw) + mw) % mw; if (my < VH) { ctx.globalAlpha = Ly.mist * (.22 + .78 * dl); for (let x = mx; x < VW; x += mw) ctx.drawImage(mistTex, x, my, mw, mh); ctx.globalAlpha = 1; } } /* a drifting band of mist in front of it */
   });
 }
+const mistTex = softTex(450, 64, g => { const r = rng(5150); for (let i = 0; i < 26; i++) { const w = 60 + r() * 90, h = 9 + r() * 13, x = r() * 450, y = 26 + r() * 14; for (const o of [-450, 0, 450]) { g.save(); g.translate(x + o, y); g.scale(w, h); const q = g.createRadialGradient(0, 0, 0, 0, 0, 1); q.addColorStop(0, 'rgba(236,243,252,.3)'); q.addColorStop(1, 'rgba(236,243,252,0)'); g.fillStyle = q; g.fillRect(-1, -1, 2, 2); g.restore(); } } }); /* closes on itself sideways */
 const hillStrips = []; let frameNo = 0, hillsNow = -1; /* at most one layer is repainted for new light in the same frame */
 function hillStrip(n, Ly, at, dl, hy) {
   const k = DPR, key = [VW, k, Math.round(dl * 40)].join('|'); let st = hillStrips[n];
@@ -8661,7 +8737,7 @@ function faceTex(id, v, side, snow) {
     else { if (GRASSY.has(id)) g.drawImage(src, 0, 1, S, 7, 0, 0, S + 1, D3Y); else g.drawImage(src, 0, 0, S, S * .45, 0, 0, S + 1, D3Y); g.fillStyle = 'rgba(255,246,220,.3)'; g.fillRect(0, 0, S + 1, D3Y); } }
   texCache.set(key, c); return c;
 }
-const softTex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d')); return c; };
+function softTex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d')); return c; }
 const ceilShade = softTex(4, 32, g => { const gr = g.createLinearGradient(0, 0, 0, 32); gr.addColorStop(0, 'rgba(8,5,18,.85)'); gr.addColorStop(.2, 'rgba(8,5,18,.42)'); gr.addColorStop(1, 'rgba(8,5,18,0)'); g.fillStyle = gr; g.fillRect(0, 0, 4, 32); });
 const seamShade = ['down', 'up', 'right', 'left'].map(d => softTex(8, 8, g => { const gr = d === 'down' ? g.createLinearGradient(0, 0, 0, 8) : d === 'up' ? g.createLinearGradient(0, 8, 0, 0) : d === 'right' ? g.createLinearGradient(0, 0, 8, 0) : g.createLinearGradient(8, 0, 0, 0); gr.addColorStop(0, 'rgba(14,8,30,.6)'); gr.addColorStop(1, 'rgba(14,8,30,0)'); g.fillStyle = gr; g.fillRect(0, 0, 8, 8); })); /* named after the way it fades */
 const SEAM = [[0, -1, 0], [0, 1, 1], [-1, 0, 2], [1, 0, 3]];
@@ -8692,6 +8768,7 @@ function drawDepth(x0, y0, x1, y1, winter) { /* back walls first, then the faces
     if (pane) { const q = T * 10 / S; if (sideOpen) ctx.drawImage(paneFace(look, v, true), px + T - .3, py - q, q + .3, T + q + .3); if (topOpen) ctx.drawImage(paneFace(look, v, false), px, py - q, T + q, q + .4); continue; }
     if (sideOpen) ctx.drawImage(faceTex(look, v, true, false), px + T - .3, py - dy, dx + .3, T + dy + .5);
     if (topOpen) { ctx.drawImage(faceTex(look, v, false, winter && (id === GRASS || id === SWAMPGRASS)), px, py - dy, tw, dy + .6);
+      if (full) { if (x > 0 && y > YMIN && isBox(world[idx(x - 1, y - 1)], x - 1, y - 1)) ctx.drawImage(seamShade[2], px + dx * .9, py - dy, T * .42, dy + .6); if (x < W - 1 && y > YMIN && isBox(world[idx(x + 1, y - 1)], x + 1, y - 1)) ctx.drawImage(seamShade[3], px + T * .66, py - dy, T * .34, dy + .6); } /* a soft shadow in the corner where the ground meets a wall */
       if (full && up !== A && up !== WATER) { if (up === LOG) ctx.drawImage(groundShade, px - T * .5, py - dy * 1.05, T * 2.7, dy * 1.5); else if (SLIM.has(up)) ctx.drawImage(groundShade, px + T * .376, py - dy * .79, T * .56, dy * .52); else if (SPRITE[up] || up === TORCH || up === CACTUS || up === CAMPFIRE) ctx.drawImage(groundShade, px, py - dy * .85, T * 1.25, dy * 1.1); } }
   }
 }
@@ -8798,6 +8875,7 @@ function drawWorld(now) {
       const id = world[idx(x, y)], px = sx(x), py = sy(y);
       if (!deep) if (!isOpaque(id) || id === LEAF || id === LOG) { const b = bg[idx(x, y)]; if (b && bgTex[b] && (!isSolid(id) || id === GLASS || id === STAINED || id === LEAF || id === NEEDLE || id === LOG)) ctx.drawImage(wallAt(b, x, y), px, py, T + .5, T + .5); }
       if (id === A) continue;
+      if (dampId(id) && dampH(x, y)) waters.push(x, y); /* water stands around things too, no dry hole */
       if (LIGHT_X[id]) lights.push(x, y, LIGHT_X[id], 1);
       if (id === MUSHROOM) { const c = giantCap(x, y); if (c < 9) { caps.push(px, py, -c + 2); continue; } }
       if (id === LOG && giantStem(x, y)) { ctx.drawImage(stemTex[get(x, y + 1) === LOG ? 0 : 1], px, py - .5, T, T + 1); continue; }
@@ -8877,7 +8955,7 @@ function drawWorld(now) {
 }
 // how full a water cell looks: full when more water sits on top, otherwise its own volume
 function waterH(x, y) {
-  const k = idx(x, y); if (world[k] !== WATER) return 0;
+  const k = idx(x, y); if (world[k] !== WATER) return dampId(world[k]) ? dampH(x, y) : 0;
   if (y > 0 && world[k - W] === WATER && wm[k - W] > .02) return 1;
   return clamp(wm[k], 0, 1);
 }
@@ -8924,7 +9002,9 @@ function drawTrunkCell(x, y, px, py, tr) {
 const knotTex = softTex(32, 42, g => { for (const [r, c] of [[1, '#33200f'], [.8, '#8a5f39'], [.62, '#4a2d18'], [.42, '#74492a'], [.24, '#24140d']]) { g.fillStyle = c; g.beginPath(); g.ellipse(16, 21, 15 * r, 20 * r, .08, 0, 7); g.fill(); } });
 const litterTex = [0, 1].map(k => softTex(S * 5, S, g => { const r = rng(4400 + k), sh = g.createRadialGradient(S * 2.5, S * .5, 4, S * 2.5, S * .5, S * 2.4); sh.addColorStop(0, 'rgba(20,14,48,.72)'); sh.addColorStop(.55, 'rgba(20,14,48,.46)'); sh.addColorStop(1, 'rgba(28,18,58,0)'); g.save(); g.translate(0, S * .4); g.scale(1, .2); g.fillStyle = sh; g.fillRect(0, -S * 2, S * 5, S * 5); g.restore();
   for (let i = 0; i < 38; i++) { const x = S * 2.5 + (r() + r() - 1) * S * 2.4, y = S * (.24 + r() * .5); if (k) { g.strokeStyle = ['#8a6a35', '#5e7a38', '#a9803f'][i % 3]; g.lineWidth = 1.8; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (r() - .5) * 13, y + (r() - .5) * 5); g.stroke(); } else leafShape(g, x, y, (r() - .5) * 1.2, 5 + r() * 3, ['#dd9a3c', '#9fc04a', '#c07a34', '#ecc05c'][i % 4]); } }));
-function drawLitter(x, y, needle) { /* the tree's round shadow and its fallen leaves, lying on the ground beside the trunk; y: the ground row */
+const castTex = softTex(S * 6, S, g => { g.scale(S * 3, S / 2); const q = g.createRadialGradient(1, 1, 0, 1, 1, 1); q.addColorStop(0, 'rgba(40,32,92,.42)'); q.addColorStop(.6, 'rgba(48,40,104,.26)'); q.addColorStop(1, 'rgba(60,52,120,0)'); g.fillStyle = q; g.fillRect(0, 0, 2, 2); });
+function drawLitter(x, y, needle) {
+  if (D3.level > 1) { const dy = T * D3Y / S; for (let d = -2; d < 4; d++) { let yy = y; for (const o of [0, -1, 1, -2, 2]) if (isBox(get(x + d, y + o), x + d, y + o) && !TREEISH(get(x + d, y + o)) && !isBox(get(x + d, y + o - 1), x + d, y + o - 1)) { yy = y + o; break; } else if (o === 2) yy = null; if (yy == null) continue; const px = (x + d - camX) * T, py = (yy - camY) * T; ctx.drawImage(castTex, (d + 2) * S, 0, S, S, px + (d < 0 ? 0 : T * .05), py - dy, T, dy * 1.4); } } /* the crown's own shadow, thrown a little to the right */ /* the tree's round shadow and its fallen leaves, lying on the ground beside the trunk; y: the ground row */
   const dy = T * D3Y / S, tex = litterTex[needle ? 1 : 0]; for (let d = -2; d <= 2; d++) { const id = get(x + d, y); if (!isSolid(id) || TREEISH(id) || isSolid(get(x + d, y - 1)) && get(x + d, y - 1) !== LOG) continue; const px = (x + d - camX) * T, py = (y - camY) * T; if (D3.level) ctx.drawImage(tex, (d + 2) * S, 0, S, S, px + T * .1, py - dy * 1.1, T, dy * 1.3); else ctx.drawImage(tex, (d + 2) * S, 0, S, S, px, py - T * .1, T, T * .3); }
 }
 let barkPat = null;
@@ -9027,21 +9107,26 @@ function drawLimbs(branches, twigs, tops, now) {
 function drawWater(ws, now) {
   // all water goes into one shape and is filled once, so overlapping cells never show seams
   const wave = (xp, h) => h > .2 ? Math.sin(now * 2.2 + xp * 1.9) * T * .025 + Math.sin(now * 3.1 - xp * 3.7) * T * .012 : 0;
-  const body = new Path2D(), lines = [], lid = new Path2D(), dx = T * D3X / S, dy = T * D3Y / S;
+  const body = new Path2D(), lines = [], lid = new Path2D(), glint = new Path2D(), foam = new Path2D(), deepGlint = new Path2D(), dot = (P, x, y, a, b) => { P.moveTo(x + a, y); P.ellipse(x, y, a, b, 0, 0, 6.2832); }, dx = T * D3X / S, dy = T * D3Y / S;
   for (let i = 0; i < ws.length; i += 2) {
     const x = ws[i], y = ws[i + 1], px = (x - camX) * T, py = (y - camY) * T, h = waterH(x, y);
     if (h <= .02) continue;
     if (h >= 1 && get(x, y - 1) === WATER) { body.rect(px, py, T + .5, T + .5); continue; }
-    const side = nx => { const id = get(nx, y); return id === WATER ? waterH(nx, y) : isSolid(id) ? h : h * .4; };
+    const side = nx => { const id = get(nx, y); return id === WATER ? waterH(nx, y) : isSolid(id) ? h : dampId(id) ? dampH(nx, y) || h * .4 : h * .4; };
     const hl = (h + side(x - 1)) / 2, hr = (h + side(x + 1)) / 2;
     const yl = py + T - T * hl + wave(x, hl), yr = py + T - T * hr + wave(x + 1, hr), ym = py + T - T * h + wave(x + .5, h), cy = ym * 2 - (yl + yr) / 2;
     body.moveTo(px, py + T + .5); body.lineTo(px, yl); body.quadraticCurveTo(px + T / 2, cy, px + T + .5, yr); body.lineTo(px + T + .5, py + T + .5); body.closePath();
     lines.push(px, yl, cy, yr);
+    if (h > .3 && !isSolid(get(x, y - 1))) { const lift = D3.level ? dy * .5 : 0; /* sunlight dancing on the waves, foam where they touch the shore */
+      for (let k = 0; k < 2; k++) { const p = (now * .55 + hash2(x, k, 41)) % 1, w = Math.sin(p * Math.PI) * T * (.1 + hash2(x, k, 42) * .12); dot(glint, px + T * (hash2(x, k, 43) + p * .25), ym - lift * (.5 + k * .8), w, Math.max(.5, T * .018)); }
+      { const p = (now * .3 + hash2(x, y, 44)) % 1; dot(deepGlint, px + T * hash2(x, y, 45), ym + T * (.3 + hash2(x, y, 46) * .5), Math.sin(p * Math.PI) * T * .26, T * .022); }
+      for (const s of [-1, 1]) if (isSolid(get(x + s, y))) { const ex = s > 0 ? px + T : px + dx * (D3.level ? .6 : 0); for (let k = 0; k < 4; k++) { const q = Math.sin(now * 1.8 + k * 1.3 + x) * .5 + .5; dot(foam, ex - s * T * (.06 + k * .11 + q * .04), (s > 0 ? yr : yl) - lift * .5 + Math.sin(k * 2.4) * T * .03, T * (.085 - k * .014 + q * .015), T * (.04 - k * .005)); } } }
     if (D3.level && h > .15 && !isSolid(get(x, y - 1))) { const shut = isSolid(get(x + 1, y)) || isSolid(get(x + 1, y - 1)), e = shut ? 0 : dx; lid.moveTo(px, yl); lid.quadraticCurveTo(px + T / 2, cy, px + T, yr); lid.lineTo(px + T + e, yr - dy); lid.lineTo(px + (get(x - 1, y) === WATER || !shut ? dx : dx * .9), yl - dy); lid.closePath(); }
   }
   const top = (SEA - camY) * T, gr = ctx.createLinearGradient(0, top, 0, top + 14 * T);
   gr.addColorStop(0, 'rgba(38,98,160,.6)'); gr.addColorStop(1, 'rgba(18,56,108,.8)');
   ctx.fillStyle = gr; ctx.fill(body); if (D3.level) { ctx.fillStyle = 'rgba(120,190,226,.5)'; ctx.fill(lid); }
+  ctx.fillStyle = 'rgba(190,226,246,.16)'; ctx.fill(deepGlint); ctx.fillStyle = 'rgba(255,246,214,.75)'; ctx.fill(glint); ctx.fillStyle = 'rgba(250,253,255,.72)'; ctx.fill(foam);
   ctx.strokeStyle = 'rgba(230,245,255,.5)'; ctx.lineWidth = 1.4;
   for (let i = 0; i < lines.length; i += 4) { const px = lines[i]; ctx.beginPath(); ctx.moveTo(px, lines[i + 1]); ctx.quadraticCurveTo(px + T / 2, lines[i + 2], px + T + .5, lines[i + 3]); ctx.stroke(); }
 }
@@ -9065,7 +9150,7 @@ function swingArm(sw) { /* one stroke: draw back slowly, bring it down fast, eas
 }
 function footShadow(o, w, h, r) { /* a soft oval on the ground, smaller and fainter the higher you jump */
   const cx = o.x + w / 2, by = o.y + h; let y = Math.floor(by + .06), n = 0; while (n < 5 && !isSolid(get(Math.floor(cx), y))) { y++; n++; } if (n >= 5) return;
-  const up = clamp(y - by, 0, 5), k = Math.max(.35, 1 - up * .22); ctx.fillStyle = `rgba(30,18,58,${.2 * Math.max(0, 1 - up * .24)})`; ell(ctx, (cx - camX) * T, (y - camY) * T, r * T * k * 1.3, r * T * .32 * k); ctx.fillStyle = `rgba(30,18,58,${.34 * Math.max(0, 1 - up * .24)})`; ell(ctx, (cx - camX) * T, (y - camY) * T, r * T * k, r * T * .24 * k);
+  const up = clamp(y - by, 0, 5), k = Math.max(.35, 1 - up * .22); ctx.fillStyle = `rgba(44,36,92,${.26 * Math.max(0, 1 - up * .24)})`; ell(ctx, (cx - camX) * T, (y - camY) * T, r * T * k * 1.3, r * T * .32 * k); ctx.fillStyle = `rgba(36,26,74,${.42 * Math.max(0, 1 - up * .24)})`; ell(ctx, (cx - camX) * T, (y - camY) * T, r * T * k, r * T * .24 * k);
 }
 function headPath(g, f, hx, hy, r) {
   g.beginPath();
@@ -9189,7 +9274,7 @@ function drawHero(g, e, s, u, lk) {
   g.restore();
   g.save(); if (cr) g.translate(cHead.x - hx, cHead.y - hy); /* crawling: the head sits up in front of the shoulders */
   // stem and plant (behind the head)
-  const sway = cr ? -1.15 : clamp(-(s.vx || 0) * .05, -.55, .55), stemLen = e === 4 ? 6 : 12;
+  const sway = cr ? -1.15 : clamp(-(s.vx || 0) * .05, -.55, .55) + (s.a ? Math.sin((s.ph || 0) * 2 - .8) * .13 : 0), stemLen = e === 4 ? 6 : 12;
   const headTop = hy - hr * (lk.face === 1 ? 1.05 : .92);
   const sx = hx - .5, tipX = sx + Math.sin(sway) * stemLen, tipY = headTop - Math.cos(sway) * stemLen + 1;
   g.strokeStyle = '#4f7a2c'; g.lineWidth = 1.3; g.beginPath(); g.moveTo(sx, headTop + 3); g.quadraticCurveTo(sx + Math.sin(sway) * stemLen * .2, headTop - stemLen * .5, tipX, tipY); g.stroke(); g.strokeStyle = 'rgba(186,226,120,.75)'; g.lineWidth = .45; g.stroke();
@@ -9308,7 +9393,7 @@ function playerBody(now) {
   const atkNow = p.atkT > 0 || (!!slash && performance.now() - slash.t < 260), atkW = id && inv[id] > 0 && GEAR[id] && GEAR[id].slot === 'weapon' ? id : equip.weapon; /* swinging: the weapon shows in your hand, not the apple you were holding */
   ctx.save(); ctx.translate((p.x + p.w / 2 - camX) * T, (p.y + p.h - camY) * T);
   apart('before', () => footShadow(p, p.w, p.h, .36));
-  drawHero(ctx, era, { hero: true, ph: p.walk * 3, face: p.face, a: moving ? Math.sin(p.walk * 3) : 0, bob: moving ? Math.abs(Math.sin(p.walk * 3)) * 1.2 : Math.sin(now * 2) * .4,
+  drawHero(ctx, era, { hero: true, ph: p.walk * 3, face: p.face, a: moving ? Math.sin(p.walk * 3) : 0, bob: moving ? Math.abs(Math.sin(p.walk * 3)) * 1.9 : Math.sin(now * 2) * .4,
     crawl: !!p.crawl, crawlPh: p.walk * 2.4, vx: p.vx, swinging: p.swinging, swing: p.swing, blink: p.blink, squash: p.squash, onGround: p.onGround, inv: p.inv, held: atkNow ? (atkW ? texFor(atkW) : null) : mining && p.toolTex ? p.toolTex : id && inv[id] ? texFor(id) : equip.weapon ? texFor(equip.weapon) : null, now,
     gear: { head: vanity.head === 'gear' && equip.head && GEAR[equip.head].col, body: vanity.body === 'gear' && equip.body && GEAR[equip.body].col }, rocket: equip.back === I_ROCKET,
     style: { head: OUTFIT_ID[vanity.head] && ownOutfit(vanity.head) ? vanity.head : null, body: OUTFIT_ID[vanity.body] && ownOutfit(vanity.body) ? vanity.body : null, feet: OUTFIT_ID[vanity.feet] && ownOutfit(vanity.feet) ? vanity.feet : null } }, T / 36);
@@ -9504,12 +9589,12 @@ function figSheet(k, w, h) { let g = FIG[k]; if (!g) { const c = document.create
 function figRound(A, w, h, s) { /* the masks are small, which is quick and makes the edges soft; only the last step touches the full sheet */
   const q = 3, mw = Math.ceil(w / q) + 2, mh = Math.ceil(h / q) + 2, C = figSheet('c', mw, mh); C.clearRect(0, 0, mw, mh);
   const Z = figSheet('z', mw, mh); Z.clearRect(0, 0, mw, mh); Z.drawImage(A.canvas, 0, 0, w, h, 0, 0, w / q, h / q);
-  for (const [col, dx, dy, al] of [['#1c0f14', -s, -s * .8, .35], ['#fff8e4', s * .4, s * .75, .3]]) { /* shade on the right and below, light on the top left */
+  for (const [col, dx, dy, al] of [['#5B5FA6', -s * 1.3, -s * 1.05, .42], ['#2a2450', -s * .55, -s * .45, .2], ['#FFE9A8', s * .75, s * 1, .5]]) { /* shade on the right and below, light on the top left */
     const M = figSheet('m', mw, mh); M.clearRect(0, 0, mw, mh); M.drawImage(Z.canvas, 0, 0, mw, mh, 0, 0, mw, mh);
     M.globalCompositeOperation = 'source-in'; M.fillStyle = col; M.fillRect(0, 0, mw, mh); M.globalCompositeOperation = 'destination-out'; M.drawImage(Z.canvas, 0, 0, mw, mh, dx / q, dy / q, mw, mh);
     C.globalAlpha = al; C.drawImage(M.canvas, 0, 0, mw, mh, 0, 0, mw, mh); }
   A.setTransform(1, 0, 0, 1, 0, 0); A.globalAlpha = 1; A.globalCompositeOperation = 'source-atop'; A.drawImage(C.canvas, 0, 0, w / q, h / q, 0, 0, w, h); A.globalCompositeOperation = 'source-over';
-  const bw = Math.ceil(w / 2) + 2, bh = Math.ceil(h / 2) + 2, B = figSheet('b', bw, bh); B.clearRect(0, 0, bw, bh); B.drawImage(A.canvas, 0, 0, w, h, 0, 0, w / 2, h / 2); B.globalCompositeOperation = 'source-atop'; B.fillStyle = 'rgba(20,8,4,.4)'; B.fillRect(0, 0, bw, bh); /* the darker sides, half size */
+  const bw = Math.ceil(w / 2) + 2, bh = Math.ceil(h / 2) + 2, B = figSheet('b', bw, bh); B.clearRect(0, 0, bw, bh); B.drawImage(A.canvas, 0, 0, w, h, 0, 0, w / 2, h / 2); B.globalCompositeOperation = 'source-atop'; B.fillStyle = 'rgba(38,30,78,.44)'; B.fillRect(0, 0, bw, bh); /* the darker sides, half size */
 }
 function figPut(to, sx, sy, w, h, x, y, k, d, fine) { /* the sides first, up and to the right like the blocks, then the figure; k: sheet pixels per unit */
   const n = fine ? clamp(Math.ceil(d * k / 2.2), 2, 7) : Math.max(2, Math.min(3, Math.ceil(d * k / 2))); for (let i = n; i > 0; i--) to.drawImage(FIG.b.canvas, sx / 2, sy / 2, w / 2, h / 2, x + d * i / n, y - d * .95 * i / n, w / k, h / k);
@@ -9735,7 +9820,7 @@ function drawSolid(m, now) {
   else if (o.still && !M.free) ctx.scale(1, 1 + Math.sin(now * 2.2 + m.x) * .008); if (m.flop) ctx.rotate(Math.sin(now * 14) * .5 * (m.face || 1));
   ctx.globalAlpha = fade * (M.alpha || 1); ctx.drawImage(m.hurt > 0 ? paleOf(p) : p.c, -p.ox * k, -p.oy * k, p.c.width * k, p.c.height * k); ctx.restore();
   if (m.kind === 'fish' && !m.flop && Math.random() < .01) parts.push({ x: m.x + m.w / 2 + m.face * m.w * .5, y: m.y, vx: 0, vy: -1.2, life: 1, max: 1, color: 'rgba(220,240,255,.8)', size: .06, type: 'dot' });
-  if (m.pet && m.name && m.nameT > 0) drawTag(m, '♥ ' + m.name, T * .15, '#ffd6e8');
+  if (m.pet && m.name && m.nameT > 0) drawTag(m, '♥\uFE0E ' + m.name, T * .15, '#ffd6e8');
 }
 const isSolidMob = m => D3.level > 1 && !!solidKind(m);
 function solidPortrait(m) { /* the picture for the book of animals */
@@ -9782,7 +9867,7 @@ function drawMobFlat(m, now) {
     ctx.fillStyle = '#ee8a2c'; ctx.strokeStyle = line; ctx.beginPath(); ctx.moveTo(w * .45, -h * .94); ctx.lineTo(w * .68, -h * .86); ctx.lineTo(w * .45, -h * .79); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(w * .46, -h * .86); ctx.lineTo(w * .64, -h * .86); ctx.stroke();
     ctx.fillStyle = '#2a1c1c'; ell(ctx, w * .29, -h * .92, T * .032, T * .04); ctx.fillStyle = '#ffffff'; ell(ctx, w * .29 - T * .01, -h * .92 - T * .014, T * .011, T * .012); ctx.fillStyle = 'rgba(255,120,90,.4)'; ell(ctx, w * .3, -h * .77, T * .035, T * .02);
     ctx.restore();
-    if (m.pet && m.name && m.nameT > 0) drawTag(m, '♥ ' + m.name, T * .15, '#ffd6e8');
+    if (m.pet && m.name && m.nameT > 0) drawTag(m, '♥\uFE0E ' + m.name, T * .15, '#ffd6e8');
     return;
   }
   if (m.kind === 'slime') { // a wobbly jelly: glossy skin, a soft core, bubbles drifting up inside
@@ -9869,13 +9954,13 @@ function drawMobFlat(m, now) {
     ctx.fillStyle = 'rgba(255,130,165,.5)'; ell(ctx, w * .3, -h * .4, T * .045, T * .025);
   }
   ctx.restore();
-  if (m.pet && m.name && m.nameT > 0) drawTag(m, '♥ ' + m.name, T * .15, '#ffd6e8');
+  if (m.pet && m.name && m.nameT > 0) drawTag(m, '♥\uFE0E ' + m.name, T * .15, '#ffd6e8');
 }
 function drawParts() {
   for (const q of parts) {
     const x = (q.x - camX) * T, y = (q.y - camY) * T, a = clamp(q.life / .5, 0, 1);
     ctx.globalAlpha = a; ctx.fillStyle = q.color;
-    if (q.type === 'heart' || q.type === 'note') { ctx.font = `800 ${T * .45}px sans-serif`; ctx.textAlign = 'center'; ctx.fillText(q.type === 'note' ? '♪' : '♥', x, y); ctx.textAlign = 'start'; }
+    if (q.type === 'heart' || q.type === 'note') { ctx.font = `800 ${T * .45}px sans-serif`; ctx.textAlign = 'center'; ctx.fillText(q.type === 'note' ? '♪' : '♥\uFE0E', x, y); ctx.textAlign = 'start'; }
     else if (q.type === 'sparkle') { const s = q.size * T * 1.4; ctx.beginPath(); ctx.moveTo(x, y - s); ctx.lineTo(x + s * .3, y); ctx.lineTo(x, y + s); ctx.lineTo(x - s * .3, y); ctx.fill(); ctx.beginPath(); ctx.moveTo(x - s, y); ctx.lineTo(x, y + s * .3); ctx.lineTo(x + s, y); ctx.lineTo(x, y - s * .3); ctx.fill(); }
     else { const s = q.size * T; ctx.beginPath(); ctx.roundRect(x - s / 2, y - s / 2, s, s, s * .3); ctx.fill(); }
   }
@@ -10059,7 +10144,7 @@ function drawFrog(m, now) {
   ctx.fillStyle = '#e8f0c0'; ell(ctx, w * .12, -h * .3, w * .25, h * .18);
   for (const ex of [w * .05, w * .3]) { ctx.fillStyle = '#8cc65a'; ell(ctx, ex, -h * .8, w * .13, w * .13); ctx.fillStyle = '#1a1a1a'; ell(ctx, ex + w * .03, -h * .82, w * .06, w * .06); ctx.fillStyle = '#fff'; ell(ctx, ex + w * .01, -h * .86, w * .02, w * .02); }
   ctx.restore();
-  if (m.pet && m.name && m.nameT > 0) drawTag(m, '♥ ' + m.name, T * .15, '#ffd6e8');
+  if (m.pet && m.name && m.nameT > 0) drawTag(m, '♥\uFE0E ' + m.name, T * .15, '#ffd6e8');
 }
 function drawBigBeast(m, now) {
   const w = m.w * T, h = m.h * T, ph = m.walk || 0, bear = m.kind === 'bear', c0 = bear ? '#f2f0ea' : '#d2a868', c1 = bear ? '#c9c4ba' : '#a87c44';
@@ -10436,7 +10521,7 @@ function stallMove(id, n) { /* n > 0: onto the stall, n < 0: back into the bag *
   stallScanT = 0; stallT = Math.min(stallT, 5); renderHotbar(); renderStall(); save();
 }
 function renderStall() {
-  const [x, y] = stallKey.split(',').map(Number), C = stallCheck(x, y), a = stallGoods(stallKey), lv = prog.shopPrice ?? 1, el = document.getElementById('stallBody'), li = (ok, t) => `<li class="${ok ? 'good' : 'bad'}">${ok ? '✓' : '✗'} ${t}</li>`;
+  const [x, y] = stallKey.split(',').map(Number), C = stallCheck(x, y), a = stallGoods(stallKey), lv = prog.shopPrice ?? 1, el = document.getElementById('stallBody'), li = (ok, t) => `<li class="${ok ? 'good' : 'bad'}">${mark(ok ? 'ok' : 'no')} ${t}</li>`;
   const coin = `<img alt="" src="${icon(I_COIN)}" width="20" height="20" style="vertical-align:-4px">`;
   el.innerHTML = (C.ok ? `<p><b>營業中。</b>白天村民會來買東西，晚上休息。</p>` : `<p><b>還不能開店，要先準備好：</b></p><ul class="warn-list">${li(C.room, '四面有牆，上面有屋頂')}${li(C.door, '有一扇門')}${li(C.lamp, '有燈光，像是點燃的火把')}${li(C.folk, '幫村民完成 1 次委託')}</ul>`)
     + `<p>${coin} 已經服務 <b>${shopCust()}</b> 位客人，賺了 <b>${shopEarn()}</b> 朵彩色花朵。<br>客人正在找：<img alt="" src="${icon(prog.shopWish)}" width="22" height="22" style="vertical-align:-5px"> <b>${NAMES[prog.shopWish]}</b>，賣這個會多賺一半。</p><h3>價錢</h3><div class="opt-row" id="stallLv"></div><h3>攤位上</h3><div id="stallOn"></div><h3>從背包放上去</h3><div id="stallBag"></div>`;
@@ -10652,7 +10737,7 @@ function frame(ts) {
   const gapMs = ts - last, dt = Math.min(1 / 30, gapMs / 1000); last = ts;
   const w0 = performance.now();
   if (Math.abs(player.vx) > .05 || Math.abs(player.vy) > .3) busyAt = w0;
-  checkSize(dt); syncPanels(); { const tall = innerWidth < innerHeight && innerWidth <= 600, el = document.getElementById('turnPhone'); if (el.hidden === tall) { el.hidden = !tall; document.body.classList.toggle('tall', tall); } if (timeStops() || tall && !netOn()) { updateGuidePaused(dt); render(ts / 1000); } else { update(dt); render(ts / 1000); } }
+  checkSize(dt); syncPanels(); if (startOn()) { if (startSave) { snapCam(); camY = Math.min(camY + VH / T * .11, H - VH / T); } else startView(); } { const tall = innerWidth < innerHeight && innerWidth <= 600, el = document.getElementById('turnPhone'); if (el.hidden === tall) { el.hidden = !tall; document.body.classList.toggle('tall', tall); } if (timeStops() || tall && !netOn()) { updateGuidePaused(dt); render(ts / 1000); } else { update(dt); render(ts / 1000); } }
   if (!document.hidden) { // keep it smooth: if a frame's work is too heavy for a while, draw at a lower resolution (and go back up when there's room)
     workAvg = workAvg * .95 + (performance.now() - w0) * .05; if (gapMs < 400) watchSpeed(gapMs, dt);
   }
@@ -10661,8 +10746,7 @@ function frame(ts) {
 }
 if (location.protocol !== 'https:') window.__dbg = code => eval(code); // local testing only
 resize();
-if (!load()) { newGame(Math.floor(Math.random() * 1e9)); openLook(true); helpModal.hidden = true; }
-else helpModal.hidden = true;
+{ const ok = load(); if (!ok) newGame(Math.floor(Math.random() * 1e9)); helpModal.hidden = true; showStart(ok); }
 netInit();
 renderHotbar(); renderEra(); renderGrow(); renderFood();
 document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });

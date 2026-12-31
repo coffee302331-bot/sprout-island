@@ -314,6 +314,8 @@ body.floaty #touch #stick.live{opacity:var(--ba,1)}
 #stick{opacity:var(--ba,1)}
 #stick.run{border-color:#ffd66e}
 .topb{width:56px;height:56px;border-radius:14px;display:grid;place-items:center;padding:0;cursor:pointer;background:radial-gradient(circle at 50% 32%,#fff7df,#ecd19a 62%,#d3ab69);border:3px solid #8a5a32;box-shadow:inset 0 0 0 2px rgba(255,250,232,.75),0 3px 0 rgba(74,46,22,.5)}
+#bZoom{position:absolute;right:0;top:calc(100% + 8px);white-space:nowrap}
+#menu{position:relative}
 .topb:active{transform:translateY(2px)}
 .pause-three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;grid-column:1/-1}
 .ctl-list{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 14px;align-items:center;font-weight:800;font-size:15px;margin:6px 0 4px}
@@ -451,6 +453,7 @@ body.tall{background:#3f2c1b}
   <div id="menu">
     <button class="topb" id="bMap" aria-label="地圖" title="地圖 M"><i class="pi pi-map"></i></button>
     <button class="topb" id="bPause" aria-label="選單" title="選單 Esc"><i class="pi pi-menu"></i></button>
+    <button class="btn" id="bZoom" hidden>還原大小</button>
   </div>
 </div>
 
@@ -550,7 +553,7 @@ body.tall{background:#3f2c1b}
       <b>咬一口的蘋果</b><span>肚子很餓時才出現，按一下就吃</span>
       <b>快捷欄</b><span>左右滑切換；食物點兩下就吃</span>
       <b>直接點畫面</b><span>也可以，點東西附近就會對準。滑開就取消；紅框表示太遠</span>
-      <b>兩指開合</b><span>把畫面放大或縮小。按鈕大小、左右手等都在選單的「操作」</span>
+      <b>兩指開合</b><span>把畫面放大或縮小，按右上角的「還原大小」就變回來。按鈕大小、左右手等都在選單的「操作」</span>
     </div>
     <h3>更多小知識</h3>
     <div class="keys">
@@ -792,6 +795,7 @@ const cv = document.getElementById('cv'); let ctx = cv.getContext('2d');
 let DPR = 1, VW = 0, VH = 0, T = 36, dprCap = 2; // dprCap drops when frames run slow, so big sharp screens stay smooth
 const CTL0 = { big: true, size: 1, alpha: 1, lefty: false, floating: true, autoTool: true, pinch: true, zoom: 1 }, CTL = Object.assign({}, CTL0); /* how you like the controls */
 try { Object.assign(CTL, JSON.parse(localStorage.getItem('sprout-ctl') || '{}')); } catch (e) {}
+if (CTL.v !== 2) { CTL.v = 2; CTL.zoom = 1; } /* the first version zoomed by accident: start again at the normal size */
 function saveCtl() { try { localStorage.setItem('sprout-ctl', JSON.stringify(CTL)); } catch (e) {} }
 function resize() {
   VW = cv.clientWidth; VH = cv.clientHeight; T = Math.round((VW < 600 ? 28 : 36) * CTL.zoom);
@@ -3583,8 +3587,8 @@ let placeCD = 0, lastPointer = 'mouse';
 cv.addEventListener('contextmenu', e => e.preventDefault());
 cv.addEventListener('pointerdown', e => {
   if (e.pointerType === 'touch') { /* a finger on the world, or two to zoom */
-    lastPointer = 'touch'; try { cv.setPointerCapture(e.pointerId); } catch (_) {} if (PTS.size >= 2) return;
-    if (CTL.pinch && !PTS.size && STK && STK.floaty && !STK.moved && performance.now() - STK.t < 250) { PTS.set(STK.id, { x: STK.x0, y: STK.y0, t: 0 }); }
+    lastPointer = 'touch'; try { cv.setPointerCapture(e.pointerId); } catch (_) {} if (e.isPrimary) { PTS.clear(); if (PINCH) { PINCH = null; cv.style.transform = ''; } } if (PTS.size >= 2) return;
+    if (PTS.size && (!CTL.pinch || STK || ACT.press || PUT.on || keys[' '] || performance.now() - [...PTS.values()][0].t > 300)) return; /* walking or pressing a button: a stray finger never zooms */
     PTS.set(e.pointerId, { x: e.clientX, y: e.clientY, t: performance.now() }); if (PTS.size === 2) { if (CTL.pinch) pinchStart(); return; } const r = cv.getBoundingClientRect(); tapDown(e.pointerId, e.clientX - r.left, e.clientY - r.top); return; }
   if (mouse.id !== null && e.pointerId !== mouse.id) return;
   if (!touchAim) aimBy = 'mouse';
@@ -3791,10 +3795,14 @@ function tapTick(dt) {
 }
 /* two fingers: make the picture bigger or smaller */
 const PTS = new Map(); let PINCH = null;
-function pinchStart() { const [a, b] = [...PTS.values()]; TAP = null; PINCH = { d: Math.max(30, Math.hypot(a.x - b.x, a.y - b.y)), z: CTL.zoom, k: 1 }; stickOff(); }
-function pinchMove() { const [a, b] = [...PTS.values()], z = clamp(PINCH.z * Math.hypot(a.x - b.x, a.y - b.y) / PINCH.d, .75, 1.6); PINCH.k = z / PINCH.z; cv.style.transform = `scale(${PINCH.k})`; }
-function pinchEnd() { const z = PINCH.z * PINCH.k; PINCH = null; cv.style.transform = ''; setZoom(z); }
-function setZoom(z) { CTL.zoom = Math.round(clamp(z, .75, 1.6) * 100) / 100; saveCtl(); const t = T; resize(); if (T !== t) snapCam(); syncCtl(); }
+function pinchStart() { const [a, b] = [...PTS.values()]; TAP = null; PINCH = { d: Math.max(30, Math.hypot(a.x - b.x, a.y - b.y)), z: CTL.zoom, k: 1, on: false }; }
+function pinchMove() { const [a, b] = [...PTS.values()]; if (!b) return; const d = Math.hypot(a.x - b.x, a.y - b.y); if (!PINCH.on) { if (Math.abs(d - PINCH.d) < 36) return; PINCH.on = true; PINCH.d = Math.max(30, d); } /* only a clear spread or squeeze counts */
+  const z = clamp(PINCH.z * d / PINCH.d, .75, 1.6); PINCH.k = z / PINCH.z; cv.style.transform = `scale(${PINCH.k})`; }
+function pinchEnd() { const P = PINCH; PINCH = null; cv.style.transform = ''; if (P.on) { const z = P.z * P.k; setZoom(Math.abs(z - 1) < .08 ? 1 : z); } }
+function setZoom(z) { CTL.zoom = Math.round(clamp(z, .75, 1.6) * 100) / 100; saveCtl(); const t = T; resize(); if (T !== t) snapCam(); syncCtl(); zoomBack(); }
+function zoomBack() { document.getElementById('bZoom').hidden = CTL.zoom === 1; } /* one tap back to the normal size */
+document.getElementById('bZoom').onclick = () => setZoom(1);
+document.addEventListener('gesturestart', e => e.preventDefault()); /* iPhone: the page itself never zooms */
 let touchHintT = 0; const touchHint = msg => { if (performance.now() - touchHintT < 1500) return; touchHintT = performance.now(); toast(msg); };
 let punchCD = 0;
 function touchAttack(c) { // turn to the nearest monster, take a small step in, and swing
@@ -3843,9 +3851,9 @@ function stickDown(e, floaty) { e.preventDefault(); if (STK || anyModal()) retur
   stickSet(e.clientX - STK.x, e.clientY - STK.y); }
 function stickMove(e) { if (!STK || e.pointerId !== STK.id) return; if (Math.hypot(e.clientX - STK.x0, e.clientY - STK.y0) > 10) STK.moved = true; stickSet(e.clientX - STK.x, e.clientY - STK.y); }
 for (const [el, floaty] of [[stickEl, false], [zoneEl, true]]) {
-  el.addEventListener('pointerdown', e => { if (floaty && PTS.size === 1 && CTL.pinch) { PTS.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (performance.now() - [...PTS.values()][0].t < 250) { try { el.setPointerCapture(e.pointerId); } catch (_) {} pinchStart(); return; } PTS.delete(e.pointerId); } stickDown(e, floaty); });
-  el.addEventListener('pointermove', e => { const q = PTS.get(e.pointerId); if (q && PINCH) { q.x = e.clientX; q.y = e.clientY; pinchMove(); return; } stickMove(e); });
-  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(ev, e => { if (PTS.has(e.pointerId)) { PTS.delete(e.pointerId); if (PINCH) pinchEnd(); return; } if (!STK || e.pointerId !== STK.id) return; const tap = floaty && ev === 'pointerup' && !STK.moved && performance.now() - STK.t < 220; stickOff(); if (tap) { const b = cv.getBoundingClientRect(); tapDown(e.pointerId, e.clientX - b.left, e.clientY - b.top); tapUp(false); } }); /* a quick touch there still means the thing under it */
+  el.addEventListener('pointerdown', e => stickDown(e, floaty));
+  el.addEventListener('pointermove', stickMove);
+  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(ev, e => { if (!STK || e.pointerId !== STK.id) return; const tap = floaty && ev === 'pointerup' && !STK.moved && performance.now() - STK.t < 220; stickOff(); if (tap) { const b = cv.getBoundingClientRect(); tapDown(e.pointerId, e.clientX - b.left, e.clientY - b.top); tapUp(false); } }); /* a quick touch there still means the thing under it */
 }
 { const b = document.getElementById('tAct'); let id = null;
   b.addEventListener('pointerdown', e => { e.preventDefault(); if (id !== null) return; id = e.pointerId; try { b.setPointerCapture(id); } catch (_) {} b.classList.add('on'); ctxDown('touch', e.clientX); if (ACT.press) ACT.press.y0 = e.clientY; });
@@ -3891,7 +3899,7 @@ function slideBar(e, i) { /* a finger sliding along the bar changes what you hol
 }
 if (window.ResizeObserver) new ResizeObserver(() => layoutTouch()).observe(document.getElementById('touch'));
 window.addEventListener('resize', () => { if (phoneSize()) setTouchUI(true); else if (innerWidth > 1000 && matchMedia('(any-pointer: fine)').matches) setTouchUI(false); layoutTouch(); });
-applyCtl();
+applyCtl(); zoomBack();
 if (phoneSize() || matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches) setTouchUI(true); // a phone or tablet with no mouse at all
 window.addEventListener('pointerdown', e => { if (e.target && e.target.closest && e.target.closest('#touch')) return; /* pressing the on-screen buttons keeps them */ if (e.pointerType === 'touch' || e.pointerType === 'pen') setTouchUI(true); else if (e.pointerType === 'mouse') setTouchUI(false); }, true);
 window.addEventListener('keydown', e => { if (!e.target || !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) setTouchUI(false); }, true);

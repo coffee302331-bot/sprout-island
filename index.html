@@ -220,13 +220,6 @@ button{font:inherit;color:inherit;cursor:pointer}
 .recipe-tabs{margin-bottom:8px}
 .net-code{font-weight:800;letter-spacing:2px;color:#3a7bd5}.net-code.big{font-size:22px}.net-dim{color:var(--ink-soft)}
 #netChip{font:inherit;font-weight:800;color:#3a7bd5;cursor:pointer;text-align:left}
-#guide{width:min(270px,calc(100vw - 120px));box-sizing:border-box;font-size:13px;line-height:1.45;align-self:flex-start;padding:7px 12px;border-color:#ffe08a;background:#fffbea}
-#guide .g-head{display:flex;gap:8px;align-items:center;justify-content:space-between;font-weight:800;color:#b07a12;font-size:12px}
-#guide .g-head span{min-width:0}
-#guide .g-btn{flex:none;white-space:nowrap;font:inherit;font-size:11px;font-weight:800;border:0;background:#f5e3b0;color:#7a5410;border-radius:99px;padding:1px 8px;cursor:pointer}
-#guide b{display:block;margin-top:3px;font-size:14px;color:var(--ink)}
-#guide p{margin:2px 0 6px;color:var(--ink-soft)}
-#guide #gHint{color:#3a7bd5;font-weight:700}
 #guide .bar{display:block;height:7px;border-radius:99px;background:#f1e6c4;overflow:hidden}
 #guide .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#e8a23a,#ffd34d);border-radius:99px;transition:width .3s}
 .hero-name{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 4px;font-weight:800}
@@ -314,8 +307,39 @@ body.floaty #touch #stick.live{opacity:var(--ba,1)}
 #stick{opacity:var(--ba,1)}
 #stick.run{border-color:#ffd66e}
 .topb{width:56px;height:56px;border-radius:14px;display:grid;place-items:center;padding:0;cursor:pointer;background:radial-gradient(circle at 50% 32%,#fff7df,#ecd19a 62%,#d3ab69);border:3px solid #8a5a32;box-shadow:inset 0 0 0 2px rgba(255,250,232,.75),0 3px 0 rgba(74,46,22,.5)}
-#bZoom{position:absolute;right:0;top:calc(100% + 8px);white-space:nowrap}
+#bZoom{position:absolute;right:calc(100% + 8px);top:6px;white-space:nowrap}
 #menu{position:relative}
+#status{width:auto!important}
+#vital{display:flex;align-items:center;gap:12px;padding:4px 12px;white-space:nowrap}
+#foodChip{align-self:auto!important}#foodChip .pi{width:28px;height:28px}#foodNum{display:none}#foodChip.low{background:none!important;color:#b5482f}#foodChip.low #foodNum{display:inline;font-size:16px}
+#vital .low{animation:lowPulse .8s ease-in-out infinite alternate;transform-origin:left center}@keyframes lowPulse{to{transform:scale(1.05)}}
+.pi{display:inline-block;background-size:contain;background-repeat:no-repeat;background-position:center}
+#guide{position:fixed;right:calc(12px + env(safe-area-inset-right,0px));top:calc(76px + env(safe-area-inset-top,0px));display:flex;flex-direction:column;align-items:flex-end;gap:6px;width:auto;max-width:none;padding:0;background:none;border:0;pointer-events:none;box-shadow:none}
+#guide>*{pointer-events:auto}.g-row{display:flex;gap:6px;align-items:stretch}
+#gMain{display:flex;align-items:center;gap:8px;min-height:56px;min-width:56px;padding:4px 12px;font-size:16px;text-align:left;max-width:min(320px,42vw)}
+#gIc{display:grid;place-items:center;flex:none}#gIc>*{width:38px;height:38px}
+.g-txt{display:none;line-height:1.3;font-weight:800;font-size:14px}.g-txt small{display:block;font-size:11px;opacity:.7}#guide.open .g-txt{display:block}
+#gNum,#gDir{white-space:nowrap;font-variant-numeric:tabular-nums}#gDir{color:#8a3a20}#gNum:empty,#gDir:empty{display:none}
+#gMore{display:none;width:56px;min-height:56px;font-size:24px;font-weight:900;padding:0}#guide.open #gMore{display:block}
+#gMenu{display:flex;gap:8px;padding:8px}#gMenu .btn{min-height:56px;padding:4px 14px}
+#guide.tapme #gMain,.want{animation:hintPulse 1.2s ease-out infinite;border-color:#ffb52e!important}
+.recipe.want{outline:3px solid #ffb52e}#guide.help #gMain{border-color:#e06a2a}
+#guide.ok #gMain{animation:okPop .5s ease-out}@keyframes okPop{35%{transform:scale(1.14);filter:brightness(1.25)}}
+.slot.hint{animation:hintPulse 1.2s ease-out infinite;border:3px solid #ffb52e!important}
+.shake{animation:shake .4s!important}@keyframes shake{20%,60%{translate:-7px 0;filter:drop-shadow(0 0 7px #ff3b2a)}40%,80%{translate:7px 0;filter:drop-shadow(0 0 7px #ff3b2a)}}
+#deskAct{position:fixed;right:20px;bottom:20px;width:68px;height:68px;pointer-events:none}#deskAct b{position:absolute;left:-6px;top:-6px;background:#fff6dd;color:#4a3220;border:2px solid #8a5a32;border-radius:7px;padding:0 7px;font-size:15px}body.touch #deskAct{display:none}
+.act-b{position:absolute;right:-6px;top:-6px;width:38%;height:38%;padding:3px;background:#fff6dd;border:2px solid #8a5a32;border-radius:50%;pointer-events:none}
+.slot.none{opacity:.38}.slot .ghost{filter:brightness(0) sepia(1);opacity:.3}
+.toast-item.pic{display:flex;align-items:center;gap:8px}.toast-item.pic>*{width:32px;height:32px;flex:none}
+#growPop{position:fixed;left:50%;top:34%;translate:-50% -50%;z-index:20;text-align:center;pointer-events:none;color:#fff8e0;font-size:22px;text-shadow:0 2px 6px #2a1a0c;animation:growPop 2.4s ease-out both}#growPop img{display:block;height:110px;margin:auto}#growPop b{display:block}@keyframes growPop{0%{transform:scale(.3);opacity:0}15%{transform:scale(1.15);opacity:1}25%,80%{transform:scale(1);opacity:1}100%{transform:translateY(-30px);opacity:0}}
+#bPause{position:relative}#bPause.dot::after{content:"";position:absolute;right:-5px;top:-5px;width:16px;height:16px;border-radius:50%;background:#e0452e;border:2px solid #fff6dd}
+.pnav{display:flex;gap:5px;flex:1;min-width:0}.pnav .btn{flex:1 1 0;min-width:0;min-height:56px;padding:2px;font-size:12px;line-height:1.1;display:grid;justify-items:center;align-content:center;gap:1px}.pnav .btn>:first-child{width:30px;height:30px}
+.has-nav h2,.has-nav .time-tag{display:none}.card-panel{overflow-x:hidden}.has-nav [data-close]{width:56px;min-height:56px;padding:0;font-size:20px;flex:none}
+#meStrip{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0}#meStrip>*{min-height:44px;display:flex;align-items:center;align-self:auto!important;box-sizing:border-box}
+.pause-list{grid-template-columns:repeat(4,minmax(0,1fr))!important}.pause-list .btn,body.touch .panel-head .btn,body.touch .opt,body.touch .recipe .btn,body.touch .bag-info .btn,body.touch .bag-cap .btn,body.touch .row .btn{min-height:56px!important;min-width:56px}
+#goalList{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}.goal-card{display:grid;justify-items:center;gap:4px;padding:14px 8px;min-height:150px;align-content:center}.goal-card>:first-child{width:64px;height:64px}.goal-card b{font-size:20px}.goal-card small{font-size:13px}
+[data-make]{cursor:pointer}.dex-card[data-make]{border-style:solid;border-color:#b5482f}
+.stall-note{margin:6px 0 0;font-size:13px;opacity:.8}
 .topb:active{transform:translateY(2px)}
 .pause-three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;grid-column:1/-1}
 .ctl-list{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 14px;align-items:center;font-weight:800;font-size:15px;margin:6px 0 4px}
@@ -347,10 +371,8 @@ body.touch #hotbar.win{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,
 /* a phone held sideways: everything smaller, so nothing covers anything else */
 @media (max-height:500px) and (max-width:760px){ #hotbar .slot{width:28px!important;height:28px!important} #hotbar{gap:2px!important;padding:3px!important} }
 @media (max-height:500px){
-  #status{flex-flow:row wrap!important;align-items:flex-start;width:340px;zoom:.74;gap:5px}
-  #status #guide{order:9;width:100%;max-width:none;box-sizing:border-box}
+  #status{gap:5px}#hearts{font-size:20px}
   #menu{flex-wrap:nowrap!important}
-  .topb{width:50px;height:50px}
   .hk{display:none}
   body.touch #stick{width:118px;height:118px}
   body.touch #stickKnob{left:calc(50% - 26px);top:calc(50% - 26px);width:52px;height:52px}
@@ -364,7 +386,7 @@ body.touch #hotbar.win{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,
   .card-panel{padding:12px 14px}
   .panel-head{top:-12px;margin:-12px -14px 6px;padding:7px 14px 5px}
   .card-panel h2{font-size:18px}
-  #bossBar{bottom:calc(66px + env(safe-area-inset-bottom,0px));zoom:.8}
+  #bossBar{bottom:calc(100px + env(safe-area-inset-bottom,0px));zoom:.8}
 }
 .map-panel{width:min(1000px,100%)}
 .hk{opacity:.6;font-size:.86em}
@@ -426,9 +448,6 @@ body.tall{background:#3f2c1b}
 #growChip.ready{background:var(--grain),#e9c9a8;border-color:var(--pink)}
 #foodChip.low{background:var(--grain),#e8b694;border-color:#b5482f}
 #growChip .bar,#foodChip .bar,#bossBar .bar,#guide .bar,.v-meter .bar{background:rgba(90,60,30,.22)}
-#guide{background:var(--grain),linear-gradient(#e7d3aa,#dcc394);border:2px dashed #9c7646}
-#guide .g-head{color:#8a4a24}#guide .g-btn{background:rgba(120,85,45,.22);color:var(--ink)}
-#guide #gHint{color:#8a3a20}
 .net-code{color:#8a3a20}#netChip{color:#8a3a20}
 .empty{color:var(--ink-soft)}
 .v-love span{color:rgba(110,80,45,.35)}
@@ -439,24 +458,23 @@ body.tall{background:#3f2c1b}
 <div id="stickZone"></div>
 <div id="top">
   <div id="status">
-    <div id="hearts" class="chip" aria-label="生命"></div>
-    <div id="clock" class="chip">第 1 天 · 早上</div>
-    <button id="eraChip" class="chip"><span id="eraName">石器時代 · 原始人</span><span id="eraDot" hidden>可以進化！</span></button>
-    <button id="growChip" class="chip" aria-label="頭頂成長"><span id="growName">嫩葉</span><span class="bar"><i id="growBar"></i></span><span id="growNum">0/30</span></button>
+    <div id="vital" class="chip"><div id="hearts" aria-label="生命"></div><div id="foodChip" aria-label="飽足"><i class="pi pi-eat"></i><span class="bar"><i id="foodBar"></i></span><span id="foodNum">10/10</span></div></div>
     <button id="netChip" class="chip" hidden></button>
-    <div id="guide" class="chip" hidden>
-      <div class="g-head"><span id="gCh"></span><button class="g-btn" id="gMin">收起</button></div>
-      <div id="gBody"><b id="gTitle"></b><p id="gText"></p><div class="g-pics" id="gPics" hidden></div><p id="gHint" hidden></p><span class="bar"><i id="gBar"></i></span></div>
-    </div>
-    <div id="fxChip" class="chip" hidden aria-label="藥水效果"></div><div id="foodChip" class="chip" aria-label="飽足"><span>飽足</span><span class="bar"><i id="foodBar"></i></span><span id="foodNum">10/10</span></div>
+    <div id="fxChip" class="chip" hidden aria-label="藥水效果"></div>
   </div>
   <div id="menu">
     <button class="topb" id="bMap" aria-label="地圖" title="地圖 M"><i class="pi pi-map"></i></button>
     <button class="topb" id="bPause" aria-label="選單" title="選單 Esc"><i class="pi pi-menu"></i></button>
     <button class="btn" id="bZoom" hidden>還原大小</button>
   </div>
+  <div id="guide" hidden>
+    <div class="g-row"><button class="chip" id="gMore" aria-label="引導選項">⋯</button><button class="chip" id="gMain"><span id="gIc"></span><span class="g-txt"><small id="gStep"></small><span id="gText"></span></span><b id="gNum"></b><b id="gDir"></b></button></div>
+    <div class="chip" id="gMenu" hidden><button class="btn" id="gSkip">跳過這步</button><button class="btn" id="gAll">跳過全部</button><button class="btn" id="gFree">脫困</button></div>
+  </div>
 </div>
 
+<div class="ab act" id="deskAct" data-k="dig" aria-hidden="true"><i class="pi pi-dig"></i><i class="pi pi-attack"></i><i class="pi pi-interact"></i><i class="pi pi-eat"></i><img class="act-b" alt="" hidden><b>J</b></div>
+<div id="growPop" hidden></div>
 <div id="itemname" class="chip"></div>
 <div id="hotbar"></div>
 <div id="notes"><div id="toast" aria-live="polite"></div><div id="gotFeed" aria-live="polite"></div></div>
@@ -469,7 +487,7 @@ body.tall{background:#3f2c1b}
   <div class="tright">
     <button class="ab eat" id="tEat" hidden aria-label="吃東西"><i class="pi pi-eat"></i></button>
     <button class="ab put" id="tPut" aria-label="把手上的方塊放在面前，按住滑動可以換位置"><i class="pi pi-place"></i></button>
-    <button class="ab act" id="tAct" data-k="dig" aria-label="挖"><i class="pi pi-dig"></i><i class="pi pi-attack"></i><i class="pi pi-interact"></i><i class="pi pi-eat"></i></button>
+    <button class="ab act" id="tAct" data-k="dig" aria-label="挖"><i class="pi pi-dig"></i><i class="pi pi-attack"></i><i class="pi pi-interact"></i><i class="pi pi-eat"></i><img class="act-b" alt="" hidden></button>
     <button class="ab jump" id="tJ" aria-label="跳"><i class="pi pi-jump"></i></button>
   </div>
 </div>
@@ -496,14 +514,12 @@ body.tall{background:#3f2c1b}
 <div class="modal" id="furnaceModal" hidden>
   <div class="card-panel">
     <div class="panel-head"><h2>熔爐</h2><button class="btn" data-close>關閉</button></div>
-    <p>把礦石和煤炭放進熔爐，熔煉成金屬錠。材料不夠的，合成鍵會是灰的。</p>
     <div id="furnaceList"></div>
   </div>
 </div>
 <div class="modal" id="craftModal" hidden>
   <div class="card-panel">
     <div class="panel-head"><h2 id="benchName">合成台</h2><button class="btn" data-close>關閉</button></div>
-    <p>在工作台可以做工具、家具和各種建材。這個時代能做的東西都在這裡：左邊框是做出來的東西，右邊虛線框是要用的材料，材料還不夠的，合成鍵會是灰的。工作台也會隨著進化升級。</p>
     <div id="recipes"></div>
   </div>
 </div>
@@ -521,7 +537,7 @@ body.tall{background:#3f2c1b}
       <b>K</b><span>把手上的方塊放在面前半透明的位置，按住連續放。同時按 W 放上面；按 S 會墊在腳下，人跟著升高一格</span>
       <b>E</b><span>互動：打開工作台、箱子、熔爐，跟人說話、睡床、幫營火加柴、吃掉手上的食物</span>
       <b>B / V</b><span>備用鍵：B 只挖，V 放置</span>
-      <b>1–9 / 滾輪</b><span>切換快捷欄，滾輪會跳過空格。再按一次同一個數字就變成空手。武器、防具、食物和藥水點兩下就能裝備或吃掉</span>
+      <b>1–5 / 滾輪</b><span>切換快捷欄，滾輪會跳過空格。再按一次同一個數字就變成空手。武器、防具、食物和藥水點兩下就能裝備或吃掉</span>
       <b>Q</b><span>丟出手上的東西一個，Shift+Q 全部丟</span>
       <b>F</b><span>頭頂開花時把彩色花朵摘下來</span>
       <b>R</b><span>滑鼠指著椅子或床，把它轉向另一邊</span>
@@ -530,7 +546,7 @@ body.tall{background:#3f2c1b}
     <h3>鍵盤：面板</h3>
     <div class="keys">
       <b>I</b><span>物品：背包、隨手合成、修理</span>
-      <b>U</b><span>裝備：頭盔、盔甲、武器和外觀</span>
+      <b>U</b><span>裝備：頭盔、盔甲、武器和外觀。面板最上面一排可以直接換到別的面板</span>
       <b>O</b><span>圖鑑：進化、動物、礦物、食物、成就、村民、相簿</span>
       <b>M</b><span>地圖：只會畫出你走過的地方</span>
       <b>P</b><span>寵物</span>
@@ -551,7 +567,7 @@ body.tall{background:#3f2c1b}
       <b>箭頭</b><span>跳</span>
       <b>草地方塊</b><span>放在面前半透明的位置，按住連續放，手指滑動可以換位置。搖桿往下推會墊在腳下</span>
       <b>咬一口的蘋果</b><span>肚子很餓時才出現，按一下就吃</span>
-      <b>快捷欄</b><span>左右滑切換；食物點兩下就吃</span>
+      <b>快捷欄</b><span>左右滑切換；食物和武器點兩下就能用。其他東西在背包，點它再按「拿在手上」</span>
       <b>直接點畫面</b><span>也可以，點東西附近就會對準。滑開就取消；紅框表示太遠</span>
       <b>兩指開合</b><span>把畫面放大或縮小，按右上角的「還原大小」就變回來。按鈕大小、左右手等都在選單的「操作」</span>
     </div>
@@ -568,62 +584,66 @@ body.tall{background:#3f2c1b}
       <b>捕捉網</b><span>點兔子、小雞或史萊姆，抓來當寵物</span>
       <b>村民</b><span>每天聊天、在圖鑑的村民頁送禮物，好感度夠了可以一起走、搬來同住</span>
       <b>商店</b><span>點店員，用彩色花朵買材料，或把東西賣掉</span>
+      <b>自己開店</b><span>青銅時代起在工作台做攤位，放進有牆、有屋頂、有門、有燈光的房子，再幫村民完成 1 次委託。白天村民會來買東西；人不在附近也會賣，只是比較慢</span>
+      <b>侵略者來襲</b><span>騎士時代的隔天開始，每三天一次。準備好武器和盔甲</span>
       <b>侵略者的島</b><span>青銅時代起，一直游到地圖的盡頭就會到。首領的小屋裡有寶箱，游回邊緣就能回家</span>
       <b>炸彈</b><span>青銅時代起在工作台做。按左鍵丟出去，2 秒後爆炸，別站太近</span>
       <b>藥水</b><span>現代時代做一個實驗台就能調配。拿著藥水按 J 或大按鈕喝下</span>
       <b data-era="5">火箭</b><span data-era="5">穿在背上，在空中按住跳就能飛。一直往上飛會到月球</span>
     </div>
-    <div class="row" style="justify-content:flex-start;margin-top:20px"><button class="btn" id="bGuide">遊戲引導</button><button class="btn" id="bNet" data-era="5">連線遊玩</button></div>
+    <div class="row" style="justify-content:flex-start;margin-top:20px"><button class="btn" id="bGuide">開啟引導</button><button class="btn" id="bNet" data-era="5">連線遊玩</button></div>
+  </div>
+</div>
+
+<div class="modal" id="goalModal" hidden>
+  <div class="card-panel">
+    <div class="panel-head"><h2>接下來想做什麼？</h2><button class="btn" id="goalNo">自己玩</button></div>
+    <div id="goalList"></div>
   </div>
 </div>
 
 <div class="modal" id="bagModal" hidden>
   <div class="card-panel">
     <div class="panel-head"><h2>物品</h2><button class="btn" data-close>關閉</button></div>
-    <div class="opt-row" id="bagTabs" role="tablist"><button class="opt" data-bag="背包" role="tab">背包</button><button class="opt" data-bag="隨手合成" role="tab">隨手合成</button><button class="opt" data-bag="修理" role="tab">修理</button></div>
     <div data-bagpane="背包">
-      <p>按住物品拖到別的格子就能換位置。最上面一排是快捷欄，點一下可以看物品資訊。</p>
       <div class="bag-cap" id="bagCap"></div>
       <div class="bag-grid hot-row" id="bagHot"></div>
       <div class="bag-grid" id="bagMain"></div>
       <div class="bag-info" id="bagInfo"></div>
     </div>
     <div data-bagpane="隨手合成" hidden>
-      <p>不用工作台就能做的簡單東西。工具、家具和建材要做一個工作台，放在地上再打開它。</p>
       <div id="bagCraft"></div>
     </div>
     <div data-bagpane="修理" hidden>
-      <p>工具和武器用久了會壞。這裡列出用過的工具和武器，用一個材料就能修回一部分耐久。</p>
       <div id="repairBox"></div>
     </div>
-  </div>
-</div>
-
-<div class="modal" id="gearModal" hidden>
-  <div class="card-panel">
-    <div class="panel-head"><h2>裝備</h2><button class="btn" data-close>關閉</button></div>
-      <p>點下面的裝備就能穿上，點身上的格子可以脫下來。</p>
+    <div data-bagpane="裝備" hidden>
       <div class="equip-row"><div class="eq-grid" id="equipSlots"></div><div class="eq-stats" id="equipStats"></div></div>
       <h3>箭矢</h3>
-      <p>裝備了弓，射箭時會用這裡選的箭；選「自動」就先射最好的。</p>
       <div id="arrowBox" class="vanity"></div>
       <h3>可以穿的裝備</h3>
       <div id="gearList" class="gear-list"></div>
       <h3>外觀</h3>
-      <p>帽子和衣服只換樣子，裝備的效果照樣有；赤腳走得比較慢、跳得比較低，穿上鞋子會走得快、跳得高。在工作台做好才會出現在這裡；滑鼠移到上面，左邊的小人會先穿給你看，點一下就換上。</p>
       <div class="ward"><canvas id="wardPrev" width="140" height="170" aria-label="穿搭預覽"></canvas><div id="vanityBox"></div></div>
+    </div>
   </div>
 </div>
 
 <div class="modal" id="chestModal" hidden>
   <div class="card-panel">
     <div class="panel-head"><h2>箱子</h2><button class="btn" data-close>關閉</button></div>
-    <p>把物品在箱子和背包之間拖來拖去。</p>
     <div class="bag-grid" id="chestGrid"></div>
     <h3>背包</h3>
     <div class="bag-grid hot-row" id="chestBagHot"></div>
     <div class="bag-grid" id="chestBagMain"></div>
     <div class="bag-info" id="chestInfo"></div>
+  </div>
+</div>
+
+<div class="modal" id="stallModal" hidden>
+  <div class="card-panel">
+    <div class="panel-head"><h2>我的攤位</h2><button class="btn" data-close>關閉</button></div>
+    <div id="stallBody"></div>
   </div>
 </div>
 
@@ -655,11 +675,10 @@ body.tall{background:#3f2c1b}
 <div class="modal" id="mapModal" hidden>
   <div class="card-panel map-panel">
     <div class="panel-head"><h2>地圖</h2><button class="btn" data-close>關閉</button></div>
-    <p>只有你走過的地方才會畫在地圖上，其他地方還是一片空白。</p>
     <div class="opt-row" id="mapTabs"><button class="opt on" data-map="all">走過的範圍</button><button class="opt" data-map="near">附近</button></div>
     <canvas id="mapCanvas" aria-label="走過的地方"></canvas>
     <p id="mapInfo"></p>
-    <div class="map-legend"><span><i style="background:#d9483e"></i>你</span><span><i class="hs" style="background:#d9a46a"></i>你的床</span><span><i style="background:#e8b33a"></i>商店</span><span><i class="hs" style="background:#7fbf6a"></i>村民的家</span><span><i style="background:#5aa8e6"></i>連線的朋友</span></div>
+    <div class="map-legend"><span><b style="color:#d99a1c">★</b> 引導的目標</span><span><i style="background:#d9483e"></i>你</span><span><i class="hs" style="background:#d9a46a"></i>你的床</span><span><i style="background:#e8b33a"></i>商店</span><span><i class="hs" style="background:#7fbf6a"></i>村民的家</span><span><i style="background:#5aa8e6"></i>連線的朋友</span></div>
   </div>
 </div>
 
@@ -734,23 +753,22 @@ body.tall{background:#3f2c1b}
 </div>
 
 <div class="modal" id="pauseModal" hidden>
-  <div class="card-panel" style="width:min(430px,100%)">
-    <div class="panel-head"><h2>選單</h2></div>
+  <div class="card-panel">
+    <div class="panel-head"><h2>選單</h2><button class="btn" data-close>關閉</button></div>
+    <div id="meStrip"><button id="eraChip" class="chip"><span id="eraName"></span><span id="eraDot" hidden>可以進化！</span></button><button id="growChip" class="chip" aria-label="頭頂成長"><span id="growName">嫩葉</span><span class="bar"><i id="growBar"></i></span><span id="growNum">0/30</span></button><div id="clock" class="chip"></div></div>
     <div class="pause-list">
-      <button class="btn primary wide" data-close>繼續</button>
-      <div class="pause-three wide"><button class="btn" id="bBag">物品 <span class="hk">I</span></button><button class="btn" id="bGear">裝備 <span class="hk">U</span></button><button class="btn" id="bDex">圖鑑 <span class="hk">O</span></button></div>
+      <button class="btn primary" data-close>繼續</button>
       <button class="btn" id="bSave">存檔</button>
-      <button class="btn" id="bFree">脫困：回到營火</button>
-      <button class="btn" id="bRestart">重新開始</button>
-      <button class="btn" id="bNew">新遊戲</button>
-    </div>
-    <div class="pause-small">
+      <button class="btn" id="bFree">脫困</button>
+      <button class="btn" id="bGuide2">引導</button>
       <button class="btn" id="bHelp">玩法</button>
       <button class="btn" id="bCtl">操作</button>
       <button class="btn" id="bSound">聲音</button>
       <button class="btn" id="bPhoto">拍照</button>
       <button class="btn" id="b3d">立體：開</button>
       <button class="btn" id="bFull">全螢幕</button>
+      <button class="btn" id="bRestart">重新開始</button>
+      <button class="btn" id="bNew">新遊戲</button>
     </div>
   </div>
 </div>
@@ -892,8 +910,8 @@ const ORDER = [DIRT,STONE,SAND,LOG,PLANK,LEAF,NEEDLE,THATCH,MUDBRICK,FENCE,LADDE
 const ERAS = [
   { name: '石器時代', who: '原始人', bench: '石頭工作台', mine: 1, hearts: 5, reach: 3.2, perk: '只有一根木棒，什麼都靠雙手。' },
   { name: '農業時代', who: '小農夫', bench: '農夫工作台', mine: 1.3, hearts: 6, reach: 3.4, req: [[I_WHEAT,6],[I_SEED,6],[LOG,6]], perk: '多 1 顆心。學會耕作：用石鋤把草地翻成耕地，作物在耕地上長得快一倍；稻草人能讓旁邊的作物長得更快。還能烤麵包了。' },
-  { name: '青銅時代', who: '小村民', bench: '青銅工坊', mine: 1.6, hearts: 7, reach: 3.6, req: [[LOG,4],[STONE,8],[I_COPPER,3]], perk: '多 1 顆心。這是更堅固的工具和裝備的時代：工作台升級成青銅工坊，能做銅鎬、銅斧、銅鏟（銅鎬挖得動銀礦），還有磚塊、玻璃、紅瓦和木門。小心：別的島的侵略者會乘船來襲，要擊退他們才能進入下一個時代。' },
-  { name: '騎士時代', who: '小騎士', bench: '騎士鍛造台', mine: 2.3, hearts: 8, reach: 3.8, req: [[BRICK,8],[I_COPPER,6],[I_COAL,4]], perk: '穿上盔甲，再多 1 顆心。鍛造台能打造銀和金的工具（銀鎬挖得動金礦和粉晶礦），還有銀劍、弓箭、城堡石、彩繪玻璃和旗幟。' },
+  { name: '青銅時代', who: '小村民', bench: '青銅工坊', mine: 1.6, hearts: 7, reach: 3.6, req: [[LOG,4],[STONE,8],[I_COPPER,3]], perk: '多 1 顆心。這是更堅固的工具和裝備的時代：工作台升級成青銅工坊，能做銅鎬、銅斧、銅鏟（銅鎬挖得動銀礦），還有磚塊、玻璃、紅瓦和木門。島上開始買賣了，你也可以做攤位、開一間自己的店，成為小商人。' },
+  { name: '騎士時代', who: '小騎士', bench: '騎士鍛造台', mine: 2.3, hearts: 8, reach: 3.8, req: [[BRICK,8],[I_COPPER,6],[I_COAL,4]], perk: '穿上盔甲，再多 1 顆心。鍛造台能打造銀和金的工具（銀鎬挖得動金礦和粉晶礦），還有銀劍、弓箭、城堡石、彩繪玻璃和旗幟。小心：別的島的侵略者會乘船來襲，要擊退他們。' },
   { name: '現代', who: '現代人', bench: '現代工廠', mine: 2.8, hearts: 9, reach: 4.2, req: [[I_SILVER,5],[I_GOLD,2],[CASTLE,8],[GLASS,8]], perk: '換上電鑽，挖得飛快。從現代開始，新配方不會再列出來，要自己在實驗台上組合材料發掘。' },
   { name: '太空時代', who: '太空人', bench: '太空實驗室', mine: 3.6, hearts: 10, reach: 4.8, req: [[I_GOLD,6],[I_SILVER,6],[I_GEM,4],[STAR,2]], perk: '可以在工作台做雷射鑽，拿著它超快挖掘任何方塊。把火箭穿在背上（裝備的背部格）按住跳就能飛行，還能在半空中蓋東西。天上會出現浮空島，藏著星塵礦。' },
 ];
@@ -1487,6 +1505,7 @@ function mineInfo(id, held) {
   const tier = kind && ht && ht.kind === kind ? ht.tier : 0, need = PICK_NEED[id] || 0;
   const pickTier = Math.max(kind === 'pick' ? tier : 0, drill ? drill.tier : 0);
   if (need > pickTier) return { ok: false, need };
+  if (id === LOG && !tier && learning()) return { ok: true, speed: 1.1, tex: null, tool: 0, slow: null }; /* your very first trees come down quickly, even by hand */
   let speed = !kind ? 1 : tier ? TOOL_SPEED[tier] : BARE_DIG, tex = tier ? texFor(held) : null;
   if (drill && drill.speed > speed) { speed = drill.speed; tex = null; }
   return { ok: true, speed, tex, tool: tex ? held : 0, slow: kind && speed === BARE_DIG ? kind : null }; // drills never wear out
@@ -1574,12 +1593,13 @@ const gameHours = s => Math.max(1, Math.round(s / DAY * 24));
 function swapItem(from, to) { // turn a whole stack into another item, keeping its slot
   const n = inv[from] || 0; if (!n) return 0;
   const i = hot.indexOf(from); delete inv[from]; inv[to] = (inv[to] || 0) + n;
-  if (i >= 0 && i === sel) { const j = hot.indexOf(to); if (j < 0) handId = to; else if (j < 9) { sel = j; handId = to; } }
+  if (i >= 0 && i === sel) { const j = hot.indexOf(to); if (j < 0) handId = to; else if (j < QUICK) { sel = j; handId = to; } }
   if (i >= 0) hot[i] = hot.includes(to) ? null : to; else if (!hot.includes(to)) { const e = hot.indexOf(null); if (e >= 0) hot[e] = to; }
   renderHotbar(); return n;
 }
+const QUICK = 5; /* squares in the quick bar; the rest of the 45 is the bag */
 function campfireUse(x, y) { // right-click a campfire: add wood, light torches, or check how long it will burn
-  const id = get(x, y), held = hot[sel] && inv[hot[sel]] > 0 ? hot[sel] : null, k = x + ',' + y;
+  const id = get(x, y), held = hot[sel] && inv[hot[sel]] > 0 ? hot[sel] : null, k = x + ',' + y; guide.flags.fire = 1;
   if (held === LOG || held === PLANK) {
     const base = id === CAMPFIRE ? Math.max(time, flames[k] ?? time) : time;
     if (base - time >= FUEL_MAX - 30) { toast('營火的柴已經夠多了'); return true; }
@@ -1590,11 +1610,11 @@ function campfireUse(x, y) { // right-click a campfire: add wood, light torches,
   }
   if (id === CAMPFIRE_OFF) { toast('營火熄滅了。拿著原木或木板對它互動來加柴，就能再點起來'); return true; }
   if (held === I_TORCHOFF) {
-    const n = swapItem(I_TORCHOFF, TORCH), i = hot.indexOf(TORCH); if (i >= 0 && i < 9) select(i);
+    const n = swapItem(I_TORCHOFF, TORCH), i = hot.indexOf(TORCH); if (i >= 0 && i < QUICK) select(i);
     torchOutT = 0; guide.flags.lit = 1; burst(x + .5, y + .3, '#ffd34d', 10, 'sparkle');
-    toast(`點燃了 ${n} 支火把！拿在手上才會亮，碰到水會熄滅`); return true;
+    toast(`點燃了 ${n} 支火把`); return true;
   }
-  if (true) { toast(`營火大約還能燒 ${gameHours((flames[k] ?? time + FUEL_START) - time)} 小時。拿原木或木板可以加柴`); return true; }
+  if (true) { toast(`營火還能燒 ${gameHours((flames[k] ?? time + FUEL_START) - time)} 小時`); return true; }
   return false;
 }
 function updateTorchInHand(dt) {
@@ -1611,6 +1631,7 @@ function updateFlames(dt) { // placed torches burn out, campfires run out of woo
   for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
     const id = world[idx(x, y)]; if (id !== TORCH && id !== CAMPFIRE) continue;
     const k = x + ',' + y, end = flames[k] ?? time + (id === TORCH ? TORCH_PLACED : FUEL_START);
+    if (id === CAMPFIRE && learning()) { next[k] = Math.max(end, time + DAY * .3); continue; } /* never goes out while you are learning */
     if (time < end) { next[k] = end; continue; }
     if (id === TORCH) { world[idx(x, y)] = A; calcSky(x); } else world[idx(x, y)] = CAMPFIRE_OFF;
     burst(x + .5, y + .5, '#9a9690', 6);
@@ -1775,7 +1796,7 @@ function recipeHTML(rc) { // the result with its name, a divider, then the mater
 }
 function craftRow(rc, after) { // one recipe line with a button
   const locked = (rc.era || 0) > era, ok = !locked && rc.in.every(([id, n]) => (inv[id] || 0) >= n);
-  const row = document.createElement('div'); row.className = 'recipe' + (ok ? '' : ' locked');
+  const row = document.createElement('div'); row.className = 'recipe' + (ok ? '' : ' locked'); row.dataset.out = rc.out[0];
   row.innerHTML = recipeHTML(rc);
   const b = document.createElement('button'); b.className = 'btn primary'; b.textContent = '合成'; b.disabled = !ok;
   b.onclick = () => {
@@ -1795,7 +1816,7 @@ function craftRowMulti(vs, after) { /* one row per item: each way of making it i
   const key = vs[0].out[0]; let i = craftPick[key]; if (i == null || i >= vs.length) { i = vs.findIndex(can); if (i < 0) i = 0; }
   const rc = vs[i], ok = can(rc);
   const pic = (id, n) => `<span class="pic"><img alt="" src="${icon(id)}">${n > 1 ? `<b>${n}</b>` : ''}</span>`;
-  const row = document.createElement('div'); row.className = 'recipe multi' + (ok ? '' : ' locked');
+  const row = document.createElement('div'); row.className = 'recipe multi' + (ok ? '' : ' locked'); row.dataset.out = key;
   row.innerHTML = `<span class="ing out">${pic(rc.out[0], rc.out[1])}${NAMES[rc.out[0]]}</span>`
     + vs.map((v, j) => `<span class="mats${j === i ? ' pick' : ''}" data-j="${j}" title="點一下選這個做法（做出 ${v.out[1]} 個）">`
       + v.in.map(([id, n]) => `<span class="ing${(inv[id] || 0) >= n ? '' : ' miss'}" title="${NAMES[id]} ×${n}（有 ${inv[id] || 0}）">${pic(id, n)}<small>${NAMES[id]}</small></span>`).join('')
@@ -1817,7 +1838,7 @@ function renderBagCraft() { // simple recipes right in the backpack
   for (const vs of groupRecipes(list)) el.appendChild(craftRowMulti(vs, () => { renderBag(); save(); })); /* one row per item */
 }
 const nearBench = () => { const px = Math.floor(player.x + player.w / 2), py = Math.floor(player.y + player.h / 2); for (let y = py - 2; y <= py + 2; y++) for (let x = px - 2; x <= px + 2; x++) if (get(x, y) === WORKBENCH) return true; return false; };
-function openBench() { closeModals(); openModal(craftModal); }
+function openBench() { const f = findId; closeModals(); findId = f; openModal(craftModal); markWant(true); }
 function benchKey() { // E: open the workbench if one is close by
   if (!craftModal.hidden) { closeModals(); return; }
   if (nearBench()) openBench(); else toast('附近沒有工作台。簡單的東西在物品 I 的隨手合成就能做，其他的要先做一個工作台放在地上');
@@ -2587,7 +2608,7 @@ function generateIsle(sd) {
   const mobsHere = [];
   for (const [dx, chief] of [[-29, false], [-21, false], [-14, false], [0, true], [9, false], [14, false], [22, false]]) {
     const x = cx + dx + .14, rr = rng(sd + dx * 31), lk = {}; for (const k in LOOK_OPTS) lk[k] = Math.floor(rr() * LOOK_OPTS[k].length);
-    mobsHere.push({ kind: 'raider', isle: true, chief, name: chief ? '侵略者首領' : '侵略者', gear: chief ? 'raiderChief' : 'raider', look: lk, era: RAID_ERA, stage: chief ? 3 : 2,
+    mobsHere.push({ kind: 'raider', isle: true, chief, name: chief ? '侵略者首領' : '侵略者', gear: chief ? 'raiderChief' : 'raider', look: lk, era: 2, stage: chief ? 3 : 2,
       heldTex: texFor(toolId('axe', 3)), x, y: s0 - 1.35, w: .72, h: 1.3, hp: chief ? 24 : 6, max: chief ? 24 : 6, col: '#c0492f',
       vx: 0, vy: 0, t: 1, face: dx < 0 ? 1 : -1, fade: 1, hurt: 0, happy: 0, walk: 0, say: '', sayT: 0, nameT: chief ? 999 : 0, swing: 0, atk: 1, onGround: true });
   }
@@ -2657,8 +2678,9 @@ function newGame(sd) {
   dex = { seen: [], caught: [], ores: [], foods: [], crafted: [] }; stats = {}; achDone = []; fireAge.clear(); equip = { head: null, body: null, weapon: null, back: null }; vanity = { head: 'gear', body: 'gear', feet: 'none' };
   makeStarterCave(); // stone-age people start out living in a cave
   clearFloatingRock(1, W - 2); settleSand(); settleGrass(1, W - 2, YMIN + 1, H - 2, false); settleObjects(1, W - 2, YMIN + 1, H - 2); /* the cave and tunnel are dug: tidy the ground again */
+  firstTree();
   for (const k in seenMaps) delete seenMaps[k];
-  respawn(); buildAllShops(); guide = freshGuide(false); /* the guide only starts when asked for */ wear = {}; player.food = 7; renderEra(); renderGrow(); // a little hungry, so the guide can teach eating
+  respawn(); buildAllShops(); guide = freshGuide(false); /* it starts as soon as your sprout is ready */ wear = {}; player.food = 7; renderEra(); renderGrow(); // a little hungry, so the guide can teach eating
 }
 // trees: a straight trunk under a full round crown, or a pine with stacked layers that widen towards the bottom
 function treeFits(x, s, pine) { // keep crowns clear of hillsides so they never grow cut off
@@ -2824,6 +2846,19 @@ function clearMouth(xa, xb) { /* old pillars left hanging where the tunnel comes
   for (let n = 0; n < 6; n++) for (let x = xa; x <= xb; x++) { let y = 2; while (y < H - 3 && !full(x, y)) y++; if (bg[idx(x, y)] && !isSolid(get(x, y)) && !full(x - 1, y) && !full(x + 1, y)) bg[idx(x, y)] = 0; }
   treeMemo.clear(); for (let x = xa; x <= xb; x++) calcSky(x);
 }
+function firstTree() { /* there is always a tree within a short, easy walk of the cave mouth */
+  if (!homeCave || !homeCave.exit) return; const [ex, , d] = homeCave.exit, spots = [], prop = id => id === CACTUS || NAMES[id] === '青苔石';
+  for (let i = -2; i < 22; i++) { const x = ex + d * i; if (x < 2 || x > W - 3) continue; for (let c = sky[x] - 1; get(x, c) === CACTUS; c--) world[idx(x, c)] = A; if (!prop(get(x, sky[x]))) continue; let y = sky[x]; while (prop(get(x, y)) && y < sky[x] + 7) world[idx(x, y++)] = A; calcSky(x); } /* no cactus or standing stone in the way */
+  let h = sky[clamp(ex + d, 1, W - 2)];
+  for (let i = 1; i < 26; i++) { const x = ex + d * i; if (x < 8 || x > W - 9) break; let s = sky[x]; const top = get(x, s);
+    if (h - s > 2 && h - s < 10 && [GRASS, DIRT, SAND, SANDSTONE, STONE, SNOWGRASS, SWAMPGRASS].includes(top)) { if ([FLOWER, CACTUS].includes(get(x, s - 1))) world[idx(x, s - 1)] = A; for (let y = s; y < h - 2; y++) world[idx(x, y)] = bg[idx(x, y)] = A; if (get(x, h - 2) === DIRT && top !== DIRT) world[idx(x, h - 2)] = top === SNOWGRASS || top === SWAMPGRASS ? top : GRASS; calcSky(x); s = sky[x]; } /* a wall too high to jump becomes steps */
+    if (h - s > 2 || s - h > 6 || get(x, s) === WATER) { if (get(x, s - 1) === LOG || get(x, s) === LOG) return; break; } h = s;
+    for (let y = s - 2; y <= s; y++) if (get(x, y) === LOG && treeLog(x, y)) return;
+    if (i > 4 && get(x, s - 1) !== CACTUS && [-1, 1].every(q => Math.abs(sky[x + q] - s) < 2 && get(x + q, sky[x + q]) !== WATER)) spots.push([x, s, Math.abs(i - 10) + (treeFits(x, s, false) ? 0 : 30) + (sky[x - 1] === s && sky[x + 1] === s ? 0 : 8)]); }
+  if (!spots.length) return; spots.sort((a, b) => a[2] - b[2]); const [x, s] = spots[0];
+  for (let q = -1; q <= 1; q++) { const t = sky[x + q], snow = get(x + q, t) === SNOWGRASS; world[idx(x + q, t)] = q ? snow ? SNOWGRASS : GRASS : DIRT; for (let y = t + 1; y <= s + 2; y++) world[idx(x + q, y)] = DIRT; }
+  world[idx(x, s - 1)] = A; growTree(x, s, false, rng(x * 977 + 5)); treeMemo.clear(); for (let q = x - 6; q <= x + 6; q++) if (q > 0 && q < W) calcSky(q);
+}
 function makeStarterCave() {
   const ground = x => { let y = 2; while (y < H - 2 && (!isSolid(get(x, y)) || TREEISH(get(x, y)))) y++; return y; };
   const wetness = (cx, d) => { // how much water sits around a cave here and the tunnel going this way
@@ -2878,7 +2913,7 @@ function makeStarterCave() {
   }
   for (let cx = Math.min(x, x0) - 2; cx <= Math.max(x, x1) + 2; cx++) calcSky(cx);
   spawn = { x: sx + .15, y: floor - 1.4 };
-  homeCave = { x0: Math.min(x, x0) - 4, x1: Math.max(x, x1) + 4, y0: floor - 12, y1: floor + 3, top: Math.min(fy, floor) - 8 };
+  homeCave = { exit: [x + dir, fy - 1, dir], x0: Math.min(x, x0) - 4, x1: Math.max(x, x1) + 4, y0: floor - 12, y1: floor + 3, top: Math.min(fy, floor) - 8 };
   { /* trees left hanging over the tunnel (their soil carved away) are taken down, so every tree still stands on solid earth */
     treeMemo.clear(); const xa = Math.min(x, x0) - 6, xb = Math.max(x, x1) + 6;
     for (let tx = xa; tx <= xb; tx++) for (let y = 1; y < H - 3; y++) { const k = idx(tx, y); if (world[k] !== LOG || world[k + W] === LOG || !treeLog(tx, y)) continue;
@@ -2940,7 +2975,7 @@ function load(src) {
     homeOf.clear(); hot = (d.hot || []).slice(0, 45); while (hot.length < 45) hot.push(null);
     for (let i = 0; i < 45; i++) if (hot[i] != null && !(inv[hot[i]] > 0)) hot[i] = null;
     for (const id in inv) if (inv[id] > 0 && !hot.includes(+id)) { const e = hot.indexOf(null); if (e >= 0) hot[e] = +id; }
-    sel = Number.isInteger(d.sel) ? clamp(d.sel, -1, 8) : 0; handId = null; time = d.time || 0; const dayK = DAY / (d.dayLen || 300); if (dayK !== 1) time *= dayK;
+    sel = Number.isInteger(d.sel) ? clamp(d.sel, -1, QUICK - 1) : 0; handId = null; time = d.time || 0; const dayK = DAY / (d.dayLen || 300); if (dayK !== 1) time *= dayK;
     chests = d.chests || {}; drops = d.drops || []; for (const k in chests) for (const c of chests[k] || []) if (c && c.id === 140) c.id = I_BLOSSOM; for (const o of drops) if (o.id === 140) o.id = I_BLOSSOM; petHouses = (d.petHouses || []).filter(h => world[idx(h.x, h.y)] === PETHOUSE); if (d.weather) weather = d.weather; festDay = d.festDay ?? -1; festEggs = d.festEggs || 0; cult.done = d.cultDone ?? -1; raidDay = d.raidDay ?? -1; raid = null; prog = Object.assign({ harvestBase: null }, d.prog || {}); lead = Object.assign(freshLead(), d.lead || {}); cult.ev = null; cult.day = -1;
     bossDone = d.bossDone || BOSSES.map((_, i) => i < era);
     if (!d.eraV && d.bossDone) bossDone = [bossDone[0], era >= 2, ...bossDone.slice(1)];
@@ -2952,20 +2987,9 @@ function load(src) {
     for (const k in seenMaps) delete seenMaps[k];
     try { if (d.seen) seenMaps.earth = unpackSeen(d.seen); if (d.seenMoon) seenMaps.moon = unpackSeen(d.seenMoon); } catch (e) {}
     guide = d.guide ? Object.assign(freshGuide(false), d.guide) : freshGuide(false); // older saves: the guide can be turned on from the help screen
-    { const gv = d.guide ? (d.guide.v || 1) : 3; // steps added later: lighting a torch first, then building a workbench
-      if (gv < 2 && guide.on && !guide.done) guide.i++;
-      if (gv < 3 && guide.on && !guide.done && guide.i >= 3) guide.i++;
-      if (gv < 4 && guide.on && !guide.done && guide.i >= 12) guide.i++; // the smelting step came later
-      if (gv < 5 && guide.on && !guide.done && guide.i > GUIDE.findIndex(q => q.t === '進化成小農夫') - 7) guide.i += 3; /* -6: three more steps came in at the start later still */ // (-3: the campfire, walking and jumping steps were added after this) // the farming age added three steps
-      if (gv < 6 && guide.on && !guide.done && guide.i >= 1) guide.i++; // the campfire step came later
-      if (gv < 7 && guide.on && !guide.done) guide.i += 2; // walking and jumping came first later
-      if (gv < 8 && guide.on && !guide.done && guide.i > GUIDE.findIndex(q => q.t === '翻土種田') - 4) guide.i++; // the watering step came later
-      if (gv < 9 && guide.on && !guide.done && guide.i >= 2) guide.i += 3; /* swing, dig and place were added after jumping */
-      if (gv < 10 && guide.on && !guide.done && guide.i >= 5) guide.i++; /* the interact step came before lighting the torch */
-      if (gv < 11 && guide.on && !guide.done) { if (guide.i >= 3 && guide.i <= 5) guide.i++; else if (guide.i === 6) guide.i = 3; } /* lighting the torch moved up to the fourth step */
-      if (gv < 12 && guide.on && !guide.done) { const OLD = ['走走看', '跳跳看', '揮一揮', '點燃火把', '挖一格土', '放一個方塊', '互動看看', '幫營火加柴', '砍幾根原木', '做出木板', '做一個工作台']; guide.i = guide.i < OLD.length ? Math.max(0, GUIDE.findIndex(q => q.t === OLD[guide.i])) : guide.i + 1; } /* the torch is now made before it's lit */
-      if (gv < 13 && guide.on && !guide.done && guide.i >= 5) guide.i++; /* taking a torch came in after placing a block */
-      guide.v = 13; if (guide.on && !guide.asked) { guide.on = false; guide.kept = true; } /* it had started by itself: put away, the place in it is kept */ }
+    if ((d.guide ? d.guide.v || 1 : 1) < 14) { /* the older, longer guide: go on from what you have already done */
+      if (guide.on && !guide.asked) guide.on = false; if (guide.i >= 20 || era > 0) guide.i = GUIDE.length; else { if (guide.i > 2) guide.flags.moved = guide.flags.jumped = guide.flags.swung = 1; guide.i = 0; guide.quiet = 1; } guide.v = 14; guide.path = null; if (guide.done) guide.i = GUIDE.length; }
+    G.step = null; G.at = null;
     if (!d.benchV) { addItem(WORKBENCH, 1); setTimeout(() => toast('合成改了！簡單的東西在背包裡做，其他的要用工作台：送你一個，放在地上就能用'), 3000); }
     if ((d.feetV || 0) < 3 && planet === 'earth') fixTreeFeet();
     if ((d.feetV || 0) < 6 && planet === 'earth' && homeCave) { clearFloatingRock(homeCave.x0 - 30, homeCave.x1 + 30); mendTrees(homeCave.x0 - 30, homeCave.x1 + 30); } /* near the start: floating stone goes, trees get their crowns back */ /* bare trunks near the start get their crowns back */
@@ -2992,125 +3016,192 @@ function load(src) {
   } catch (e) { setSize(4); return false; }
 }
 
-// ---------- the guide: from staying alive to building your own world ----------
-const GUIDE_CH = ['第一章 活下來', '第二章 探索', '第三章 成長', '第四章 創造'];
+// ---------- the guide: twenty short steps, each with a picture, one short line and an arrow; after that you pick your own next goal ----------
 const gGot = id => (guide.got[id] || 0);
 const gSince = k => (stats[k] || 0) - (guide.base[k] ?? (stats[k] || 0));
 const nearestShop = type => { let best = null; for (const s of shops) if (s.type === type && (!best || Math.abs(s.x0 - player.x) < Math.abs(best.x0 - player.x))) best = s; return best; };
-const shopDir = type => { const s = nearestShop(type); if (!s) return ''; const dx = Math.round(s.x0 + 2 - player.x); return Math.abs(dx) < 4 ? '就在你旁邊！' : dx < 0 ? `在你左邊約 ${-dx} 格` : `在你右邊約 ${dx} 格`; };
+const shopSpot = type => { const s = nearestShop(type); return s ? { x: s.x0 + 2, y: s.b - 1 } : null; };
+const sideOf = a => a && a.x < player.x ? '左' : '右';
+const WPICK = toolId('pick', 1), SPICK = toolId('pick', 2);
+const inHand = id => heldNow() === id;
+function nearBlock(ids, rx = 45, ry = 24) { /* the nearest block of these kinds */
+  const px = Math.floor(player.x + .4), py = Math.floor(player.y + .7); let b = null, bd = 1e9;
+  for (let y = Math.max(YMIN, py - ry); y <= Math.min(H - 1, py + ry); y++) for (let x = Math.max(1, px - rx); x <= Math.min(W - 2, px + rx); x++) if (ids.includes(world[idx(x, y)])) { const d = Math.abs(x - px) + Math.abs(y - py) * 1.5; if (d < bd) { bd = d; b = { x, y }; } } return b;
+}
+function nearTree() { /* the foot of the nearest tree, outside the starting cave */
+  const px = Math.floor(player.x + .4), ex = guide.exit, from = ex && underHome() ? ex[0] : px; let b = null, bd = 1e9;
+  for (let x = Math.max(2, from - 110); x <= Math.min(W - 3, from + 110); x++) for (let y = Math.max(YMIN + 1, sky[x] - 4); y < sky[x] + 6; y++) if (get(x, y) === LOG && ![LOG, LEAF, NEEDLE].includes(get(x, y + 1)) && isSolid(get(x, y + 1)) && treeLog(x, y)) { const back = ex && (x - ex[0]) * (ex[2] || 1) < -2 ? 60 : 0, d = Math.abs(x - from) + back; if (d < bd) { bd = d; b = { x, y }; } break; }
+  return b;
+}
+function nearStone(ids = [STONE]) { /* the first one you come to when you walk through open air; else the nearest one with a bare side */
+  const px = Math.floor(player.x + .4), py = Math.floor(player.y + .7), RX = 44, RY = 20, w = RX * 2 + 1, seen = new Uint8Array(w * (RY * 2 + 1)), q = [[px, py]]; seen[RY * w + RX] = 1;
+  const stand = (x, y) => walkSolid(x, y + 1) || walkSolid(x, y + 2);
+  for (let i = 0; i < q.length; i++) { const [x, y] = q[i], ok = stand(x, y); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy, ix = nx - px + RX, iy = ny - py + RY; if (ix < 0 || iy < 0 || ix >= w || iy > RY * 2 || nx < 1 || nx > W - 2 || ny < YMIN + 1 || ny > H - 2 || seen[iy * w + ix]) continue; seen[iy * w + ix] = 1; const id = get(nx, ny); if (ids.includes(id)) { if (ok) return { x: nx, y: ny }; } else if (!walkSolid(nx, ny) && (ny >= sky[nx] - 7)) q.push([nx, ny]); } }
+  let b = null, bd = 1e9; for (let y = Math.max(YMIN + 1, py - 16); y <= Math.min(H - 2, py + 16); y++) for (let x = Math.max(2, px - 40); x <= Math.min(W - 3, px + 40); x++) if (ids.includes(world[idx(x, y)]) && (get(x - 1, y) === A || get(x + 1, y) === A || get(x, y - 1) === A)) { const d = Math.abs(x - px) + Math.abs(y - py) * 1.4; if (d < bd) { bd = d; b = { x, y }; } }
+  return b;
+}
+const underHome = () => { const ex = guide.exit, px = player.x + .4; return !!ex && !!homeCave && planet === 'earth' && px > homeCave.x0 && px < homeCave.x1 && (px - ex[0]) * ex[2] < 0 && (player.y + player.h > sky[Math.floor(px)] + 2 || Math.abs(px - ex[0]) < 9 && player.y + player.h > ex[1] + .5); };
+const caveSide = a => { const ex = guide.exit; return !!ex && !!homeCave && a.x > homeCave.x0 && a.x < homeCave.x1 && (a.x - ex[0]) * ex[2] < 0 && a.y > sky[clamp(Math.floor(a.x), 0, W - 1)] + 1; };
+const routed = a => { if (!a || !guide.exit || !homeCave || Math.hypot(a.x - player.x, a.y - player.y) < 7) return a; const inside = underHome(), goal = caveSide(a); if (inside === goal) return a; const [x, y, d] = guide.exit, o = clamp(inside ? x + d : x - d * 3, 1, W - 2); let yy = y - 6; while (yy < y + 6 && !walkSolid(o, yy + 1)) yy++; return { x: o, y: yy, via: 1 }; }; /* in or out of the cave: first to its mouth */
+const atFire = () => nearBlock([CAMPFIRE, CAMPFIRE_OFF], 90, 50);
+const atBench = () => nearBlock([WORKBENCH], 90, 40);
+const wants = (id, key) => inHand(id) ? key : 'slot:' + id; /* first pick it in the quick bar, then press the button */
 const GUIDE = [
-  { ch: 0, t: '走走看', d: '你在洞穴裡醒來了！先左右走一走。', ok: () => !!guide.flags.moved, r: [I_APPLE, 2], bubble: 'move' },
-  { ch: 0, t: '跳跳看', d: '試著跳起來，跳上旁邊的台階。', ok: () => !!guide.flags.jumped, r: [I_APPLE, 2], bubble: 'jump' },
-  { ch: 0, t: '揮一揮', d: 'J 會看情況挖、打、互動或吃，怪物靠近時就是攻擊。先按一下 J 揮揮看。', td: '右下的大按鈕會看情況變成挖、攻擊、互動或吃，怪物靠近時會變成劍。先按一下揮揮看。', ok: () => !!guide.flags.swung, r: [I_APPLE, 1], bubble: 'swing' },
-  { ch: 0, t: '挖一格土', d: '面對旁邊的方塊，按住 J 就會一直往前挖。同時按 W 挖上面，按 S 挖下面。', pic: 1, td: '走到方塊旁邊，按住大按鈕就會一直往前挖。搖桿往上推挖上面，往下推挖下面。', ok: () => !!guide.flags.dug, r: [I_APPLE, 1], bubble: 'dig' },
-  { ch: 0, t: '放一個方塊', get d() { return `在快捷欄選${layName()}，按 K 就會放在面前半透明的位置。按住 S 再按 K 會墊在腳下，掉進坑裡時很好用。`; }, get td() { return `在快捷欄選${layName()}，按放置鍵就會放在面前半透明的位置。搖桿往下推再放會墊在腳下，掉進坑裡時很好用。`; }, ok: () => !!guide.flags.put, r: [I_APPLE, 1], bubble: 'put' },
-  { ch: 0, t: '拿一支火把', d: '走到火把旁邊，按 J 把它拿下來。拿在手上會照亮身邊。', td: '走到火把旁邊，按大按鈕把它拿下來。拿在手上會照亮身邊。', pic: 1, ok: () => gGot(TORCH) >= 1 || (inv[TORCH] || 0) > 0, r: [I_APPLE, 1], bubble: 'torch' },
-  { ch: 0, t: '互動看看', d: '走到營火旁邊，按 E，看看營火還能燒多久。E 可以跟人和動物說話、打開箱子和工作台、睡床、幫營火加柴。', td: '走到營火旁邊，大按鈕變成手掌時按一下，看看營火還能燒多久。手掌可以跟人和動物說話、打開箱子和工作台、睡床、幫營火加柴。', ok: () => gSince('interacts') >= 1, r: [I_APPLE, 1], bubble: 'use' },
-  { ch: 0, t: '砍幾根原木', d: '順著坡道跳上去走出洞口。走到樹旁邊，面對樹幹按住 J，砍樹底部整棵會倒下來，會得到原木和樹葉，有時還有蘋果。', td: '順著坡道跳上去走出洞口。走到樹旁邊，面對樹幹按住大按鈕，砍樹底部整棵會倒下來，會得到原木和樹葉，有時還有蘋果。', n: () => [gGot(LOG), 3], r: [I_APPLE, 3] },
-  { ch: 0, t: '幫營火加柴', d: '營火會慢慢燒完，熄了就沒有光也不能點火把。拿著原木或木板，在營火旁按 E 就能加柴，原木燒得比木板久。', td: '營火會慢慢燒完，熄了就沒有光也不能點火把。拿著原木或木板，站在營火旁按大按鈕就能加柴，原木燒得比木板久。', ok: () => !!guide.flags.fuel, r: [LOG, 3] },
-  { ch: 0, t: '做出木板', d: '打開物品（I）的「隨手合成」，把原木做成木板。', td: '按右上角的選單，打開物品的「隨手合成」，把原木做成木板。', ok: () => dex.crafted.includes(PLANK), r: [LOG, 2] },
-  { ch: 0, t: '做火把', d: '打開物品（I）的「隨手合成」，做幾支火把。', td: '打開物品的「隨手合成」，做幾支火把。', ok: () => dex.crafted.includes(I_TORCHOFF), r: [LEAF, 2] },
-  { ch: 0, t: '點燃火把', d: '晚上和洞穴裡都很暗，要有火把！回到洞穴的營火旁，在快捷列選火把拿在手上，按 E 就會點燃。火把要拿在手上才會亮，也會慢慢燒完；收起來不會熄，碰到水才會熄滅。', td: '晚上和洞穴裡都很暗，要有火把！回到洞穴的營火旁，在快捷列選火把拿在手上，按大按鈕就會點燃。火把要拿在手上才會亮，也會慢慢燒完；碰到水會熄滅。', ok: () => !!guide.flags.lit, r: [LOG, 2], bubble: 'fire' },
-  { ch: 0, t: '做一個工作台', d: '在隨手合成做一個工作台，放在地上，再按 E 打開。工具和家具都在工作台做。', td: '在隨手合成做一個工作台，放在地上，再站在旁邊按大按鈕打開。工具和家具都在工作台做。', ok: () => !!guide.placed[WORKBENCH], r: [LOG, 2] },
-  { ch: 0, t: '吃點東西', d: '飽足會慢慢下降，餓肚子會扣血。拿著蘋果按 J，或在快捷列對它點兩下就會吃掉。', td: '飽足會慢慢下降，餓肚子會扣血。在快捷列對蘋果點兩下就會吃掉。很餓的時候，右邊還會出現快捷進食鈕。', ok: () => dex.foods.length > 0, r: [I_APPLE, 3], bubble: 'eat' },
-  { ch: 0, t: '做一根木棒', d: '晚上會出現野狼和史萊姆。做一根木棒，打開裝備（U）裝上它。', td: '晚上會出現野狼和史萊姆。做一根木棒，打開裝備裝上它。', ok: () => !!equip.weapon, r: [I_TREAT, 2] },
-  { ch: 0, t: '蓋一個避難所', d: '天黑前用泥土、木板或石頭蓋出牆和屋頂，把自己圍起來。選方塊，按住 K 放上去。', td: '天黑前用泥土、木板或石頭蓋出牆和屋頂，把自己圍起來。選方塊，按住放置鍵放上去，手指滑動可以換位置。', n: () => [gSince('placed'), 12], r: [PLANK, 6] },
-  { ch: 0, t: '做一張床睡覺', d: '做一張床放在屋子裡，按 E 睡覺。床邊會變成重生點。', td: '做一張床放在屋子裡，站在床邊按大按鈕睡覺。床邊會變成重生點。', ok: () => !!guide.flags.bed, r: [I_APPLE, 4] },
-  { ch: 0, t: '做木鎬和木斧', d: '在工作台做木鎬和木斧。鎬子才挖得動石頭，斧頭砍樹比較快。', n: () => [(bestTool('pick') ? 1 : 0) + (bestTool('axe') ? 1 : 0), 2], r: [I_APPLE, 2] },
-  { ch: 1, t: '挖石頭', d: '往下挖，泥土下面就是石頭。有木鎬才挖得動。石頭可以蓋更堅固的房子，也是進化的材料。', n: () => [gGot(STONE), 8], r: [I_TORCHOFF, 4] },
-  { ch: 1, t: '做一把石鎬', d: '銅礦比較硬，要做一把石鎬才挖得動。', ok: () => bestTool('pick') >= 2, r: [I_COAL, 2] },
-  { ch: 1, t: '找到煤礦和銅礦', d: '在石頭層裡找黑色斑點的煤礦和橘色斑點的銅礦。挖到的是銅礦石，要熔煉才會變成銅錠。往下挖成一階一階的樓梯，才爬得回來。', n: () => [(dex.ores.includes(COAL) ? 1 : 0) + (dex.ores.includes(COPPER) ? 1 : 0), 2], r: [I_COAL, 2] },
-  { ch: 1, t: '熔煉銅礦石', d: '礦石要用熔爐熔煉。做一個熔爐放在地上，按 E 打開，把銅礦石熔煉成銅錠。', td: '礦石要用熔爐熔煉。做一個熔爐放在地上，站在旁邊按大按鈕，把銅礦石熔煉成銅錠。', ok: () => dex.crafted.includes(I_COPPER), r: [I_COAL, 2] },
-  { ch: 1, t: '點亮你的家', d: '在家裡放幾支火把。亮的地方比較不會有怪物出現。', ok: () => !!(guide.placed[TORCH] || guide.placed[LANTERN]), r: [I_SEED, 4] },
-  { ch: 1, t: '找流浪商人交換', d: '頭頂開花時按 F 摘下彩色花朵，拿去島的角落找流浪商人說話，換東西。', ok: () => !!guide.flags.trade, hint: () => shopDir('merchant') && '最近的流浪商人' + shopDir('merchant'), r: [I_TREAT, 3] },
-  { ch: 2, t: '種田收成', d: '挖草地有機會掉種子。拿著種子面對草地或泥土按 J 種下，等它長成金黃色的小麥再挖下來。', td: '挖草地有機會掉種子。拿著種子面對草地或泥土按大按鈕種下，等它長成金黃色的小麥再挖下來。', n: () => [gSince('harvest'), 1], r: [I_BREAD, 2] },
-  { ch: 2, t: '抓一隻寵物', d: '做一個捕捉網，拿著它靠近兔子、小雞或青蛙，按 J 或大按鈕。寵物會跟著你，還會幫忙。', ok: () => dex.caught.length > 0, r: [I_TREAT, 4] },
-  { ch: 2, t: '打敗史萊姆王', d: '打開圖鑑（O）的進化頁，按「召喚」叫出史萊姆王。先吃飽、穿好裝備再挑戰！', ok: () => !!bossDone[0], r: [I_STEAK, 2] },
-  { ch: 2, t: '進化成小農夫', d: '湊齊進化頁上的材料（小麥、種子、原木），在圖鑑的進化頁按進化。小麥要種種子收成，種子挖草地有機會掉。', ok: () => era >= 1, r: [I_SEED, 6] },
-  { ch: 2, t: '翻土種田', d: '做一把石鋤，拿著它面對草地或泥土按 J 翻成耕地。種在耕地上的作物長得比較快。', td: '做一把石鋤，拿著它面對草地或泥土按大按鈕翻成耕地。種在耕地上的作物長得比較快。', ok: () => !!guide.flags.till, r: [I_SEED, 6] },
-  { ch: 2, t: '幫作物澆水', d: '做一個澆水壺，拿著它在水邊按 J 裝水，再對作物按 J 澆水。澆過水的作物長得比較快。', td: '做一個澆水壺，拿著它在水邊按大按鈕裝水，再對作物按大按鈕澆水。澆過水的作物長得比較快。', ok: () => !!guide.flags.water, r: [I_CSEED, 3] },
-  { ch: 2, t: '三種收成', d: '小麥、紅蘿蔔和南瓜各收成一次。紅蘿蔔和南瓜的種子，挖草地有機會掉。', ok: () => !!bossDone[1], r: [I_BREAD, 3] },
-  { ch: 2, t: '進化成小村民', d: '湊齊進化頁上的材料（原木、石頭、銅錠），在圖鑑的進化頁按進化。', ok: () => era >= 2, r: [I_COPPER, 3] },
-  { ch: 3, t: '用彩色花朵買東西', d: '進化後島上開了商店。把用不到的東西賣給店員換彩色花朵，再買一樣你需要的材料。', ok: () => !!guide.flags.buy, hint: () => shopDir('build') && '材料行' + shopDir('build'), r: [I_COIN, 15] },
-  { ch: 3, t: '蓋一間真正的房子', d: '在青銅工坊做磚塊、玻璃和木門，蓋一間有門有窗的房子。', n: () => [[BRICK, GLASS, DOOR].filter(id => guide.placed[id]).length, 3], r: [ROOFTILE, 6] },
-  { ch: 3, t: '佈置家具', d: '用木板和原木做桌子和椅子，放進你的房子裡。', n: () => [[TABLE, CHAIR].filter(id => guide.placed[id]).length, 2], r: [PAINTING, 1] },
-  { ch: 3, t: '幫村民完成委託', d: '走到村民旁邊按 E 聊天，他們會請你幫忙找東西。完成委託能交到朋友、拿到獎勵。', td: '站在村民旁邊按大按鈕聊天，他們會請你幫忙找東西。完成委託能交到朋友、拿到獎勵。', n: () => [gSince('quests'), 1], r: [I_COIN, 20] },
-  { ch: 3, t: '做銅製裝備', d: '青銅時代的重點是更堅固的工具和裝備。在青銅工坊用銅錠做銅劍、銅盔或銅甲，打開裝備（U）穿上。', ok: () => [I_CUSWORD, I_CUHELM, I_CUARMOR].some(id => Object.values(equip).includes(id)), r: [I_COPPER, 3] },
-  { ch: 3, t: '擊退侵略者', d: '進入青銅時代的隔天，別的島的侵略者就會乘船來襲（之後每三天一次），分三波進攻，最後一波有首領。穿好裝備再迎戰！等不及的話，可以在圖鑑的進化頁點起烽火。', ok: () => !!bossDone[2] || (stats.raids || 0) > 0, r: [I_COIN, 30] },
+  { ic: () => !guide.flags.moved ? 'arrow' : !guide.flags.jumped ? 'pi-jump' : 'pi-attack', t: () => !guide.flags.moved ? ['推搖桿走走看', '按 A 或 D 走走看'] : !guide.flags.jumped ? ['按箭頭跳起來', '按空白鍵跳起來'] : ['按大按鈕揮一下', '按 J 揮一下'], n: () => [(guide.flags.moved ? 1 : 0) + (guide.flags.jumped ? 1 : 0) + (guide.flags.swung ? 1 : 0), 3], btn: () => !guide.flags.moved ? 'stick' : !guide.flags.jumped ? 'tJ' : 'tAct', only: c => c.k === 'foe', r: [I_APPLE, 2] },
+  { ic: () => guide.flags.dug ? 'pi-place' : 'pi-dig', t: () => guide.flags.dug ? ['把土放回洞裡', '按 K 把土放回洞裡'] : ['按住大按鈕挖一格土', '按住 J 挖一格土'], n: () => [(guide.flags.dug ? 1 : 0) + (guide.flags.dug && guide.flags.put ? 1 : 0), 2], btn: () => guide.flags.dug ? 'tPut' : 'tAct', only: c => c.k === 'foe' || c.k === 'dig' && c.row !== 'easy', at: () => { if (guide.flags.dug) return guide.hole && get(...guide.hole) === A ? { x: guide.hole[0], y: guide.hole[1] } : null; const c = ACT.list.find(q => q.k === 'dig' && !q.hard); return c ? { x: c.x, y: c.y } : null; }, r: [I_APPLE, 1] },
+  { ic: () => guide.flags.torch ? CAMPFIRE : TORCH, t: () => guide.flags.torch ? ['看看營火還能燒多久', '按 E 看看營火'] : ['拿起火把', '按 J 拿起火把'], n: () => [(guide.flags.torch ? 1 : 0) + (guide.flags.fire ? 1 : 0), 2], btn: () => 'tAct', at: () => guide.flags.torch ? atFire() : nearBlock([TORCH], 60, 40), r: [I_APPLE, 1] },
+  { ic: I_APPLE, t: ['拿著蘋果，按大按鈕吃', '拿著蘋果，按 J 吃'], ok: () => dex.foods.length > 0 || player.food >= 10, btn: () => { const f = heldNow(); return f && FOOD[f] ? 'tAct' : 'slot:' + (inv[I_APPLE] > 0 ? I_APPLE : bestBite()); }, first: c => c.k === 'eat', r: [I_APPLE, 1] },
+  { ic: 'arrow', t: () => { const s = guide.exit ? sideOf({ x: guide.exit[0] }) : '外'; return [`往${s}走，跳上坡道出洞`, `往${s}走，跳上坡道出洞`]; }, ok: () => gGot(LOG) > 0 || !!guide.exit && !underHome() && Math.abs(player.x - guide.exit[0]) < 12 || !guide.exit, at: () => guide.exit ? { x: guide.exit[0], y: guide.exit[1] } : null, r: [I_APPLE, 1] },
+  { ic: LOG, t: () => { const s = sideOf(G.at); return [`往${s}走到樹旁`, `往${s}走到樹旁`]; }, ok: () => { if (gGot(LOG) > 0) return true; const a = nearTree(); return !!a && Math.abs(a.x + .5 - player.x - .3) < 3 && Math.abs(a.y - player.y) < 6; }, at: nearTree, r: [I_APPLE, 1] },
+  { ic: LOG, t: ['對著樹幹按住大按鈕', '對著樹幹按住 J'], n: () => [gGot(LOG), 3], btn: () => 'tAct', at: nearTree, r: [LOG, 6] },
+  { ic: PLANK, t: ['點這裡，做木板', '點這裡，做木板'], ok: () => dex.crafted.includes(PLANK), make: PLANK, r: [LOG, 4] },
+  { ic: WORKBENCH, t: ['點這裡，做工作台', '點這裡，做工作台'], ok: () => dex.crafted.includes(WORKBENCH) || !!guide.placed[WORKBENCH], make: WORKBENCH, r: [PLANK, 4] },
+  { ic: WORKBENCH, t: ['選工作台，放在面前', '選工作台，按 K 放在面前'], ok: () => !!guide.placed[WORKBENCH], btn: () => wants(WORKBENCH, 'tPut'), hold: WORKBENCH, r: [PLANK, 4] },
+  { ic: WPICK, t: ['在工作台做木鎬', '在工作台做木鎬'], ok: () => bestTool('pick') > 0, make: WPICK, at: atBench, r: [LOG, 3] },
+  { ic: I_WSWORD, t: ['點這裡，做木棒', '點這裡，做木棒'], ok: () => dex.crafted.includes(I_WSWORD) || !!equip.weapon, make: I_WSWORD, r: [PLANK, 2] },
+  { ic: I_WSWORD, t: ['點兩下木棒，裝上它', '點兩下木棒，裝上它'], ok: () => !!equip.weapon, btn: () => 'slot:' + I_WSWORD, hold: I_WSWORD, r: [LEAF, 3] },
+  { ic: I_TORCHOFF, t: ['點這裡，做火把', '點這裡，做火把'], ok: () => dex.crafted.includes(I_TORCHOFF), make: I_TORCHOFF, r: [I_APPLE, 2] },
+  { ic: TORCH, t: ['拿火把到營火旁，按大按鈕', '拿火把到營火旁，按 E'], ok: () => !!guide.flags.lit, btn: () => wants(I_TORCHOFF, 'tAct'), hold: I_TORCHOFF, at: atFire, r: [DIRT, 12] },
+  { ic: DIRT, t: ['放方塊，把自己圍起來', '按 K 放方塊，把自己圍起來'], n: () => [gSince('placed'), 6], btn: () => { const h = heldNow(); return h && placeable(h) && isSolid(h) ? 'tPut' : null; }, r: [LEAF, 4] },
+  { ic: BED, t: ['在工作台做一張床', '在工作台做一張床'], at: atBench, ok: () => dex.crafted.includes(BED) || !!guide.placed[BED], make: BED, r: [PLANK, 4] },
+  { ic: BED, t: () => guide.placed[BED] ? ['躺一下，床邊就是重生點', '按 E 躺一下，床邊就是重生點'] : ['選床，放在面前', '選床，按 K 放在面前'], ok: () => !!guide.flags.bed, btn: () => guide.placed[BED] ? 'tAct' : wants(BED, 'tPut'), hold: BED, at: () => guide.placed[BED] ? nearBlock([BED], 60, 40) : null, r: [I_APPLE, 3] },
+  { ic: STONE, t: ['挖石頭', '按住 J 挖石頭'], n: () => [gGot(STONE), 5], btn: () => 'tAct', at: () => nearStone(), r: [STONE, 3] },
+  { ic: SPICK, t: ['在工作台做石鎬', '在工作台做石鎬'], ok: () => bestTool('pick') >= 2, make: SPICK, at: atBench, r: [I_TORCHOFF, 4] },
 ];
-let guide = { on: false, i: 0, done: false, got: {}, placed: {}, flags: {}, base: {}, min: false };
-const freshGuide = on => ({ v: 13, on, i: 0, done: false, got: {}, placed: {}, flags: {}, base: { placed: stats.placed || 0, harvest: stats.harvest || 0, quests: stats.quests || 0 }, min: false });
-const layName = () => { const ids = [DIRT, LOG, THATCH, STONE, SAND, PLANK], id = [hot[sel], ...hot.slice(0, 9), ...ids].find(h => h != null && inv[h] > 0 && BL[h] && isSolid(h) && placeable(h)); return '「' + NAMES[id || DIRT] + '」'; }; /* the block you really have, by the name it really has */
-const digPics = () => { /* where to stand, which way to face, and up and down with the stick or the keys */
-  const man = (x, y) => `<circle cx="${x}" cy="${y - 17}" r="5" fill="#6FBF4A"/><path d="M${x} ${y - 22}q-1-5 4-6" stroke="#4e8a33" stroke-width="2" fill="none"/><path d="M${x} ${y - 12}V${y - 5}M${x} ${y - 5}l-3 5M${x} ${y - 5}l3 5M${x} ${y - 10}l6 1" stroke="#4A3220" stroke-width="2.6" stroke-linecap="round" fill="none"/>`, box = (x, y, on) => `<rect x="${x}" y="${y}" width="14" height="14" fill="${on ? '#FFB347' : '#8A5A33'}" stroke="${on ? '#b5482f' : '#5E3B21'}" stroke-width="${on ? 2.4 : 1}"/>`;
-  const key = (c, x) => touchNow() ? `<circle cx="${x}" cy="12" r="9" fill="none" stroke="#a07a48" stroke-width="2"/><circle cx="${x + (c === '→' ? 0 : 0)}" cy="${c === '↑' ? 6 : c === '↓' ? 18 : 12}" r="4.5" fill="#a07a48"/>` : `<rect x="${x - 9}" y="3" width="18" height="17" rx="4" fill="#fff6dd" stroke="#a07a48" stroke-width="1.6"/><text x="${x}" y="16" text-anchor="middle" font-size="12" font-weight="800" fill="#4A3220">${c === '↑' ? 'W' : c === '↓' ? 'S' : 'J'}</text>`;
-  const one = (label, svg) => `<figure><svg viewBox="0 0 64 62" aria-hidden="true">${svg}</svg>${label}</figure>`, floor = [4, 18, 32, 46].map(x => box(x, 46)).join('');
-  return one('面前', floor + box(38, 32, 1) + man(25, 46) + key('→', 52)) + one('上面', floor + box(18, 4, 1) + man(25, 46) + key('↑', 52)) + one('下面', box(4, 46) + box(18, 46, 1) + box(32, 46) + box(46, 46) + man(25, 46) + key('↓', 52));
+const GOALS = { /* what comes after: three roads, taken one goal at a time in any order you like */
+  craft: { name: '合成', d: '挖礦、熔煉，做更好的東西', ic: FURNACE, list: [
+    { ic: I_COAL, t: '往下挖，找煤礦', ok: () => dex.ores.includes(COAL), at: () => nearStone([COAL]), r: [I_COAL, 2] },
+    { ic: COPPER, t: '用石鎬挖銅礦', ok: () => dex.ores.includes(COPPER), at: () => nearStone([COPPER]), r: [I_COAL, 2] },
+    { ic: FURNACE, t: '在工作台做熔爐', ok: () => dex.crafted.includes(FURNACE) || !!guide.placed[FURNACE], make: FURNACE, at: atBench, r: [I_COAL, 2] },
+    { ic: I_COPPER, t: '放下熔爐，熔煉銅錠', ok: () => dex.crafted.includes(I_COPPER), at: () => nearBlock([FURNACE]), r: [I_COAL, 2] },
+    { ic: BRICK, era: 2, t: '用磚塊、玻璃和木門蓋房子', n: () => [[BRICK, GLASS, DOOR].filter(id => guide.placed[id]).length, 3], r: [ROOFTILE, 6] },
+    { ic: TABLE, era: 2, t: '在家裡放桌子和椅子', n: () => [[TABLE, CHAIR].filter(id => guide.placed[id]).length, 2], r: [PAINTING, 1] },
+    { ic: I_CUSWORD, era: 2, t: '做一件銅裝備穿上', ok: () => [I_CUSWORD, I_CUHELM, I_CUARMOR].some(id => Object.values(equip).includes(id)), r: [I_COPPER, 3] } ] },
+  night: { name: '夜晚', d: '點亮家，平安撐到天亮', ic: LANTERN, list: [
+    { ic: TORCH, t: '在家裡放一支火把', ok: () => !!(guide.placed[TORCH] || guide.placed[LANTERN]), r: [I_SEED, 4] },
+    { ic: BED, t: '待在家，撐到天亮', ok: () => !!guide.flags.dawn, at: () => planets.bed ? { x: planets.bed[0], y: planets.bed[1] } : null, r: [I_STEAK, 2] },
+    { ic: I_NET, t: '做捕捉網，抓一隻寵物', ok: () => dex.caught.length > 0, r: [I_TREAT, 4] } ] },
+  grow: { name: '成長', d: '種田、過關，進化到下一個時代', ic: I_WHEAT, list: [
+    { ic: I_WHEAT, t: '挖草地找種子，種出小麥', ok: () => (stats.harvest || 0) > 0, r: [I_BREAD, 2] },
+    { ic: 'pi-attack', t: '在圖鑑召喚史萊姆王', ok: () => !!bossDone[0], open: '進化', r: [I_STEAK, 2] },
+    { ic: 'arrow', t: '湊齊材料，進化成小農夫', ok: () => era >= 1, open: '進化', r: [I_SEED, 6] },
+    { ic: 165, era: 1, t: '做石鋤，把草地翻成耕地', ok: () => !!guide.flags.till, r: [I_SEED, 6] },
+    { ic: I_CAN, era: 1, t: '做澆水壺，裝水澆作物', ok: () => !!guide.flags.water, r: [I_CSEED, 3] },
+    { ic: I_PUMPKIN, era: 1, t: '收成小麥、紅蘿蔔和南瓜', ok: () => !!bossDone[1], open: '進化', r: [I_BREAD, 3] },
+    { ic: 'arrow', era: 1, t: '湊齊材料，進化成小村民', ok: () => era >= 2, open: '進化', r: [I_COPPER, 3] },
+    { ic: I_COIN, era: 2, t: '去材料行買一樣東西', ok: () => !!guide.flags.buy, at: () => shopSpot('build'), r: [I_COIN, 15] },
+    { ic: 'pi-interact', era: 2, t: '幫村民完成 1 次委託', ok: () => (stats.quests || 0) > 0, r: [I_COIN, 20] },
+    { ic: 98, era: 2, t: '把攤位放進有門有燈的房子', ok: () => !!(guide.placed[STALL] && guide.flags.stall), make: 98, r: [I_BREAD, 4] },
+    { ic: I_COIN, era: 2, t: '服務 5 位客人，賺 40 朵花', n: () => [Math.min(5, shopCust()) + (shopEarn() >= SHOP_NEED[1] ? 1 : 0), 6], r: [I_COIN, 20] } ] },
 };
-function guideStep() { return GUIDE[guide.i]; }
+let guide = { on: false, i: 0, done: false, got: {}, placed: {}, flags: {}, base: {}, path: null };
+const freshGuide = on => ({ v: 14, on, i: 0, done: false, got: {}, placed: {}, flags: {}, base: { placed: stats.placed || 0 }, path: null, exit: homeCave && homeCave.exit || null });
+const learning = () => guide.on && !guide.done && guide.i < GUIDE.length; /* still in the twenty steps: days pass slowly and the campfire stays lit */
+const goalLeft = k => GOALS[k].list.find(s => (s.era || 0) <= era && !(guide.flags['g_' + k + GOALS[k].list.indexOf(s)]) && !stepDone(s));
+const stepDone = s => { const [c, m] = guideProgress(s); return c >= m; };
+function guideStep() { return !guide.on || guide.done ? null : guide.i < GUIDE.length ? GUIDE[guide.i] : guide.path ? goalLeft(guide.path) || null : null; }
 function guideProgress(s) { if (s.n) { const [c, m] = s.n(); return [Math.min(c, m), m]; } return [s.ok() ? 1 : 0, 1]; }
-let guideT = 0;
+const wantId = s => G.nb === 'make' ? WORKBENCH : s.make;
+const stepText = s => { if (G.nb) return G.nb === 'make' ? '點這裡，做工作台' : touchNow() ? '選工作台，放在面前' : '選工作台，按 K 放在面前'; const t = typeof s.t === 'function' ? s.t() : s.t; return Array.isArray(t) ? t[touchNow() ? 0 : 1] : t; };
+const touchNow = () => document.body.classList.contains('touch'); /* playing with fingers right now (the on-screen buttons are showing) */
+const G = { nb: '', at: null, t: 0, tick: 0, idle: 0, best: 1e9, help: false, show: 0, step: null, c: 0, flash: 0, pit: 0, tips: 0 };
+function keepReady(id) { /* what this step needs is always in the quick bar */
+  const i = hot.indexOf(id); if (i < QUICK || !(inv[id] > 0)) return; let j = hot.slice(0, QUICK).indexOf(null); if (j < 0) j = sel === QUICK - 1 ? QUICK - 2 : QUICK - 1; [hot[i], hot[j]] = [hot[j], hot[i]]; renderHotbar();
+}
+function stepStart(s) { G.step = s; G.c = 0; G.at = null; G.nb = ''; G.t = 0; G.tick = 0; G.idle = 0; G.best = 1e9; G.help = false; G.show = 7; guideLast = ''; document.getElementById('gMenu').hidden = true; }
+function giveStep(s) { const [id, n] = eraItem(s.r[0], s.r[1]); addItem(id, n); }
 function updateGuide(dt) {
-  guideMoveCheck();
-  if (!guide.on || guide.done) return;
-  guideT -= dt; if (guideT > 0) return; guideT = .5;
-  const s = guideStep(); if (!s) return;
-  const [c, m] = guideProgress(s);
-  if (c >= m) {
-    const [rid, rn] = eraItem(s.r[0], s.r[1]); addItem(rid, rn); addXp(5);
-    burst(player.x + player.w / 2, player.y, '#ffd34d', 14, 'sparkle');
-    toast(`完成「${s.t}」！獲得 ${NAMES[rid]} ×${rn}`);
-    guide.i++;
-    const n = guideStep();
-    if (!n) { guide.done = true; setTimeout(() => toast('引導全部完成！接下來的時代、月球、機關和寶藏，就交給你自己去發掘了'), 2600); addItem(...eraItem(I_GEM, 2)); }
-    else {
-      if (n.ch !== s.ch) setTimeout(() => toast(`${GUIDE_CH[n.ch]}開始！`), 2600);
-      for (const k of ['placed', 'harvest', 'quests', 'interacts']) guide.base[k] = stats[k] || 0; // count from when this step starts
-    }
-    save();
+  if (!guide.on || guide.done) { if (G.step) { G.step = null; G.at = null; renderGuide(); } return; }
+  guideMoveCheck(); if (time % DAY > DAY * .06 && time % DAY < DAY * .12 && guide.flags.dusk) { guide.flags.dawn = 1; } if (time % DAY > DAY * .6 && time % DAY < DAY * .9) guide.flags.dusk = 1;
+  G.show = Math.max(0, G.show - dt); G.idle += dt; G.tick -= dt; if (G.tick > 0) return; G.tick = .25;
+  let s = guideStep(), did = 0; const early = learning();
+  while (s && stepDone(s) && guide.i < GUIDE.length) { /* things already done count too: straight on to what is still new */
+    if (!guide.quiet) { giveStep(s); addXp(5); did++; } guide.i++; guide.base.placed = stats.placed || 0; if (guide.i === 4) setTimeout(() => iconTip('pi-menu', '遊戲會自動存檔'), 1500);
+    if (guide.i >= GUIDE.length) { sfx('ach'); if (!anyModal()) openGoals(); } s = guideStep(); }
+  guide.quiet = 0; if (gGot(TORCH) > 0) guide.flags.torch = 1;
+  if (G.step && !did && guide.path && s !== G.step && stepDone(G.step)) { guide.flags['g_' + guide.path + GOALS[guide.path].list.indexOf(G.step)] = 1; giveStep(G.step); addXp(5); did = 1; }
+  if (did && early && anyModal() && document.getElementById('goalModal').hidden) { const q = s; setTimeout(() => { if (guideStep() !== q || bagModal.hidden && craftModal.hidden) return; if (!q || !q.make || document.querySelector('.modal:not([hidden]) .want') === null && !openStep(q)) closeModals(); }, 700); } /* made it: back to the world by itself */
+  if (did) { sfx('craft'); burst(player.x + player.w / 2, player.y, '#ffd34d', 14, 'sparkle'); const el = document.getElementById('guide'); el.classList.remove('ok'); void el.offsetWidth; el.classList.add('ok'); save(); }
+  if (guide.i >= GUIDE.length && !s) { const left = Object.keys(GOALS).filter(goalLeft); if (!left.length && era >= 2) guide.done = true; else if (left.length && !anyModal() && player.hp > 0 && !mobs.some(m => foeNear(m) && mobGap(m) < 8)) openGoals(); }
+  if (s !== G.step) { if (s) stepStart(s); else { G.step = null; G.at = null; } markWant(true); }
+  if (s) {
+    const [c] = guideProgress(s); if (c !== G.c) { G.c = c; G.idle = 0; G.help = false; G.show = 5; G.best = 1e9; G.t = 0; }
+    if ((G.t -= .25) <= 0) { G.t = .75; const a = s.at ? s.at() : null; G.at = s.make && nearBench() ? null : routed(a); if (s.hold) keepReady(s.hold); const nb = s.make && s.make !== WORKBENCH && !HAND.has(s.make) && !nearBench() && !G.at ? inv[WORKBENCH] > 0 ? 'put' : 'make' : ''; if (nb !== G.nb) { G.nb = nb; G.show = 7; } if (nb === 'put') keepReady(WORKBENCH); /* the bench was packed up: put it down first */ }
+    if ((s === GUIDE[1] && guide.flags.dug || s === GUIDE[15]) && !(heldNow() && placeable(heldNow()) && isSolid(heldNow()))) { const j = hot.findIndex((id, q) => q < QUICK && id && inv[id] > 0 && placeable(id) && isSolid(id)); if (j >= 0) select(j); }
+    if (G.at) { const d = Math.abs(G.at.x + .5 - player.x) + Math.abs(G.at.y - player.y); if (d < G.best - 1.5) { G.best = d; G.idle = Math.min(G.idle, 5); } }
+    if (G.idle > 30 && !G.help && !anyModal()) { G.help = true; G.show = 12; }
   }
+  if ((G.tips -= .25) <= 0) { G.tips = 1; showTips(); }
   renderGuide();
 }
-let guideLast = '';
-function updateGuidePaused(dt) { if (anyModal() && lookModal.hidden && helpModal.hidden) updateGuide(dt); } /* crafting inside a panel still counts */
-const touchUI = () => window.matchMedia && matchMedia('(pointer: coarse)').matches;
+function updateGuidePaused(dt) { if (anyModal() && lookModal.hidden && helpModal.hidden) { const was = G.idle; updateGuide(dt); G.idle = was; } } /* crafting inside a panel still counts */
 function guideMoveCheck() { // remembers where you started, and notices once you've walked a few steps
-  if (!guide.on || guide.done || guide.flags.moved) return;
-  if (guide.sx == null) guide.sx = player.x;
-  if (Math.abs(player.x - guide.sx) > 3) guide.flags.moved = 1;
+  if (guide.flags.moved) return; if (guide.sx == null) guide.sx = player.x; if (Math.abs(player.x - guide.sx) > .8) guide.flags.moved = 1;
 }
-const touchNow = () => document.body.classList.contains('touch'); /* playing with fingers right now (the on-screen buttons are showing) */
-const HINT_BTN = { move: 'stick', jump: 'tJ', swing: 'tAct', dig: 'tAct', torch: 'tAct', put: 'tPut', use: 'tAct', fire: 'tAct', eat: 'tAct' }; let hintBtn = null;
-function pulseHintButton(id) { if (hintBtn === id) return; if (hintBtn) { const o = document.getElementById(hintBtn); if (o) o.classList.remove('hint'); } hintBtn = id; if (id) { const el = document.getElementById(id); if (el) el.classList.add('hint'); } }
-function drawGuideHint(now) { // a bubble over your sprout for the very first steps
-  { const st = guide.on && !guide.done && GUIDE[guide.i]; pulseHintButton(st && st.bubble && touchNow() ? HINT_BTN[st.bubble] || null : null); } /* on a tablet the button to press pulses */
-  if (!guide.on || guide.done || guide.min) return;
-  const st = GUIDE[guide.i]; if (!st || !st.bubble) return;
-  const tn = touchNow(), t = { move: tn ? '把左下的搖桿往左右推來走路' : '按 A / D 或 ← → 左右走', jump: tn ? '按右下角的箭頭跳起來' : '按 空白鍵 跳起來', swing: tn ? '按一下大按鈕揮揮看' : '按 J 揮一下', dig: tn ? '走到方塊旁邊，按住大按鈕' : '面對方塊，按住 J', torch: tn ? '走到火把旁邊，按大按鈕' : '走到火把旁邊，按 J', put: tn ? `選${layName()}，按大按鈕上方的放置鍵` : `選${layName()}，按 K 放在面前`, use: tn ? '站到營火旁，按變成手掌的大按鈕' : '站到營火旁，按 E', eat: tn ? '選蘋果拿在手上，按大按鈕' : '拿著蘋果，按 J', fire: tn ? '拿著火把站到營火旁，按大按鈕' : '拿著火把站到營火旁，按 E' }[st.bubble] || '';
-  let x = (player.x + player.w / 2 - camX) * T, y = (player.y - camY) * T - T * .9 + Math.sin(now * 4) * 3; const hx = x;
-  ctx.font = `800 ${Math.round(T * .42)}px "Baloo 2","Microsoft JhengHei",sans-serif`; ctx.textAlign = 'center';
-  const w = ctx.measureText(t).width + 22, h = T * .7;
-  if (phoneSize()) { const b = document.getElementById('status').getBoundingClientRect(), k = VW / innerWidth; if (y - h < b.bottom * k + 4 && x - w / 2 < b.right * k + 8) { x = Math.min(b.right * k + 8 + w / 2, VW - w / 2 - 8); if (x - w / 2 < b.right * k) y = Math.max(y, b.bottom * k + 8 + h); } } /* small screen: never behind the panels */
-  ctx.fillStyle = 'rgba(255,248,232,.96)'; ctx.strokeStyle = '#b0703c'; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.roundRect(x - w / 2, y - h, w, h, 12); ctx.fill(); ctx.stroke();
-  { const px = clamp(hx, x - w / 2 + 14, x + w / 2 - 14); ctx.beginPath(); ctx.moveTo(px - 6, y); ctx.lineTo(px, y + 7); ctx.lineTo(px + 6, y); ctx.fill(); }
-  ctx.fillStyle = '#5a4030'; ctx.fillText(t, x, y - h * .3); ctx.textAlign = 'start';
+/* ---------- small picture tips: each one comes up once, at the moment it is useful ---------- */
+const picOf = ic => typeof ic === 'number' ? `<img alt="" src="${icon(ic)}">` : ic === 'arrow' ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h9V4l8 8-8 8v-5H4z" fill="#ffcf4d" stroke="#5a3a1c" stroke-width="1.8" stroke-linejoin="round"/></svg>' : `<i class="pi ${ic}"></i>`;
+function iconTip(ic, t, ic2) { showToast(t, 5000, picOf(ic) + (ic2 ? picOf(ic2) : '')); }
+function inPit() { /* walls too high to jump on both sides */
+  const p = player, ux = Math.floor(p.x + p.w / 2), fy = Math.floor(p.y + p.h - .1); if (!p.onGround || get(ux, fy) === LADDER) return false;
+  return [1, -1].every(d => { let y = fy; for (let i = 1; i <= 4; i++) { let up = 0; while (up < 4 && walkSolid(ux + d * i, y - up)) up++; if (up > 2) return true; y -= up; if (!up && !walkSolid(ux + d * i, y + 1)) return false; } return false; });
 }
+const TIPS = [
+  { id: 'pit', when: () => (G.pit = G.step !== GUIDE[15] && inPit() ? G.pit + 1 : 0) > 5, go: () => iconTip('pi-place', touchNow() ? '搖桿往下推再放方塊，墊高腳下' : '按住 S 再按 K，墊高腳下') },
+  { id: 'hungry', when: () => player.food <= 4 && bestBite(), go: () => iconTip('pi-eat', touchNow() ? '肚子餓了，按蘋果鈕吃' : '肚子餓了，拿食物按 J') },
+  { id: 'dusk', when: () => { const t = time % DAY / DAY; return t > .44 && t < .6 && planet === 'earth'; }, go: () => iconTip(CAMPFIRE, `天快黑了，往${sideOf(planets.bed ? { x: planets.bed[0] } : routed(atFire() || { x: spawn.x, y: spawn.y }))}回${planets.bed ? '家' : '營火'}旁`) },
+  { id: 'fuel', when: () => inv[LOG] > 0 && nearBlock([CAMPFIRE, CAMPFIRE_OFF], 3, 2), go: () => iconTip(LOG, '拿原木對營火互動，可以加柴', CAMPFIRE) },
+  { id: 'foe', when: () => mobs.some(m => foeNear(m) && mobGap(m) < 6), go: () => iconTip('pi-attack', touchNow() ? '怪物靠近，按出現的劍' : '怪物靠近，按 J 攻擊') },
+  { id: 'seed', when: () => !learning() && [I_SEED, I_CSEED, I_PSEED].some(id => inv[id] > 0), go: () => iconTip(I_SEED, '拿種子對草地使用，就能種田', GRASS) },
+  { id: 'folk', when: () => mobs.some(m => m.kind === 'npc' && !m.dead && mobGap(m) < 3), go: () => iconTip('pi-interact', touchNow() ? '按手掌跟村民說話' : '按 E 跟村民說話') },
+  { id: 'bloom', when: () => growth === GROW.length - 1, go: () => iconTip(I_BLOSSOM, touchNow() ? '頭上開花了，在選單裡摘下來' : '頭上開花了，按 F 摘下來') },
+];
+function showTips() { if (anyModal() || player.hp <= 0) return; for (const q of TIPS) if (!guide.flags['t_' + q.id] && q.when()) { guide.flags['t_' + q.id] = 1; q.go(); return; } }
+/* ---------- a mistake: the button shakes and the target blinks red, without a long message ---------- */
+function wrong(id) { G.flash = .7; const el = document.getElementById(touchNow() ? id : 'deskAct'); if (el) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); } }
+/* ---------- the arrow in the world ---------- */
+let hintEl = null, hintKey = '';
+function pulseHint(key) { let el = null; if (key && key.startsWith('slot:')) { const i = hot.indexOf(+key.slice(5)); el = i >= 0 && i < QUICK ? hotbarEl.children[i + 1] : null; } else if (key) el = document.getElementById(key); if (el === hintEl) return; if (hintEl) hintEl.classList.remove('hint'); hintEl = el; if (el) el.classList.add('hint'); }
+function drawArrow(x, y, a, s, hot3) { ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.beginPath(); for (const [i, [px, py]] of [[-1, -.36], [0, -.36], [0, -.85], [1, 0], [0, .85], [0, .36], [-1, .36]].entries()) ctx[i ? 'lineTo' : 'moveTo'](px * s, py * s); ctx.closePath(); ctx.lineJoin = 'round'; ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(60,36,16,.9)'; ctx.stroke(); ctx.fillStyle = hot3 ? '#ff9a3c' : '#ffcf4d'; ctx.fill(); ctx.restore(); }
+function drawGuideHint(now) {
+  const s = G.step; pulseHint(anyModal() || !s ? null : G.nb === 'put' ? wants(WORKBENCH, 'tPut') : s.btn ? s.btn() : null); if (!s || !G.at || anyModal()) return;
+  const a = G.at, x = (a.x + .5 - camX) * T, y = (a.y + .5 - camY) * T, d = Math.round(Math.hypot(a.x + .5 - player.x - .36, a.y + .5 - player.y - .7)), bob = Math.sin(now * 5) * T * .1, big = G.help ? 1.35 : 1, q = T * .34 * big;
+  const st = document.getElementById('status').getBoundingClientRect(), top = Math.max(st.bottom + 34, 70), low = VH * .56;
+  if (x > T * .6 && x < VW - T * .6 && y > T * 1.6 && y < VH * .73) {
+    if (!a.via) { ctx.beginPath(); const e = 2 + (Math.sin(now * 5) + 1) * 2; ctx.roundRect(x - T / 2 - e, y - T / 2 - e, T + e * 2, T + e * 2, T * .16); ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(60,36,16,.6)'; ctx.stroke(); ctx.lineWidth = 3; ctx.strokeStyle = G.help ? '#ff9a3c' : '#ffcf4d'; ctx.stroke(); }
+    const c = ACT.cur, lift = c && c.x === a.x && c.y === a.y ? T * .5 : 0, up = y - T * 1.9 - lift < top + 8 || x > VW - 440 && y - T * 1.9 < 148 ? -1 : 1; /* no room above: point from below */
+    drawArrow(x, y - (T * 1.12 + (up > 0 ? lift : 0) - bob) * up, Math.PI / 2 * up, q, G.help); if (d > 3) pillText(`${d} 格`, x, y - (T * 1.85 - bob) * up, .95); return; }
+  const cx = (player.x + .36 - camX) * T, cy = (player.y + .5 - camY) * T, ang = Math.atan2(y - cy, x - cx), px = clamp(x, T * .9, VW - T * .9), py = clamp(y, top, low);
+  drawArrow(px + Math.cos(ang) * bob, py + Math.sin(ang) * bob, ang, T * .42 * big, G.help); pillText(`${d} 格`, clamp(px, T, VW - T), py + T * .72, .95);
+}
+/* ---------- the little capsule on the right: a picture, how far, how many ---------- */
+let guideLast = '';
 function renderGuide() {
-  const el = document.getElementById('guide'); if (!el) return;
-  const s = guide.on && !guide.done ? guideStep() : null;
-  el.hidden = !s; if (!s) { guideLast = ''; return; }
-  const [c, m] = guideProgress(s), hint = s.hint ? s.hint() : '';
-  const key = [guide.i, c, m, hint, guide.min, touchNow(), s.d].join('|'); if (key === guideLast) return; guideLast = key;
-  document.getElementById('gCh').textContent = `${GUIDE_CH[s.ch].split(" ")[1]} · 第 ${guide.i + 1}/${GUIDE.length} 步`;
-  document.getElementById('gTitle').textContent = s.t + (m > 1 ? `（${c}/${m}）` : '');
-  document.getElementById('gText').textContent = (touchNow() && s.td) || s.d;
-  { const pc = document.getElementById('gPics'); pc.hidden = !s.pic; pc.innerHTML = s.pic ? digPics() : ''; } if (!anyModal()) placeNotes();
-  document.getElementById('gHint').textContent = hint; document.getElementById('gHint').hidden = !hint;
-  document.getElementById('gBar').style.width = (c / m * 100) + '%';
-  document.getElementById('gBody').hidden = guide.min;
-  document.getElementById('gMin').textContent = guide.min ? '展開' : '收起';
+  const el = document.getElementById('guide'), s = guideStep(); if (el.hidden !== !s) { el.hidden = !s; placeNotes(); } if (!s) { guideLast = ''; return; }
+  const [c, m] = guideProgress(s), d = G.at ? Math.round(Math.hypot(G.at.x - player.x, G.at.y - player.y)) : 0, dir = d > 2 ? Math.abs(G.at.x - player.x) > Math.abs(G.at.y - player.y) * .6 ? G.at.x < player.x ? '←' : '→' : G.at.y < player.y ? '↑' : '↓' : '', open = G.show > 0 || !!G.pin || !!s.make && !G.at, txt = stepText(s), key = [guide.i, guide.path, c, m, dir, d, open, txt, G.help].join('|'); if (key === guideLast) return; guideLast = key;
+  const ic = document.getElementById('gIc'), pic = picOf(typeof s.ic === 'function' ? s.ic() : s.ic); if (ic._p !== pic) { ic._p = pic; ic.innerHTML = pic; }
+  document.getElementById('gNum').textContent = m > 1 ? `${c}/${m}` : ''; document.getElementById('gDir').textContent = dir ? `${dir} ${d}` : ''; document.getElementById('gText').textContent = txt;
+  document.getElementById('gStep').textContent = guide.i < GUIDE.length ? `${guide.i + 1}/${GUIDE.length}` : GOALS[guide.path].name; if (el.classList.contains('open') !== open) { el.classList.toggle('open', open); placeNotes(); } el.classList.toggle('help', G.help); el.classList.toggle('tapme', !!(s.make || s.open) && !(s.at && G.at));
 }
+function openStep(s) { /* a step about making something: the capsule takes you straight there */
+  if (s.open) { openDex(s.open); return true; } if (!s.make) return false; if (HAND.has(wantId(s))) { openBag('隨手合成'); markWant(true); return true; }
+  if (nearBench()) { const rc = RECIPES.find(r => r.out[0] === s.make); if (rc) recipeTab = recipeCat(rc); openBench(); markWant(true); return true; } return false;
+}
+let findId = 0;
+function markWant(scroll) { /* the row to press glows */
+  const s = G.step, id = findId || (s && s.make && wantId(s)); for (const o of document.querySelectorAll('.want')) o.classList.remove('want'); if (!id) return;
+  for (const box of [bagModal, craftModal]) if (!box.hidden) { const r = box.querySelector(`.recipe[data-out="${id}"]`); if (r) { r.classList.add('want'); if (scroll) r.scrollIntoView({ block: 'center' }); } }
+}
+function lookUp(id) { /* from the encyclopedia to the place where it is made */
+  const rc = RECIPES.find(r => r.out[0] === id && !r.hidden && !r.brew && (r.era || 0) <= era); if (!rc) return false; findId = id; const near = nearBench();
+  if (rc.smelt) { toast('用熔爐熔煉'); findId = 0; return true; } if (HAND.has(id)) openBag('隨手合成'); else if (near) { recipeTab = recipeCat(rc); openBench(); } else { findId = 0; iconTip(WORKBENCH, `站在工作台旁才能做${NAMES[id]}`); return true; } markWant(true); return true;
+}
+function openGoals() { /* the steps are over: choose what to do next */
+  const box = document.getElementById('goalList'); closeModals(); box.innerHTML = '';
+  for (const k in GOALS) { const Q = GOALS[k], left = goalLeft(k), b = document.createElement('button'); b.className = 'btn goal-card'; b.disabled = !left; b.innerHTML = `${picOf(Q.ic)}<b>${Q.name}</b><small>${left ? Q.d : '都完成了'}</small>`; b.onclick = () => { guide.path = k; closeModals(); G.step = null; G.tick = 0; save(); }; box.appendChild(b); }
+  document.getElementById('goalModal').hidden = false;
+}
+function stopGuide() { guide.on = false; G.step = null; G.at = null; pulseHint(null); renderGuide(); markWant(); iconTip('pi-menu', '選單裡可以再打開引導'); save(); }
+function startGuide() { closeModals(); if (guide.done) { guide = freshGuide(true); if (era) guide.i = GUIDE.length; } guide.on = guide.asked = true; if (guide.i >= GUIDE.length) guide.path = null; G.step = null; G.tick = 0; G.pin = false; guideLast = ''; save(); }
 // ---------- inventory ----------
 let quietAdd = false; const gotRows = {};
 function showGot(id, n) { // "+3 蘋果" at the top centre; the same thing picked up again just adds to its line
@@ -3124,7 +3215,7 @@ function showGot(id, n) { // "+3 蘋果" at the top centre; the same thing picke
 function addItem(id, n) {
   if (id === 212 && !(stats.coreGem > 0)) setTimeout(() => stat('coreGem'), 0); /* the core treasure achievement */
   showGot(id, n);
-  if (GEAR[id] && GEAR[id].atk && !(inv[id] > 0) && !hot.slice(0, 9).includes(id)) { let e = hot.slice(0, 9).indexOf(null); if (e < 0) { const spare = hot.indexOf(null, 9); if (spare >= 0) { hot[spare] = hot[8]; e = 8; hot[8] = null; } } /* quick bar full: the last one moves into the bag to make room */ if (e >= 0 && hot.indexOf(id) < 0) { inv[id] = (inv[id] || 0) + n; hot[e] = id; guide.got[id] = (guide.got[id] || 0) + n; renderHotbar(); toast(`${NAMES[id]}放在快捷欄第 ${e + 1} 格：選它，對著怪物按左鍵就能攻擊`); return; } }
+  if (GEAR[id] && GEAR[id].atk && !(inv[id] > 0) && !hot.slice(0, QUICK).includes(id)) { let e = hot.slice(0, QUICK).indexOf(null); if (e < 0) { const spare = hot.indexOf(null, QUICK); if (spare >= 0) { hot[spare] = hot[QUICK - 1]; e = QUICK - 1; hot[QUICK - 1] = null; } } /* quick bar full: the last one moves into the bag to make room */ if (e >= 0 && hot.indexOf(id) < 0) { inv[id] = (inv[id] || 0) + n; hot[e] = id; guide.got[id] = (guide.got[id] || 0) + n; renderHotbar(); iconTip(+id, '在快捷欄點兩下就能裝上'); return; } }
   if (OUTFITS[id]) { dexAdd('crafted', +id); toast(`${NAMES[id]}放進衣櫃了！到裝備 U 的外觀就能換上`); renderVanity(); return; }
   const room = typeof roomFor === 'function' ? roomFor(id) : Infinity, over = n - Math.min(n, room);
   if (over > 0) { dropLoot(id, over); bagFullToast(id, over); n -= over; if (n <= 0) { renderHotbar(); return; } } // what doesn't fit falls on the ground
@@ -3140,7 +3231,7 @@ function evoMissing() { /* what is still needed after a goal is done, so it does
 }
 const canEvolve = () => era < ERAS.length - 1 && bossDone[era] && ERAS[era + 1].req.every(([id, n]) => (inv[id] || 0) >= n);
 function checkEvo() {
-  const ok = canEvolve(); document.getElementById('eraDot').hidden = !ok;
+  const ok = canEvolve(); document.getElementById('eraDot').hidden = !ok; menuDot();
   if (ok && evoTold !== era) { evoTold = era; toast(`材料湊齊了！打開圖鑑 O 進化成${ERAS[era + 1].who}`); }
 }
 function renderEra() {
@@ -3154,8 +3245,8 @@ function renderEvo() {
     + (era < ERAS.length - 1 ? '<div class="step locked"><div class="mystery" aria-hidden="true">?</div><b>？？？</b><small>下一個時代</small></div>' : '') + '</div>'; // later eras stay a surprise
   if (era < ERAS.length - 1) {
     const N = ERAS[era + 1];
-    h += `<div class="next-era"><p><b>下一步：還不知道會變成什麼樣子</b><br>湊齊下面的材料${bossDone[era] ? '' : BOSSES[era].raid ? '、擊退侵略者' : BOSSES[era].goal ? '、完成這個時代的任務' : '、打敗守護者'}就能進化，到時候就知道了！</p>${bossDone[era] ? '' : BOSSES[era].goal ? goalHtml() : BOSSES[era].raid ? `<p class="boss-need">還要先擊退<b>別的島的侵略者</b>才能進化。他們每隔幾天會乘船來襲，分三波進攻；等不及的話也可以點起烽火，讓他們現在就來。<button class="btn primary" id="bBoss">點起烽火</button></p>` : `<p class="boss-need">還要先打敗 <b>${BOSSES[era].name}</b> 才能進化。<button class="btn primary" id="bBoss">召喚${BOSSES[era].name}</button></p>`}<div class="reqs">` +
-      N.req.map(([id, n]) => `<span class="ing${(inv[id] || 0) >= n ? '' : ' miss'}" style="display:flex;align-items:center;gap:3px;font-weight:800;font-size:13px"><img alt="" src="${icon(id)}" width="24" height="24">${NAMES[id]} ${Math.min(inv[id] || 0, n)}/${n}</span>`).join('') +
+    h += `<div class="next-era"><p><b>下一步：還不知道會變成什麼樣子</b><br>湊齊下面的材料${bossDone[era] ? '' : BOSSES[era].goal ? '、完成這個時代的任務' : '、打敗守護者'}就能進化，到時候就知道了！</p>${bossDone[era] ? '' : BOSSES[era].goal ? goalHtml() : `<p class="boss-need">還要先打敗 <b>${BOSSES[era].name}</b> 才能進化。<button class="btn primary" id="bBoss">召喚${BOSSES[era].name}</button></p>`}<div class="reqs">` +
+      N.req.map(([id, n]) => `<span class="ing${(inv[id] || 0) >= n ? '' : ' miss'}" data-make="${id}" style="display:flex;align-items:center;gap:3px;font-weight:800;font-size:13px"><img alt="" src="${icon(id)}" width="24" height="24">${NAMES[id]} ${Math.min(inv[id] || 0, n)}/${n}</span>`).join('') +
       `<span class="grow" style="flex:1"></span><button class="btn primary" id="bEvolve"${canEvolve() ? '' : ' disabled'}>進化！</button></div></div>`;
   } else h += '<div class="next-era"><p><b>你已經是最先進的太空人了！</b><br>從石器時代一路走到太空，辛苦了。</p></div>';
   el.innerHTML = h;
@@ -3169,14 +3260,14 @@ function renderGrow() {
   const ready = growth === GROW.length - 1;
   chip.classList.toggle('ready', ready);
   document.getElementById('growBar').style.width = (ready ? 100 : clamp((xp - G.need) / (N.need - G.need), 0, 1) * 100) + '%';
-  document.getElementById('growNum').textContent = ready ? '按 F 摘花' : `${xp}/${N.need}`;
+  document.getElementById('growNum').textContent = ready ? '點這裡摘花' : `${xp}/${N.need}`; menuDot();
 }
 function addXp(n) {
   xp += n;
   while (growth < GROW.length - 1 && xp >= GROW[growth + 1].need) {
     growth++; portraits.length = 0;
     burst(player.x + player.w / 2, player.y - .4, growth === GROW.length - 1 ? '#fffaf0' : '#9fd36a', 12, 'sparkle');
-    toast(growth === GROW.length - 1 ? '頭上開出一朵彩色小花了！按 F 可以摘下來' : `頭上的葉子長成「${GROW[growth].name}」了！`);
+    growPop();
   }
   renderGrow();
 }
@@ -3203,7 +3294,9 @@ function renderTrades(el = document.getElementById('trades')) {
     row.appendChild(b); el.appendChild(row);
   }
 }
-document.getElementById('growChip').onclick = pickFlower;
+document.getElementById('growChip').onclick = () => { if (growth === GROW.length - 1) closeModals(); pickFlower(); };
+function menuDot() { document.getElementById('bPause').classList.toggle('dot', canEvolve() || growth === GROW.length - 1); } /* something is waiting for you in the menu */
+let growPopT = 0; function growPop() { const el = document.getElementById('growPop'); el.hidden = true; void el.offsetWidth; el.innerHTML = `<img alt="" src="${portrait(era)}"><b>${GROW[growth].name}</b>`; el.hidden = false; clearTimeout(growPopT); growPopT = setTimeout(() => { el.hidden = true; }, 2400); }
 function evolve() {
   if (!canEvolve()) return;
   ERAS[era + 1].req.forEach(([id, n]) => takeItem(id, n));
@@ -3234,54 +3327,54 @@ function fixSlots() { // every kind of thing you carry has exactly one square, a
 let lastSlotTap = { i: -1, t: 0 };
 let handId = null;
 function checkHand() { /* what you held is gone: take the nearest thing beside it */
-  if (handId != null && hot[sel] == null) { const at = hot.indexOf(handId); if (inv[handId] > 0 && at >= 0 && at < 9) sel = at; else { const gone = inv[handId] > 0 ? '' : NAMES[handId] + '用完了', j = nextTo(sel, 9); sel = j; if (touchAim === 'put') stopActs(); mouse.r = false; hitDone = true; /* the next thing isn't used up by the same press */ showName(j < 0 ? gone || '空手' : (gone ? gone + '，改拿' : '拿著 ') + NAMES[hot[j]]); } }
+  if (handId != null && hot[sel] == null) { const at = hot.indexOf(handId); if (inv[handId] > 0 && at >= 0 && at < QUICK) sel = at; else { const gone = inv[handId] > 0 ? '' : NAMES[handId] + '用完了', j = nextTo(sel, QUICK); sel = j; if (touchAim === 'put') stopActs(); mouse.r = false; hitDone = true; /* the next thing isn't used up by the same press */ showName(j < 0 ? gone || '空手' : (gone ? gone + '，改拿' : '拿著 ') + NAMES[hot[j]]); } }
   handId = sel >= 0 && hot[sel] != null ? hot[sel] : null;
 }
 let barTouch = -9e9;
 function tapSlot(i) { const id = hot[i], now = performance.now(), two = lastSlotTap.i === i && now - lastSlotTap.t < 400; lastSlotTap = { i, t: two ? 0 : now }; select(i); if (two && id && GEAR[id]) equipFrom(i, EQ_KEYS.indexOf(GEAR[id].slot)); else if (two && id && inv[id] > 0 && (FOOD[id] || POTIONS[id])) (POTIONS[id] ? drink(id) : eat(id)); }
 function renderHotbar() {
   fixSlots(); checkHand();
-  hotbarEl.innerHTML = '';
+  hintEl = null; hotbarEl.innerHTML = '';
   { // the weapon you've equipped, always at the front of the quick bar (empty when you have none)
     const w = equip.weapon, b = document.createElement('button'); b.className = 'slot weapon' + (w ? '' : ' empty'); b.setAttribute('aria-label', w ? '裝備中的武器：' + NAMES[w] : '還沒裝備武器');
     b.title = w ? '裝備中的武器：' + NAMES[w] + '（點空中或怪物就會揮出去）' : '還沒裝備武器：點這裡打開裝備頁，把劍裝上';
-    b.innerHTML = '<span class="k">武</span>' + (w ? '<img alt="" src="' + icon(w) + '">' + (DUR[w] ? durBar(eqLeft(), DUR[w].max) : '') : '');
+    b.innerHTML = (w ? '' : '<img class="ghost" alt="" src="' + icon(I_CUSWORD) + '">') + (w ? '<img alt="" src="' + icon(w) + '">' + (DUR[w] ? durBar(eqLeft(), DUR[w].max) : '') : '');
     b.onclick = () => openGear(); hotbarEl.appendChild(b);
   }
-  hot.slice(0, 9).forEach((id, i) => {
-    const b = document.createElement('button'); b.className = 'slot' + (i === sel ? ' sel' : ''); b.setAttribute('aria-label', id ? NAMES[id] : '空格子');
+  hot.slice(0, QUICK).forEach((id, i) => {
+    const b = document.createElement('button'); b.className = 'slot' + (i === sel ? ' sel' : '') + (id ? '' : ' none'); b.setAttribute('aria-label', id ? NAMES[id] : '空格子');
     b.innerHTML = `<span class="k">${i+1}</span>` + (id ? `<img alt="" src="${icon(id)}"><span class="n">${inv[id] || 0}</span>` + (DUR[id] ? durBar(durLeft(id), DUR[id].max) : '') : '');
     b.dataset.kind = 'bag'; b.dataset.slot = i;
     b.onpointerdown = e => { if (touchNow() && e.pointerType !== 'mouse' && !anyModal()) { barTouch = performance.now(); slideBar(e, i); } else if (id && e.button === 0) beginDrag(e, 'bag', i); }; b.onclick = () => { if (performance.now() - barTouch > 700) tapSlot(i); }; /* double-tap food to eat it, a potion to drink it */ hotbarEl.appendChild(b); // double-click a weapon or armor to put it on
   });
   if (touchNow()) syncBar();
   if (!invModal.hidden || !craftModal.hidden) renderInv();
-  if (!bagModal.hidden || !gearModal.hidden) renderBag();
+  if (!bagModal.hidden) renderBag();
 }
 const nameEl = document.getElementById('itemname'); let nameTimer = 0;
 function showName(t) { nameEl.textContent = t; nameEl.classList.add('show'); clearTimeout(nameTimer); nameTimer = setTimeout(() => nameEl.classList.remove('show'), 1600); }
 function select(i, turn) { /* turn: the wheel, which skips the empty squares */
-  if (turn) { let n = 0; do { i = (i + 9 + (i < -1 ? 1 : 0)) % 9; if (hot[i] != null) break; i += turn; n++; } while (n < 9); if (hot[(i + 9) % 9] == null) return; i = (i + 9) % 9; }
+  if (turn) { let n = 0; do { i = (i + QUICK + (i < -1 ? 1 : 0)) % QUICK; if (hot[i] != null) break; i += turn; n++; } while (n < QUICK); if (hot[(i + QUICK) % QUICK] == null) return; i = (i + QUICK) % QUICK; }
   else if (hot[i] == null) { showName(`第 ${i + 1} 格是空的`); return; }
   sel = i; handId = hot[i]; renderHotbar(); showName(`拿著 ${NAMES[hot[i]]} × ${inv[hot[i]] || 0}`);
 }
 function emptyHand() { sel = -1; handId = null; renderHotbar(); showName('空手'); }
 const toastEl = document.getElementById('toast'); let toastLater = null, evUntil = 0, toastReadBy = 0; /* (kept for older callers: messages no longer wait for each other) */
 const waitList = [];
-function showToast(t, ms) { /* one after the other: two at a time at most, the rest wait in line */
+function showToast(t, ms, pic) { /* one after the other: two at a time at most, the rest wait in line */
   t = String(t); if (waitList.some(q => q[0] === t)) return;
   const live = [...toastEl.children].filter(el => !el.classList.contains('out')), same = live.find(el => el.textContent === t);
   if (same) { clearTimeout(same._t); same._t = setTimeout(() => dropToast(same), ms); return; } /* the same message again: just stay up longer */
-  if (live.length >= 2) { waitList.push([t, ms]); if (waitList.length > 8) waitList.shift(); for (const el of live) if (!el._short) { el._short = 1; clearTimeout(el._t); el._t = setTimeout(() => dropToast(el), Math.max(700, Math.min(2200, el._end - performance.now()))); } return; }
-  const el = document.createElement('div'); el.className = 'toast-item chip'; el.textContent = t; toastEl.appendChild(el); placeNotes(); el._end = performance.now() + ms;
+  if (live.length >= 2) { waitList.push([t, ms, pic]); if (waitList.length > 8) waitList.shift(); for (const el of live) if (!el._short) { el._short = 1; clearTimeout(el._t); el._t = setTimeout(() => dropToast(el), Math.max(700, Math.min(2200, el._end - performance.now()))); } return; }
+  const el = document.createElement('div'); el.className = 'toast-item chip'; el.textContent = t; if (pic) { el.classList.add('pic'); el.insertAdjacentHTML('afterbegin', pic); } toastEl.appendChild(el); placeNotes(); el._end = performance.now() + ms;
   requestAnimationFrame(() => el.classList.add('show'));
   el._t = setTimeout(() => dropToast(el), ms);
 }
-function dropToast(el) { if (!el || el.classList.contains('out')) return; clearTimeout(el._t); el.classList.add('out'); setTimeout(() => { el.remove(); }, 550); const n = waitList.shift(); if (n) showToast(n[0], n[1]); }
+function dropToast(el) { if (!el || el.classList.contains('out')) return; clearTimeout(el._t); el.classList.add('out'); setTimeout(() => { el.remove(); }, 550); const n = waitList.shift(); if (n) showToast(n[0], n[1], n[2]); }
 function placeNotes() { /* messages sit in the free space between the panels at the top; over an open panel they go to the bottom */
   const n = document.getElementById('notes'), st = document.getElementById('status').getBoundingClientRect(), me = document.getElementById('menu').getBoundingClientRect();
   if (anyModal()) { n.style.cssText = 'top:auto;bottom:calc(14px + env(safe-area-inset-bottom,0px));left:50%'; return; }
-  const a = st.right + 10, b = innerWidth - 10, w = b - a, mid = innerWidth / 2, half = Math.min(280, mid - a, b - mid);
+  const gd = document.getElementById('guide'), a = st.right + 10, b = gd.hidden ? innerWidth - 10 : Math.min(innerWidth - 10, gd.getBoundingClientRect().left - 8), w = b - a, mid = innerWidth / 2, half = Math.min(280, mid - a, b - mid);
   const x = half >= 150 ? mid : (a + b) / 2, room = half >= 150 ? half * 2 : w;
   n.style.cssText = `top:${me.bottom + 8}px;left:${x}px;max-width:${Math.max(150, Math.min(560, room))}px`;
 }
@@ -3319,7 +3412,7 @@ function renderInv() {
   const rows = RECIPES.filter((rc, ri) => !(rc.hidden && !found.includes(ri)) && (recipeTab === '全部' || recipeCat(rc) === recipeTab) && listed(rc)); /* fixed order: recipes never jump around */
   for (const vs of groupRecipes(rows)) rl.appendChild(craftRowMulti(vs, () => { renderInv(); save(); })); /* one row per item, ways of making it side by side */
   if (!shown.length) rl.insertAdjacentHTML('beforeend', '<div class="empty">這個時代還沒有可以在這裡做的東西。</div>');
-  renderLab(hiddenLeft); renderPets();
+  renderLab(hiddenLeft); renderPets(); markWant();
 }
 // lab bench: from the modern era on, new recipes are found by trying combinations
 let labPick = [null, null, null]; // what's on the lab bench: three slots of { id, n }
@@ -3433,24 +3526,32 @@ function renderPets() {
   }
 }
 const craftModal = document.getElementById('craftModal'), saveModal = document.getElementById('saveModal'), petModal = document.getElementById('petModal'), shopModal = document.getElementById('shopModal'), netModal = document.getElementById('netModal'), mapModal = document.getElementById('mapModal'), soundModal = document.getElementById('soundModal'), photoModal = document.getElementById('photoModal');
-const brewModal = document.getElementById('brewModal'), furnaceModal = document.getElementById('furnaceModal'), gearModal = document.getElementById('gearModal');
-function openGear() { closeModals(); gearModal.hidden = false; renderBag(); }
+const brewModal = document.getElementById('brewModal'), furnaceModal = document.getElementById('furnaceModal');
+function openGear() { openBag('裝備'); }
 function renderFurnace() { const el = document.getElementById('furnaceList'); el.innerHTML = ''; const list = RECIPES.filter(rc => rc.smelt && (rc.era || 0) <= era); for (const rc of list) el.appendChild(craftRow(rc, () => { renderFurnace(); save(); })); }
 function openFurnace() { closeModals(); furnaceModal.hidden = false; renderFurnace(); }
 function openModal(m) { m.hidden = false; if (m === invModal || m === craftModal) renderInv(); }
 const lookModal = document.getElementById('lookModal');
-function closeModals() { invModal.hidden = helpModal.hidden = newModal.hidden = lookModal.hidden = bagModal.hidden = chestModal.hidden = dexModal.hidden = craftModal.hidden = saveModal.hidden = petModal.hidden = shopModal.hidden = netModal.hidden = mapModal.hidden = pauseModal.hidden = askModal.hidden = soundModal.hidden = photoModal.hidden = furnaceModal.hidden = gearModal.hidden = brewModal.hidden = ctlModal.hidden = true; openChestKey = null; }
+function closeModals() { findId = 0; invModal.hidden = helpModal.hidden = newModal.hidden = lookModal.hidden = bagModal.hidden = chestModal.hidden = dexModal.hidden = craftModal.hidden = saveModal.hidden = petModal.hidden = shopModal.hidden = netModal.hidden = mapModal.hidden = pauseModal.hidden = askModal.hidden = soundModal.hidden = photoModal.hidden = furnaceModal.hidden = brewModal.hidden = document.getElementById('goalModal').hidden = ctlModal.hidden = document.getElementById('stallModal').hidden = true; openChestKey = null; }
 const ctlModal = document.getElementById('ctlModal'), pauseModal = document.getElementById('pauseModal'), askModal = document.getElementById('askModal');
-const anyModal = () => !pauseModal.hidden || !askModal.hidden || !invModal.hidden || !helpModal.hidden || !newModal.hidden || !lookModal.hidden || !bagModal.hidden || !chestModal.hidden || !dexModal.hidden || !craftModal.hidden || !saveModal.hidden || !petModal.hidden || !shopModal.hidden || !netModal.hidden || !mapModal.hidden || !soundModal.hidden || !photoModal.hidden || !furnaceModal.hidden || !gearModal.hidden || !brewModal.hidden || !ctlModal.hidden;
+const anyModal = () => !pauseModal.hidden || !askModal.hidden || !invModal.hidden || !helpModal.hidden || !newModal.hidden || !lookModal.hidden || !bagModal.hidden || !chestModal.hidden || !dexModal.hidden || !craftModal.hidden || !saveModal.hidden || !petModal.hidden || !shopModal.hidden || !netModal.hidden || !mapModal.hidden || !soundModal.hidden || !photoModal.hidden || !furnaceModal.hidden || !document.getElementById('goalModal').hidden || !brewModal.hidden || !ctlModal.hidden || !document.getElementById('stallModal').hidden;
 const timeStops = () => anyModal() && !netOn() && netModal.hidden; /* panels stop the clock; playing together, or joining, it keeps going */
 let panelOpen = false;
-function syncPanels() { /* while a panel is open nothing underneath can be pressed, and every panel says whether time is standing still */
+const NAVS = [['背包', () => picOf(STORAGE), () => openBag()], ['合成', () => picOf(WORKBENCH), () => openBag('隨手合成')], ['修理', () => picOf(toolId('pick', 1)), () => openBag('修理')], ['裝備', () => picOf(I_CUSWORD), openGear], ['圖鑑', () => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5C9 3 5 3 2.5 4v14.5C5 17.5 9 17.5 12 19.5c3-2 7-2 9.5-1V4C19 3 15 3 12 5z" fill="#fff3d2" stroke="#5a3a1c" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 5v14.5M5 8.5c1.5-.3 3-.2 4.5.3M5 12c1.5-.3 3-.2 4.5.3M19 8.5c-1.5-.3-3-.2-4.5.3M19 12c-1.5-.3-3-.2-4.5.3" fill="none" stroke="#8a5a32" stroke-width="1.3"/></svg>', () => { dexModal.hidden && openDex(); }], ['地圖', () => '<i class="pi pi-map"></i>', () => { closeModals(); mapModal.hidden = false; renderMap(); }], ['選單', () => '<i class="pi pi-menu"></i>', () => openPause()]];
+let navKey = '';
+function syncNav() { /* the same row on top of every main panel: one tap to any other */
+  const m = [bagModal, dexModal, mapModal, pauseModal].find(q => !q.hidden), on = !m ? '' : m === bagModal ? { '隨手合成': '合成' }[bagTab] || bagTab : m === dexModal ? '圖鑑' : m === mapModal ? '地圖' : '選單'; if (on === navKey) return; navKey = on; if (!m) return;
+  const head = m.querySelector('.panel-head'); let nav = head.querySelector('.pnav');
+  if (!nav) { nav = document.createElement('div'); nav.className = 'pnav'; head.classList.add('has-nav'); head.prepend(nav); for (const [n, pic, go] of NAVS) { const b = document.createElement('button'); b.className = 'btn'; b.dataset.nav = n; b.innerHTML = pic() + '<span>' + n + '</span>'; b.onclick = go; nav.appendChild(b); } const x = head.querySelector('[data-close]'); x.textContent = '✕'; x.setAttribute('aria-label', '關閉'); }
+  for (const b of nav.children) { b.classList.toggle('primary', b.dataset.nav === on); b.setAttribute('aria-pressed', b.dataset.nav === on); }
+}
+function syncPanels() { syncNav(); /* while a panel is open nothing underneath can be pressed, and every panel says whether time is standing still */
   const on = anyModal(); if (on !== panelOpen) { panelOpen = on; for (const id of ['top', 'hotbar', 'touch']) document.getElementById(id).inert = on; if (on) { for (const k in keys) keys[k] = false; stopActs(); mouse.l = mouse.r = false; mining = null; } placeNotes(); }
   if (on) { const t = timeStops() ? '時間暫停中' : '時間還在走'; for (const el of document.querySelectorAll('.modal:not([hidden]) .time-tag')) if (el.textContent !== t) el.textContent = t; }
 }
 for (const h of document.querySelectorAll('.panel-head')) { const el = document.createElement('span'); el.className = 'time-tag'; h.querySelector('h2').after(el); }
 function askFirst(title, html, yes, go) { closeModals(); document.getElementById('askNo').hidden = false; document.getElementById('askTitle').textContent = title; document.getElementById('askBody').innerHTML = html; const y = document.getElementById('askYes'); y.textContent = yes; y.onclick = () => { closeModals(); go(); }; document.getElementById('askNo').onclick = closeModals; askModal.hidden = false; }
-function openPause() { closeModals(); pauseModal.hidden = false; showDepthBtn(); showFullBtn(); }
+function openPause() { closeModals(); pauseModal.hidden = false; document.getElementById('bGuide2').textContent = guide.on && !guide.done ? '關閉引導' : '開啟引導'; showDepthBtn(); showFullBtn(); }
 /* whole screen: browsers only allow it right after a tap, so it is always a button */
 const fullNow = () => document.fullscreenElement || document.webkitFullscreenElement;
 function showFullBtn() { document.getElementById('bFull').textContent = fullNow() ? '離開全螢幕' : '全螢幕'; }
@@ -3507,7 +3608,7 @@ function openLook(first) { lookFirst = !!first; closeModals(); renderLook(); loo
 document.getElementById('bRand').onclick = () => { for (const k in LOOK_OPTS) look[k] = Math.floor(Math.random() * LOOK_OPTS[k].length); portraits.length = 0; renderLook(); };
 document.getElementById('heroName').oninput = e => { look.name = cleanText(e.target.value.trim(), 10); };
 document.getElementById('bRandName').onclick = () => { look.name = HERO_NAMES[Math.floor(Math.random() * HERO_NAMES.length)]; document.getElementById('heroName').value = look.name; };
-document.getElementById('bLookOk').onclick = () => { if (!look.name) look.name = '小種子'; renderEra(); if (!net.nick) net.nick = look.name; closeModals(); portraits.length = 0; save(); if (lookFirst) { renderGuide(); /* straight into the game; instructions and the guide are under 玩法 */ toast('想要一步一步教的話：選單 → 玩法 → 開啟遊戲引導'); } else toast('造型換好了！'); };
+document.getElementById('bLookOk').onclick = () => { if (!look.name) look.name = '小種子'; renderEra(); if (!net.nick) net.nick = look.name; closeModals(); portraits.length = 0; save(); if (lookFirst) { lookFirst = false; guide = freshGuide(true); guide.asked = true; G.step = null; G.tick = 0; save(); } else toast('造型換好了！'); };
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = closeModals);
 document.querySelectorAll('.modal').forEach(m => { let down = false; m.addEventListener('pointerdown', e => { down = e.target === m; }); m.addEventListener('click', e => { if (e.target === m && down && m !== lookModal && m !== askModal) closeModals(); down = false; }); }); /* only a whole click outside closes it, so nothing underneath gets pressed */
 // the village and pets now live in the encyclopedia, crafting at a workbench
@@ -3527,17 +3628,18 @@ document.getElementById('bLoadCode').onclick = () => {
   if (load()) { closeModals(); renderHotbar(); renderEra(); renderGrow(); renderFood(); toast('讀取完成，歡迎回來！'); } else toast('讀取失敗');
 };
 // (simple crafting is in the backpack)
-document.getElementById('bBag').onclick = () => bagModal.hidden ? openBag() : closeModals();
-document.getElementById('bGear').onclick = () => gearModal.hidden ? openGear() : closeModals();
 // (pets are a page of the encyclopedia)
-document.getElementById('bDex').onclick = () => dexModal.hidden ? (closeModals(), dexModal.hidden = false, renderDex()) : closeModals();
 document.getElementById('eraChip').onclick = () => { closeModals(); dexTab = '進化'; dexModal.hidden = false; renderDex(); };
-document.getElementById('bHelp').onclick = () => { closeModals(); for (const e of helpModal.querySelectorAll('[data-era]')) e.hidden = era < Number(e.dataset.era); openModal(helpModal); document.getElementById('bGuide').textContent = guide.on && !guide.done ? '關閉遊戲引導' : '開啟遊戲引導'; };
-document.getElementById('bGuide').onclick = () => {
-  if (guide.on && !guide.done) { guide.on = false; toast('引導關掉了，隨時可以在「玩法」裡再打開'); }
-  else { if (guide.done || !guide.asked && !guide.kept) guide = freshGuide(true); guide.on = guide.asked = true; guide.min = false; toast(guide.i ? '引導打開了，從上次的地方繼續' : '引導開始！跟著左上角的提示一步一步來'); }
-  closeModals(); guideLast = ''; renderGuide(); save();
-};
+document.getElementById('bHelp').onclick = () => { closeModals(); for (const e of helpModal.querySelectorAll('[data-era]')) e.hidden = era < Number(e.dataset.era); openModal(helpModal); document.getElementById('bGuide').textContent = guide.on && !guide.done ? '關閉引導' : '開啟引導'; };
+document.getElementById('bGuide').onclick = document.getElementById('bGuide2').onclick = () => { if (guide.on && !guide.done) { closeModals(); stopGuide(); } else startGuide(); };
+document.getElementById('gMain').onclick = () => { const s = G.step; if (!s) return; if (!openStep(s)) { G.show = 7; G.tick = 0; } };
+document.getElementById('gMore').onclick = () => { const el = document.getElementById('gMenu'); el.hidden = !el.hidden; G.pin = !el.hidden; G.tick = 0; };
+document.getElementById('gSkip').onclick = () => { const s = G.step; document.getElementById('gMenu').hidden = true; G.pin = false; if (!s) return; if (guide.i < GUIDE.length) { giveStep(s); guide.i++; guide.base.placed = stats.placed || 0; if (guide.i >= GUIDE.length) openGoals(); } else guide.flags['g_' + guide.path + GOALS[guide.path].list.indexOf(s)] = 1; G.step = null; G.tick = 0; save(); };
+document.getElementById('gAll').onclick = () => { document.getElementById('gMenu').hidden = true; G.pin = false; stopGuide(); };
+document.getElementById('gFree').onclick = () => { document.getElementById('gMenu').hidden = true; G.pin = false; getFree(); };
+document.getElementById('goalNo').onclick = () => { closeModals(); stopGuide(); };
+document.getElementById('dexModal').addEventListener('click', e => { const q = e.target.closest('[data-make]'); if (q) lookUp(+q.dataset.make); });
+for (const m of ['bagModal', 'craftModal'].map(q => document.getElementById(q))) m.addEventListener('click', e => { const q = e.target.closest('.ing.out'), r = q && q.closest('.recipe'); if (r && FOOD[r.dataset.out]) openDex('食物'); });
 document.getElementById('bPhoto').onclick = () => { closeModals(); takePhoto(); };
 document.getElementById('bPhotoSave').onclick = () => downloadPhoto();
 document.getElementById('bPhotoAlbum').onclick = () => openDex('相簿');
@@ -3545,7 +3647,6 @@ document.getElementById('bPhotoDel').onclick = () => deletePhoto();
 document.getElementById('bSound').onclick = () => soundModal.hidden ? (closeModals(), soundModal.hidden = false, audioInit(), renderSound()) : closeModals();
 document.getElementById('bMap').onclick = () => mapModal.hidden ? (closeModals(), mapModal.hidden = false, renderMap()) : closeModals();
 for (const b of document.querySelectorAll('#mapTabs .opt')) b.onclick = () => { mapView = b.dataset.map; renderMap(); };
-document.getElementById('gMin').onclick = () => { guide.min = !guide.min; renderGuide(); save(); };
 document.getElementById('bNet').onclick = document.getElementById('netChip').onclick = () => !canNet() ? netLocked() : !netModal.hidden ? closeModals() : netModal.hidden ? (closeModals(), netModal.hidden = false, renderNet()) : closeModals();
 document.getElementById('bPause').onclick = openPause;
 document.getElementById('bFree').onclick = () => { closeModals(); getFree(); };
@@ -3556,7 +3657,7 @@ document.getElementById('bNewGo').onclick = () => freshStart(Math.floor(Math.ran
 // ---------- input ----------
 const keys = {};
 const flip = (m, open) => m.hidden ? open() : closeModals();
-const PANEL_KEYS = { i: () => flip(bagModal, () => openBag()), u: () => flip(gearModal, openGear), o: () => flip(dexModal, () => openDex()), m: () => flip(mapModal, () => { closeModals(); mapModal.hidden = false; renderMap(); }), p: () => openDex('寵物'), l: () => openDex('村莊'), c: () => { if (!photoModal.hidden) closeModals(); else { closeModals(); takePhoto(); } }, n: () => { if (!canNet()) netLocked(); else flip(netModal, () => { closeModals(); netModal.hidden = false; renderNet(); }); } };
+const PANEL_KEYS = { i: () => !bagModal.hidden && bagTab !== '裝備' ? closeModals() : openBag(), u: () => !bagModal.hidden && bagTab === '裝備' ? closeModals() : openGear(), o: () => flip(dexModal, () => openDex()), m: () => flip(mapModal, () => { closeModals(); mapModal.hidden = false; renderMap(); }), p: () => openDex('寵物'), l: () => openDex('村莊'), c: () => { if (!photoModal.hidden) closeModals(); else { closeModals(); takePhoto(); } }, n: () => { if (!canNet()) netLocked(); else flip(netModal, () => { closeModals(); netModal.hidden = false; renderNet(); }); } };
 const keyOf = e => /^Key[A-Z]$/.test(e.code || '') && !/^[a-z]$/i.test(e.key) ? e.code[3].toLowerCase() : e.key.toLowerCase(); /* the letter on the key, even while a Chinese input method is on */
 const ACT_KEYS = { j: 'act', k: 'put', b: 'dig', v: 'put' }; /* actions have their own keys, apart from the panels (B and V are the older ones) */
 let aimBy = 'key', tapDig = 0, digKeep = null; /* what points at blocks right now: the mouse, or the way you face */
@@ -3577,7 +3678,7 @@ window.addEventListener('keydown', e => {
   if (k === 'q' && !anyModal()) { const id = hot[sel]; if (id && inv[id] > 0) throwAway(id, e.shiftKey ? inv[id] : 1); else toast('手上沒有東西可以丟'); return; } // Q: throw it
   if (anyModal()) return;
   keys[k] = true;
-  if (k >= '1' && k <= '9' && !e.repeat) { if (sel === +k - 1 && hot[sel] != null) emptyHand(); else select(+k - 1); }
+  if (k >= '1' && k <= String(QUICK) && !e.repeat) { if (sel === +k - 1 && hot[sel] != null) emptyHand(); else select(+k - 1); }
   if ([' ', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) e.preventDefault();
 });
 window.addEventListener('keyup', e => { const k = keyOf(e); keys[k] = false; if (ACT_KEYS[k]) stopAct(ACT_KEYS[k]); });
@@ -3603,7 +3704,7 @@ cv.addEventListener('pointerdown', e => {
 cv.addEventListener('pointermove', e => { if (e.pointerType === 'touch') { const q = PTS.get(e.pointerId); if (q) { q.x = e.clientX; q.y = e.clientY; } if (PINCH) { if (q) pinchMove(); } else if (TAP && TAP.id === e.pointerId) { const r = cv.getBoundingClientRect(); tapMove(e.clientX - r.left, e.clientY - r.top); } return; } if (e.pointerType === 'mouse' && !touchAim && Math.hypot(e.clientX - mouse.x, e.clientY - mouse.y) > 1) aimBy = 'mouse'; if (mouse.id === null || e.pointerId === mouse.id) { { const r = cv.getBoundingClientRect(); mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top; } } });
 const up = e => { if (e.pointerType === 'touch') { PTS.delete(e.pointerId); if (PINCH) { pinchEnd(); PTS.clear(); } else if (TAP && TAP.id === e.pointerId) tapUp(e.type !== 'pointerup'); return; } if (e.pointerId !== mouse.id) return; if (mouse.b === 0 && mouse.l && !hitDone && performance.now() - mouse.t0 < 220) ACT.click = [camX + mouse.x / T, camY + mouse.y / T]; /* a quick click on a chest or a person uses it; holding digs */ keepDig(); mouse.id = null; mouse.l = mouse.r = false; mining = null; };
 cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
-cv.addEventListener('wheel', e => { e.preventDefault(); const d = e.deltaY > 0 ? 1 : -1; select((sel < 0 ? d > 0 ? -1 : 9 : sel) + d, d); }, { passive: false });
+cv.addEventListener('wheel', e => { e.preventDefault(); const d = e.deltaY > 0 ? 1 : -1; select((sel < 0 ? d > 0 ? -1 : QUICK : sel) + d, d); }, { passive: false });
 
 let touchAim = null; /* 'put' while a place button is held */
 /* ---------- controls: one button that knows what you mean ----------
@@ -3644,7 +3745,7 @@ function findActs(by) {
   for (let y = Math.floor(pcy - R) - 1; y <= pcy + R + 1; y++) for (let x = Math.floor(cx - R) - 1; x <= cx + R + 1; x++) {
     const id = get(x, y); if (id === A || id === WATER || id === FIRE || !BL[id]) continue; const d = Math.hypot(x + .5 - cx, y + .5 - pcy); if (d > R) continue;
     const dx = (x + .5 - cx) * f, own = Math.abs(x + .5 - cx) < .5 + p.w / 2 && y >= head && y <= feet, solid = isSolid(id);
-    if ((useful.has(id) || isDoor(id)) && d <= 2.7) cell('use', x, y, isDoor(id) ? 7 : id === CHAIR ? 5.5 : dx < -.9 ? 5.5 : busy ? 4.9 : 2, d + (dx < -.3 ? .5 : 0), blockName(id));
+    if ((useful.has(id) || isDoor(id)) && d <= 2.7) cell('use', x, y, isDoor(id) ? 7 : id === CHAIR ? 5.5 : id === STALL && d <= 2 ? 1.9 : dx < -.9 ? 5.5 : busy ? 4.9 : id === CAMPFIRE && (!held || held !== LOG && held !== PLANK && isSolid(held) && placeable(held)) ? 4.5 /* nothing to burn in your hand: the wall in front comes first */ : 2, d + (dx < -.3 ? .5 : 0), blockName(id));
     if (BL[id].hard === Infinity) continue;
     if (solid && isSolid(get(x - 1, y)) && isSolid(get(x + 1, y)) && isSolid(get(x, y - 1)) && isSolid(get(x, y + 1))) continue; /* buried */
     let pri, s = Math.hypot(x + .5 - (cx + f * .6), (y - feet) * 1.05) + (dx < -.6 ? 2.5 : 0), row = 'wall';
@@ -3653,6 +3754,7 @@ function findActs(by) {
     else if (LEAFY(id)) { pri = 8; row = 'leaf'; }
     else if (isFrail(id)) { pri = 7; row = 'frail'; }
     else if (isEasy(id)) { pri = d <= 2.4 ? busy ? 4.9 : 2 : 5.6; s = d - .4; row = 'easy'; }
+    else if (useful.has(id)) { pri = 7; row = 'frail'; } /* never put away by accident */
     else if (own) { pri = 4; s = .2; }
     else if (y > feet) { if (y > feet + 1 || dx < -.6) continue; pri = dx > .4 ? 5 : 7.2; row = 'ground'; }
     else if (y < head) { pri = 6; row = 'high'; }
@@ -3669,16 +3771,17 @@ function findActs(by) {
       else if (held === SAPLING) { const y = soilAt(x, v => SOIL.has(v) || v === SAND); if (y != null && free(y)) cell('held', x, y, 1, i, '種下樹苗'); }
       else if (held === I_CAN) { for (let y = feet - 1; y <= feet + 2; y++) { const v = get(x, y); if (v === WATER && canWater < 12) { cell('held', x, y, canWater > 0 ? 1.2 : 1, i, '裝水'); break; } if (isCrop(v) && canWater > 0 && !((wetUntil.get(idx(x, y)) || 0) > time)) { cell('held', x, y, 1, i, '澆水'); break; } } } });
     if (held === I_BOMB) L.push({ k: 'bomb', pri: 1.8, s: 0, key: 'bomb', name: '丟炸彈', x: ux + f * 2, y: head });
-    if (POTIONS[held]) L.push({ k: 'drink', pri: 3, s: 0, id: held, key: 'eat', name: '喝' + NAMES[held], x: ux, y: head }); else if (FOOD[held] && p.food < 10) L.push({ k: 'eat', pri: 3, s: 0, id: held, key: 'eat', name: '吃' + NAMES[held], x: ux, y: head });
+    if (POTIONS[held]) L.push({ k: 'drink', pri: 3, s: 0, id: held, key: 'eat', name: '喝' + NAMES[held], x: ux, y: head }); else if (FOOD[held] && p.food < 10) L.push({ k: 'eat', pri: busy ? 5.6 : p.food >= 7 ? 5.3 : 3, /* digging comes before a snack */ s: 0, id: held, key: 'eat', name: '吃' + NAMES[held], x: ux, y: head });
   }
   return L.sort((a, b) => a.pri - b.pri || a.s - b.s);
 }
 const actPic = c => !c || c.k === 'foe' || c.k === 'bomb' ? 'attack' : c.k === 'dig' ? c.row === 'easy' ? 'interact' : 'dig' : c.k === 'eat' || c.k === 'drink' ? 'eat' : 'interact';
 function showAct(c) { /* the picture on the big button follows what it would do */
-  const pic = actPic(c), sig = pic + (c ? c.name : ''); if (sig === ACT.sig) return; ACT.sig = sig; const el = document.getElementById('tAct'); if (el.dataset.k !== pic) el.dataset.k = pic; el.setAttribute('aria-label', (pic === 'dig' ? '挖' : '') + (c ? c.name : '揮一下'));
+  const pic = actPic(c), held = heldNow(), tool = !c ? 0 : c.k === 'eat' || c.k === 'drink' ? c.id : pic === 'dig' && c.x != null ? toolFor(get(c.x, c.y), held) : c.k === 'foe' ? equip.weapon : c.k === 'held' ? held : 0, b = pic === 'dig' && !(tool >= 141 && tool <= 155 || tool === I_LASERDRILL) ? 0 : tool || 0, sig = pic + b + (c ? c.name : ''); if (sig === ACT.sig) return; ACT.sig = sig; const el = document.getElementById('tAct');
+  for (const q of [el, document.getElementById('deskAct')]) { q.dataset.k = pic; const im = q.querySelector('.act-b'); im.hidden = !b; if (b) im.src = icon(b); } el.setAttribute('aria-label', (pic === 'dig' ? '挖' : '') + (c ? c.name : '揮一下'));
 }
 function refreshActs(by) {
-  let L = findActs(by); if (guide.on && !guide.done && GUIDE[guide.i] && GUIDE[guide.i].bubble === 'swing') L = L.filter(c => c.k === 'foe'); else if (guide.on && !guide.done && GUIDE[guide.i] && GUIDE[guide.i].bubble === 'dig') L = L.filter(c => c.k === 'foe' || c.k === 'dig' && c.row !== 'easy'); /* the lesson about swinging: nothing else gets in the way */ const old = ACT.cur, best = L[0] || null, keep = old && L.find(c => c.key === old.key); ACT.list = L;
+  let L = findActs(by); const gs = G.step; if (gs) { if (gs.only) L = L.filter(gs.only); const a = G.at, hit = c => gs.first && gs.first(c) || a && !a.via && c.x === a.x && c.y === a.y && c.pri < 7.3; if (gs.first || a) { const q = L.find(hit); if (q && L[0].k !== 'foe') { q.pri = .5; L.sort((a, b) => a.pri - b.pri || a.s - b.s); } } } /* the thing the guide points at comes first */ const old = ACT.cur, best = L[0] || null, keep = old && L.find(c => c.key === old.key); ACT.list = L;
   ACT.cur = keep && best && keep.pri === best.pri && keep.s < best.s + .3 ? keep : best; /* does not jump back and forth between two equal ones */
   return ACT.cur;
 }
@@ -3686,7 +3789,7 @@ const digsOnly = L => L.filter(c => c.k === 'dig');
 function ctxDown(by, x, only) {
   if (anyModal() || player.hp <= 0) return; if (!only && danceTap()) return;
   ACT.auto = null; let c = refreshActs(by); if (only === 'dig') c = digsOnly(ACT.list).find(q => q.pri < 6.05) || null;
-  const P = ACT.press = { by, only, x, x0: x, y0: null, t: clk, n: 0, mode: 'hold', c, k: c ? c.k : 'swing', next: clk + .42 }; aimBy = 'key'; tapDig = .12; hitDone = false; digStreak = false; placeCD = 0;
+  const P = ACT.press = { by, only, x, x0: x, y0: null, t: clk, n: 0, mode: 'hold', c, k: c ? c.k : 'swing', next: clk + .42 }; aimBy = 'key'; tapDig = .12; hitDone = false; digStreak = false; placeCD = 0; guide.flags.swung = 1;
   if (P.k === 'swing' && only === 'dig') { ACT.press = null; return; }
   if (P.k === 'foe' || P.k === 'swing') touchAttack(c); else if (P.k === 'dig') { P.dig = c; P.row = c.row; P.y = c.y; }
 }
@@ -3718,7 +3821,7 @@ function doAct(c) { /* carry out one choice */
 }
 const inDigReach = (x, y) => Math.hypot(x + .5 - player.x - player.w / 2, y + .5 - player.y - player.h * .4) <= ERAS[era].reach;
 let clk = 0;
-function ctxTick(dt) { clk += dt; /* once a step: gives back the block being dug, if any */
+function ctxTick(dt) { clk += dt; G.flash = Math.max(0, G.flash - dt); /* once a step: gives back the block being dug, if any */
   if (player.hp <= 0) { ACT.press = null; ACT.auto = null; }
   ACT.t -= dt; const P = ACT.press; if (ACT.t <= 0) { ACT.t = .1; refreshActs(P && P.by || (touchNow() ? null : 'key')); if (!P || P.mode !== 'pick') showAct(P && P.dig || P && P.k === 'swing' ? P.dig : ACT.cur); putGhost(); eatButton(); }
   while (ACT.run.length) doAct(ACT.run.shift());
@@ -3748,13 +3851,14 @@ function putCell() {
   else if (upNow(PUT.on ? PUT.by : 'key')) c = [ux, Math.floor(p.y - .5)];
   else if (downNow()) c = p.onGround ? [ux, feet] : [ux, Math.floor(p.y + p.h + .5)];
   if (c) return { x: c[0], y: c[1], ok: inDigReach(...c) && free(...c), set: true };
+  if (G.step === GUIDE[1] && guide.hole && inDigReach(...guide.hole) && canPlaceQuiet(id, ...guide.hole)) return { x: guide.hole[0], y: guide.hole[1], ok: true }; /* back into the hole you dug, never in your way */
   const L = []; if (isSolid(id) && free(fx, feet + 1) && free(fx, feet)) for (let i = 0; i < 4; i++) L.push([fx + f * i, feet + 1]); /* a gap in the floor: bridge it */
   for (let i = 0; i < 3; i++) for (let j = 0; j < 5; j++) L.push([fx + f * i, feet - j]);
   for (const q of L) if (inDigReach(...q) && canPlaceQuiet(id, ...q)) return { x: q[0], y: q[1], ok: true };
   return { x: fx, y: feet, ok: false };
 }
 function putGhost() { const g = PUT.cell = heldNow() && (PUT.on || touchNow() || aimBy === 'key') ? putCell() : null, el = document.getElementById('tPut'), dim = !(heldNow() && placeable(heldNow())); if (el.classList.contains('dim') !== dim) el.classList.toggle('dim', dim); return g; }
-function startPut(by, x, y) { if (anyModal() || player.hp <= 0) return; const id = heldNow(); if (!id || !placeable(id)) { touchHint('先在快捷欄選一個方塊，再按放置'); return; } ACT.auto = null; touchAim = 'put'; aimBy = 'key'; Object.assign(PUT, { on: true, by, t: 0, n: 0, dx: 0, dy: 0, x, y, end: false }); }
+function startPut(by, x, y) { if (anyModal() || player.hp <= 0) return; const id = heldNow(); if (!id || !placeable(id)) { wrong('tPut'); return; } ACT.auto = null; touchAim = 'put'; aimBy = 'key'; Object.assign(PUT, { on: true, by, t: 0, n: 0, dx: 0, dy: 0, x, y, end: false }); }
 function movePut(x, y) { if (!PUT.on) return; const k = 30; PUT.dx = Math.trunc((x - PUT.x) / k); PUT.dy = Math.trunc((y - PUT.y) / k); }
 function stopPut() { if (!PUT.on) return; if (!PUT.n && !PUT.end) { PUT.end = true; return; } PUT.on = false; touchAim = null; PUT.dx = PUT.dy = 0; }
 function putTick(dt) {
@@ -3817,10 +3921,10 @@ function touchAttack(c) { // turn to the nearest monster, take a small step in, 
   slash = { t: performance.now(), face: p.face }; sfx('hit'); /* a swing of the fist (or whatever you hold) */
   if (foe && mobGap(foe) < 2.4) interactMob(foe, held);
 }
-const USE_BLOCKS = () => USE_SET || (USE_SET = new Set([LEVER, LEVER_ON, CHEST, STORAGE, BED, CHAIR, WORKBENCH, LABBENCH, FURNACE, CAMPFIRE, CAMPFIRE_OFF])); let USE_SET = null;
+const USE_BLOCKS = () => USE_SET || (USE_SET = new Set([LEVER, LEVER_ON, CHEST, STORAGE, STALL, BED, CHAIR, WORKBENCH, LABBENCH, FURNACE, CAMPFIRE, CAMPFIRE_OFF])); let USE_SET = null;
 function touchInteract() { // E: the nearest person or useful block, and with nothing around, eat or drink what you hold
   if (anyModal() || player.hp <= 0) return; const L = findActs('key').filter(c => c.k === 'use' || c.k === 'mob' || c.k === 'ufo' || c.k === 'eat' || c.k === 'drink').map(c => [c, c.k === 'mob' && c.mob.kind !== 'npc' && c.mob.kind !== 'keeper' && heldNow() && FOOD[heldNow()] ? 9 : c.k === 'eat' || c.k === 'drink' ? 8 : c.k === 'use' && isDoor(get(c.x, c.y)) ? 7 : c.s]).sort((a, b) => a[1] - b[1]);
-  if (L.length) ACT.run.push(L[0][0]); else touchHint('旁邊沒有可以互動的東西，走近一點');
+  if (L.length) ACT.run.push(L[0][0]); else wrong('tAct');
 }
 /* what the button is aimed at: a bright frame and its name */
 function aimMark(c, how) { /* how: 1 chosen, 0 another choice, -1 too far */
@@ -3835,7 +3939,7 @@ function drawCtl() { /* fingers and keys: the chosen target, the other choices, 
   if (TAP) { const c = TAP.c; if (TAP.lay) { const g = layCell(); if (g) ghostMark(g, id); } else if (c && !TAP.off) { aimMark(c, TAP.far ? -1 : 1); if (CTL.big) tapLens(c); } return; }
   if (P && P.mode === 'pick') { for (const c of P.L) if (c !== P.c) aimMark(c, 0); if (P.c && !P.off) aimMark(P.c, 1); return; }
   if (PUT.cell && id && (PUT.on || touchNow()) && (PUT.cell.ok || PUT.cell.set)) ghostMark(PUT.cell, id);
-  if (PUT.on) return; const c = P && P.k === 'dig' ? P.dig : ACT.auto ? { k: 'dig', x: ACT.auto.x, y: ACT.auto.y, name: blockName(ACT.auto.id) } : ACT.cur; if (c && c.k !== 'eat' && c.k !== 'drink' && c.k !== 'bomb' && c.pri !== 8 && !(c.pri >= 6 && !P && c.pri !== 6.6)) aimMark(c, 1);
+  if (PUT.on) return; const c = P && P.k === 'dig' ? P.dig : ACT.auto ? { k: 'dig', x: ACT.auto.x, y: ACT.auto.y, name: blockName(ACT.auto.id) } : ACT.cur; if (c && (c.k === 'eat' || c.k === 'drink')) pillText(c.name, (player.x + player.w / 2 - camX) * T, (player.y - camY) * T - T * .75, .95); else if (c && c.k !== 'bomb' && c.pri !== 8 && !(c.pri >= 6 && !P && c.pri !== 6.6)) aimMark(c, G.flash > 0 && G.flash * 10 % 2 > .8 ? -1 : 1);
 }
 function tapLens(c) { /* a copy of what you touch, above the finger where you can see it */
   const s = T * 1.15, x = TAP.x, y = TAP.y - T * 1.5 - s / 2; ctx.save(); ctx.beginPath(); ctx.roundRect(x - s / 2 - 5, y - s / 2 - 5, s + 10, s + 10, 10); ctx.fillStyle = 'rgba(255,246,222,.94)'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = TAP.far ? '#ff5a4a' : '#b0703c'; ctx.stroke();
@@ -3883,8 +3987,8 @@ function layoutTouch() { /* the quick bar sits low between the stick and the but
   const hb = document.getElementById('hotbar'), nm = document.getElementById('itemname'); if (!hb) return; hb.classList.remove('win');
   if (!document.body.classList.contains('touch')) { for (const k of ['left', 'bottom', 'width', 'transform']) hb.style[k] = ''; hb.style.removeProperty('--hs'); nm.style.left = nm.style.bottom = ''; return; }
   const st = stickEl.getBoundingClientRect(), ac = document.getElementById('tAct').getBoundingClientRect(), home = STK && STK.floaty ? null : st; if (!home) return;
-  const a = CTL.lefty ? ac.right + 10 : st.right + 8, b = CTL.lefty ? st.left - 8 : ac.left - 10, room = b - a, one = (room - 26) / 10 - 5, s = Math.floor(clamp(one, 46, 54)), fits = room >= 3 * 51 + 20;
-  hb.style.setProperty('--hs', s + 'px'); const need = 10 * (s + 5) + 24, win = fits ? need > room : need > innerWidth - 20; hb.classList.toggle('win', win); hb.style.width = win ? Math.floor(fits ? room : innerWidth - 20) + 'px' : '';
+  const a = CTL.lefty ? ac.right + 10 : st.right + 8, b = CTL.lefty ? st.left - 8 : ac.left - 10, room = b - a, one = (room - 26) / (QUICK + 1) - 5, s = Math.floor(clamp(one, 46, 60)), fits = room >= 3 * 51 + 20;
+  hb.style.setProperty('--hs', s + 'px'); const need = (QUICK + 1) * (s + 5) + 20, win = fits ? need > room : need > innerWidth - 20; hb.classList.toggle('win', win); hb.style.width = win ? Math.floor(fits ? room : innerWidth - 20) + 'px' : '';
   const mid = fits ? (a + b) / 2 : innerWidth / 2, low = fits ? 10 : innerHeight - Math.min(st.top, document.getElementById('tPut').getBoundingClientRect().top) + 8;
   hb.style.left = nm.style.left = mid + 'px'; hb.style.bottom = `calc(${low}px + ${fits ? 'env(safe-area-inset-bottom,0px)' : '0px'})`; nm.style.bottom = `calc(${low + s + 26}px + env(safe-area-inset-bottom,0px))`; syncBar();
 }
@@ -3892,7 +3996,7 @@ function syncBar() { const hb = document.getElementById('hotbar'); if (!hb.class
 let barSlide = false;
 function slideBar(e, i) { /* a finger sliding along the bar changes what you hold: no need to hit one small square */
   const id = e.pointerId, step = 40; let x = e.clientX, moved = false;
-  const mv = ev => { if (ev.pointerId !== id) return; while (Math.abs(ev.clientX - x) >= (moved ? step : 22)) { const d = ev.clientX > x ? 1 : -1; x += d * (moved ? step : 22); moved = true; barSlide = true; select((sel < 0 ? d > 0 ? -1 : 9 : sel) + d, d); } };
+  const mv = ev => { if (ev.pointerId !== id) return; while (Math.abs(ev.clientX - x) >= (moved ? step : 22)) { const d = ev.clientX > x ? 1 : -1; x += d * (moved ? step : 22); moved = true; barSlide = true; select((sel < 0 ? d > 0 ? -1 : QUICK : sel) + d, d); } };
   const end = ev => { if (ev.pointerId !== id) return; for (const [k, f] of [['pointermove', mv], ['pointerup', end], ['pointercancel', end]]) window.removeEventListener(k, f); setTimeout(() => { barSlide = false; }, 60); };
   try { document.getElementById('hotbar').setPointerCapture(id); } catch (_) {} window.addEventListener('pointermove', mv); window.addEventListener('pointerup', end); window.addEventListener('pointercancel', end);
   const up = ev => { if (ev.pointerId !== id) return; window.removeEventListener('pointerup', up); if (!moved && i >= 0) tapSlot(i); }; window.addEventListener('pointerup', up);
@@ -4375,6 +4479,7 @@ function renderMap() {
   if (mapView === 'near') { w = 64; h = 30; x0 = clamp(Math.floor(player.x - w / 2), 0, W - w); y0 = clamp(Math.floor(player.y - h / 2), 0, H - h); }
   else { // only the part of the island you have explored, with a little margin, so it can be drawn bigger
     if (!seen) { bx0 = Math.floor(player.x) - 10; bx1 = bx0 + 20; by0 = Math.floor(player.y) - 6; by1 = by0 + 12; }
+    if (G.at && planet === 'earth') { bx0 = Math.min(bx0, G.at.x); bx1 = Math.max(bx1, G.at.x); by0 = Math.min(by0, G.at.y); by1 = Math.max(by1, G.at.y); }
     x0 = clamp(bx0 - 4, 0, W - 1); y0 = clamp(by0 - 3, 0, H - 1); w = Math.min(W, bx1 + 5) - x0; h = Math.min(H, by1 + 4) - y0;
     w = Math.max(w, 40); h = Math.max(h, 14); if (x0 + w > W) x0 = Math.max(0, W - w); if (y0 + h > H) y0 = Math.max(0, H - h);
   }
@@ -4399,8 +4504,9 @@ function renderMap() {
     if (planets.bed) house(planets.bed[0] + .4, planets.bed[1] + .4, '#d9a46a');
   }
   if (net.ready) for (const r of net.peers.values()) dot(r.dx + .36, r.dy + .7, '#5aa8e6', '#1e4a74');
+  if (G.at && inView(G.at.x, G.at.y)) { const [px, py] = at(G.at.x + .5, G.at.y + .5), q = R * 1.7; g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? q * .45 : q; g.lineTo(px + Math.cos(a) * r, py + Math.sin(a) * r); } g.closePath(); g.fillStyle = '#ffcf4d'; g.fill(); g.lineWidth = Math.max(1.5 * dpr, R * .3); g.strokeStyle = '#5a3a1c'; g.stroke(); }
   dot(player.x + player.w / 2, player.y + player.h / 2, '#d9483e', '#fff6e6');
-  document.getElementById('mapInfo').textContent = `已經走過這座${planet === 'moon' ? '月球' : '島'}的 ${Math.max(1, Math.round(seen / (W * H) * 100))}%${mapView === 'all' ? '，地圖只畫出走過的範圍' : ''}${mapKey() === 'guest' ? '（朋友的島，離開後不會保留）' : ''}`;
+  document.getElementById('mapInfo').textContent = lastClock + `　已經走過這座${planet === 'moon' ? '月球' : '島'}的 ${Math.max(1, Math.round(seen / (W * H) * 100))}%${mapView === 'all' ? '，地圖只畫出走過的範圍' : ''}${mapKey() === 'guest' ? '（朋友的島，離開後不會保留）' : ''}`;
   for (const b of document.querySelectorAll('#mapTabs .opt')) b.classList.toggle('on', b.dataset.map === mapView);
 }
 // ---------- world actions ----------
@@ -4729,7 +4835,7 @@ const ACH = [
   { id: 'party', name: '派對動物', desc: '在村莊派對找到全部彩蛋', ok: () => (stats.party || 0) >= 1, reward: [STAR, 2] },
   { id: 'kill', name: '守護者', desc: '打倒 30 隻怪物', ok: () => (stats.kills || 0) >= 30, reward: [I_SWORD, 1] },
   { id: 'boss', name: '勇者', desc: '打敗第一隻 Boss', ok: () => bossDone.some(Boolean), reward: [I_GOLD, 3] },
-  { id: 'bosses', name: '傳說英雄', desc: '打敗全部 4 隻 Boss', ok: () => bossDone.every(Boolean), reward: [ALLOY, 8] },
+  { id: 'bosses', name: '傳說英雄', desc: '完成每個時代的過關任務', ok: () => bossDone.every(Boolean), reward: [ALLOY, 8] },
   { id: 'recipes', name: '發明家', desc: '發掘所有隱藏配方', ok: () => RECIPES.every((rc, i) => !rc.hidden || found.includes(i)), reward: [I_STARDUST, 4] },
   { id: 'moon', name: '月球漫步', desc: '穿著火箭飛上月球', ok: () => (stats.moon || 0) >= 1, reward: [I_MOONGEM, 2] },
 ];
@@ -4933,6 +5039,7 @@ function interactBlock(x, y) {
   if (id === LEVER || id === LEVER_ON) { world[idx(x, y)] = id === LEVER ? LEVER_ON : LEVER; burst(x + .5, y + .5, '#ffd34d', 3, 'sparkle'); return true; }
   if (id === CHEST && vaultLocked(x, y)) { toast('這是國王的寶箱，牢牢鎖著。被國王冊封為爵士以後才能打開'); return true; }
   if (id === CHEST || id === STORAGE) { openChest(x, y); return true; }
+  if (id === STALL) { openStall(x, y); return true; }
   if (id === BED) { sleep(x, y); return true; }
   if (id === CHAIR) { turnFurniture(x, y); return true; } // a chair just turns around
   if (id === WORKBENCH) { openBench(); return true; }
@@ -4955,6 +5062,7 @@ function onPlace(id, x, y) {
   if (id === PETHOUSE) { if (planet === 'earth') { petHouses.push({ x, y }); toast('寵物屋蓋好了！可以在寵物欄 P 讓寵物住進來'); } else toast('寵物屋只能蓋在地球上'); }
   stat('placed');
   if (id === CHEST || id === STORAGE) chests[x + ',' + y] = Array(27).fill(null);
+  if (id === STALL) { chests[x + ',' + y] = Array(STALL_SLOTS).fill(null); stallScanT = 0; toast('攤位放好了！互動打開它，把想賣的東西放上去'); }
   if (TURNS(id)) { if (player.face < 0) furnFlip.add(idx(x, y)); else furnFlip.delete(idx(x, y)); } // faces the way you were facing
 }
 function onBreak(id, x, y) {
@@ -4968,7 +5076,7 @@ function onBreak(id, x, y) {
     petHouses = petHouses.filter(h => h.x !== x || h.y !== y);
     for (const m of allPets()) if (m.atHome && m.house && m.house.x === x && m.house.y === y) { const h = nearestHouse(x); if (h) m.house = { x: h.x, y: h.y }; else { m.atHome = false; m.x = player.x; m.y = player.y + player.h - m.h - .05; toast(`${petLabel(m)}沒有家了，先跟著你`); } }
   }
-  if (id === STORAGE) { const c = chests[x + ',' + y] || []; for (const s of c) if (s) addItem(s.id, s.n); delete chests[x + ',' + y]; }
+  if (id === STORAGE || id === STALL) { if (id === STALL) stallScanT = 0; const c = chests[x + ',' + y] || []; for (const s of c) if (s) addItem(s.id, s.n); delete chests[x + ',' + y]; }
   if (id === CHEST) { const c = chests[x + ',' + y] || chestLoot(); for (const s of c) if (s) addItem(s.id, s.n); delete chests[x + ',' + y]; }
   if (id === FESTEGG) {
     festEggs++; toast(`找到彩蛋 ${festEggs}/5`);
@@ -5168,12 +5276,12 @@ function sizePet(m) { if (m.kind !== 'slime') return; const f = Math.min(1.15, 1
 const BOSSES = [
   { name: '史萊姆王', hp: 30, w: 3, h: 2.4, kind: 0 },
   { name: '大豐收', goal: true, hp: 1, w: 1, h: 1, kind: -1 },
-  { name: '侵略者', raid: true, hp: 1, w: 1, h: 1, kind: -1 },
-  { name: '國王的任務', goal: true, hp: 1, w: 1, h: 1, kind: -1 },
+  { name: '成為小商人', goal: true, hp: 1, w: 1, h: 1, kind: -1 },
+  { name: '王國的守護者', goal: true, hp: 1, w: 1, h: 1, kind: -1 },
   { name: '兩大發明', goal: true, hp: 1, w: 1, h: 1, kind: -1 },
 ];
 function askBoss() { /* say what is coming before it comes */
-  const B = BOSSES[era], raidB = B.raid, atk = playerAtk(null), def = playerDef(), day = dayNum(), need = raidB ? 4 : Math.max(2, Math.ceil(B.hp / 14)), okA = atk >= need, okH = player.hp >= Math.ceil(maxHp() * .8), okF = player.food >= 6;
+  const B = BOSSES[era], raidB = era === RAID_ERA, atk = playerAtk(null), def = playerDef(), day = dayNum(), need = raidB ? 4 : Math.max(2, Math.ceil(B.hp / 14)), okA = atk >= need, okH = player.hp >= Math.ceil(maxHp() * .8), okF = player.food >= 6;
   const li = (ok, t) => `<li class="${ok ? 'good' : 'bad'}">${ok ? '✓' : '✗'} ${t}</li>`;
   const risk = [okA, okH, okF, def > 0 || era === 0].filter(v => !v).length;
   askFirst(raidB ? '點起烽火？' : `召喚${B.name}？`, `<p>${raidB ? '侵略者會馬上乘船來襲，分三波進攻。' : `${B.name}會馬上出現在你旁邊，有 ${B.hp} 點血，開始之後不能取消。`}</p><ul class="warn-list">`
@@ -5184,7 +5292,7 @@ function summonBoss() {
   if (planet !== 'earth') { toast('回到地球再挑戰吧'); return; }
   if (mobs.some(m => m.kind === 'boss')) { toast('Boss 已經出現了！'); return; }
   const B = BOSSES[era]; if (!B) return;
-  if (B.raid) { startRaid(true); return; }
+  if (era === RAID_ERA) { startRaid(true); return; }
   if (B.goal) { toast(ERA_GOALS[era].desc); return; }
   const x = clamp(Math.floor(player.x + (Math.random() < .5 ? -9 : 9)), 4, W - 6), y = sky[x] - B.h - .1;
   mobs.push({ kind: 'boss', type: B.kind, bera: era, bname: B.name, x, y: B.kind === 3 ? player.y - 6 : y, w: B.w, h: B.h, hp: B.hp, max: B.hp, vx: 0, vy: 0, t: 1.5, t2: 5, face: -1, fade: 1, hurt: 0, happy: 0, ph: 0 });
@@ -5267,7 +5375,7 @@ function updateWorldSystems(dt, night, dl) {
   const p = player;
   foodT += dt;
   // hunger: about 1⅓ days from full to empty, whatever the day length
-  if (foodT > DAY / 7.5 * (era === 0 && time < DAY || guide.on && !guide.done && guideStep() && guideStep().ch === 0 ? 3 : 1)) { /* while learning the basics you get hungry much more slowly */ foodT = 0; p.food = Math.max(0, p.food - 1); renderFood(); if (p.food === 2) toast('肚子好餓，找點東西吃吧'); }
+  if (foodT > DAY / 7.5 * (era === 0 && time < DAY || learning() ? 3 : 1)) { /* while learning the basics you get hungry much more slowly */ foodT = 0; p.food = Math.max(0, p.food - 1); renderFood(); if (p.food === 2) toast('肚子好餓，找點東西吃吧'); }
   if (p.food <= 0) { starveT += dt; if (starveT > 12) { starveT = 0; p.hp--; renderHearts(); toast('太餓了，生命在減少！'); if (p.hp <= 0) { toast('餓昏了…回到重生點'); respawn(); p.food = 6; renderFood(); renderHearts(); } } } else starveT = 0;
   // hazards: lava, fire, cactus spines
   const cx = Math.floor(p.x + p.w / 2), here = get(cx, Math.floor(p.y + p.h * .6));
@@ -5327,16 +5435,18 @@ function makeSlot(kind, i) {
   return d;
 }
 const bagEnd = () => BAG_CAP;
+let bagAll = false; const bagShown = () => { if (bagAll) return BAG_CAP; let last = QUICK - 1; for (let i = QUICK; i < BAG_CAP; i++) if (hot[i] != null) last = i; return Math.min(BAG_CAP, QUICK + (Math.floor((last - QUICK + 1) / 9) + 1) * 9); }; /* the empty squares below stay folded away */
 let bagPick = null; /* the thing whose details show under the bag */
 function keepBagInfo() { const info = document.getElementById('bagInfo'); if (!bagPick) { info.innerHTML = ''; return; } const at = hot.indexOf(bagPick); if (at >= 0 && inv[bagPick] > 0) showBagInfo(info, 'bag', at, { id: bagPick, n: inv[bagPick] }); else { const j = nextTo(homeOf.get(bagPick) ?? 0, hot.length); bagPick = j < 0 ? null : hot[j]; if (bagPick) showBagInfo(info, 'bag', j, { id: bagPick, n: inv[bagPick] }); else info.innerHTML = ''; } }
 function showBagInfo(info, kind, i, it) {
   if (kind === 'bag' && chestModal.hidden) bagPick = it.id;
   info.innerHTML = ''; const t = document.createElement('span'); t.textContent = `${itemTitle(it.id)} × ${it.n}`; info.appendChild(t);
+  if (kind === 'bag' && chestModal.hidden) { const add = (lab, fn, p) => { const b = document.createElement('button'); b.className = 'btn' + (p ? ' primary' : ''); b.textContent = lab; b.onclick = fn; info.appendChild(b); }; if (i >= QUICK) add('拿在手上', () => { const j = sel >= 0 ? sel : 0; [hot[i], hot[j]] = [hot[j], hot[i]]; sel = j; handId = hot[j]; renderHotbar(); save(); }, 1); if (FOOD[it.id]) add('吃', () => { eat(it.id); renderBag(); }); }
   if (kind === 'bag' && chestModal.hidden) for (const [lab, k] of [['丟 1 個', 1], ['全部丟掉', it.n]]) { const b = document.createElement('button'); b.className = 'btn'; b.textContent = lab; b.onclick = () => throwAway(it.id, k); info.appendChild(b); }
 }
 function fillGrid(el, kind, a, b) { el.innerHTML = ''; for (let i = a; i < b; i++) el.appendChild(makeSlot(kind, i)); }
 let bagTab = '背包';
-function openBag(tab) { if (tab === '裝備') { openGear(); return; } if (tab) bagTab = tab; if (bagTab === '裝備') bagTab = '背包'; bagPick = null; closeModals(); bagModal.hidden = false; renderBag(); }
+function openBag(tab) { bagTab = tab || '背包'; bagPick = null; const f = findId; closeModals(); findId = f; bagModal.hidden = false; renderBag(); markWant(); }
 function renderGearList() { // the gear in your bag, one tap to put it on
   const el = document.getElementById('gearList'); if (!el) return; el.innerHTML = '';
   for (let i = 0; i < 45; i++) {
@@ -5402,13 +5512,13 @@ function renderBag() {
   fillGrid(document.getElementById('equipSlots'), 'equip', 0, 4);
   const def = playerDef();
   document.getElementById('equipStats').innerHTML = `攻擊力 ${playerAtk(null)}　防禦力 ${def}<small>${def ? `有 ${Math.round(Math.min(.6, def * .06) * 100)}% 機率擋下攻擊${def >= 6 ? '，重擊少扣 1 顆心' : ''}` : '穿上防具可以減少受到的傷害'}</small><small>把裝備拖到格子上就能穿，點一下格子裡的裝備可以脫下。</small>`;
-  fillGrid(document.getElementById('bagHot'), 'bag', 0, 9); fillGrid(document.getElementById('bagMain'), 'bag', 9, bagEnd());
-  renderBagCraft(); renderRepair(); renderBagCap(); keepBagInfo();
+  fillGrid(document.getElementById('bagHot'), 'bag', 0, QUICK); fillGrid(document.getElementById('bagMain'), 'bag', QUICK, bagShown());
+  renderBagCraft(); renderRepair(); renderBagCap(); keepBagInfo(); markWant();
   if (!chestModal.hidden) renderChest();
 }
 function renderChest() {
   fillGrid(document.getElementById('chestGrid'), 'chest', 0, 27);
-  fillGrid(document.getElementById('chestBagHot'), 'bag', 0, 9); fillGrid(document.getElementById('chestBagMain'), 'bag', 9, bagEnd());
+  fillGrid(document.getElementById('chestBagHot'), 'bag', 0, QUICK); fillGrid(document.getElementById('chestBagMain'), 'bag', QUICK, bagShown());
 }
 function beginDrag(e, kind, i) {
   const it = slotItem(kind, i); if (!it) return;
@@ -5426,7 +5536,7 @@ function beginDrag(e, kind, i) {
     else if (st.moved && kind === 'equip' && !(el && el.closest('.card-panel, #hotbar'))) { const key = EQ_KEYS[i], gid = equip[key]; if (gid) { unequip(i); throwAway(gid, 1); } } // dragged off the body and out of the window: thrown away
     else if (!st.moved && kind === 'bag' && GEAR[it.id] && chestModal.hidden) equipFrom(i, EQ_KEYS.indexOf(GEAR[it.id].slot));
     else if (!st.moved && kind === 'bag' && chestModal.hidden && (FOOD[it.id] || POTIONS[it.id]) && (() => { const now = performance.now(), two = lastSlotTap.i === 'b' + i && now - lastSlotTap.t < 400; lastSlotTap = { i: 'b' + i, t: two ? 0 : now }; return two; })()) (POTIONS[it.id] ? drink(it.id) : eat(it.id)); /* double-tap food in the backpack to eat it */
-    else if (!st.moved) { const info = document.getElementById(chestModal.hidden ? 'bagInfo' : 'chestInfo'); showBagInfo(info, kind, i, it); if (kind === 'bag' && i < 9) select(i); }
+    else if (!st.moved) { const info = document.getElementById(chestModal.hidden ? 'bagInfo' : 'chestInfo'); showBagInfo(info, kind, i, it); if (kind === 'bag' && i < QUICK) select(i); }
     renderBag(); if (!chestModal.hidden) renderChest(); renderHotbar(); save();
   };
   window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
@@ -5519,11 +5629,11 @@ function renderDex() {
   if (dexTab === '相簿') { renderAlbum(body); return; }
   if (dexTab === '村莊' || dexTab === '村民') { renderVillage(); renderShopLocs(); return; }
   if (dexTab === '進化') { renderEvo(); return; } // the evolution path lives in the encyclopedia
-  const card = (iconSrc, title, sub, got, pic) => `<div class="dex-card${got ? '' : ' unknown'}">${iconSrc ? `<img alt="" ${pic ? 'class="pic" ' : ''}src="${iconSrc}">` : ''}<b>${got ? title : '？？？'}</b><small>${sub}</small></div>`;
+  const card = (iconSrc, title, sub, got, pic, id) => `<div class="dex-card${got ? '' : ' unknown'}"${got && id && RECIPES.some(r => r.out[0] === id && !r.hidden && !r.brew && (r.era || 0) <= era) ? ` data-make="${id}" role="button"` : ''}>${iconSrc ? `<img alt="" ${pic ? 'class="pic" ' : ''}src="${iconSrc}">` : ''}<b>${got ? title : '？？？'}</b><small>${sub}</small></div>`;
   let h = '<div class="dex-grid">';
   if (dexTab === '動物') for (const a of ANIMAL_LIST) h += card(animalPic(a), ANIMAL_NAMES[a], dex.caught.includes(a) ? (a === 'fish' ? '抓到過' : '當過寵物') : dex.seen.includes(a) ? '看過' : '還沒遇到', dex.seen.includes(a), 1);
-  if (dexTab === '礦物') for (const o of ORE_LIST) h += card(icon(BL[o].drop), NAMES[BL[o].drop], dex.ores.includes(o) ? '挖到過' : '還沒挖到', dex.ores.includes(o));
-  if (dexTab === '食物') for (const f of Object.keys(FOOD).map(Number)) h += card(icon(f), NAMES[f], dex.foods.includes(f) ? `飽足 +${FOOD[f]}` : '還沒吃過', dex.foods.includes(f));
+  if (dexTab === '礦物') for (const o of ORE_LIST) h += card(icon(BL[o].drop), NAMES[BL[o].drop], dex.ores.includes(o) ? '挖到過' : '還沒挖到', dex.ores.includes(o), 0, BL[o].drop);
+  if (dexTab === '食物') for (const f of Object.keys(FOOD).map(Number)) h += card(icon(f), NAMES[f], dex.foods.includes(f) ? `飽足 +${FOOD[f]}` : '還沒吃過', dex.foods.includes(f), 0, f);
   h += '</div>';
   if (dexTab === '成就') { h = `<p>已達成 ${achDone.length} / ${ACH.length}</p><div class="ach-list">`; for (const a of ACH) { const done = achDone.includes(a.id); h += `<div class="recipe${done ? '' : ' locked'}"><span class="ing">${done ? '★' : '☆'} ${a.name}</span><span class="ing" style="color:var(--ink-soft);font-weight:600">${a.desc}</span><span class="grow"></span><span class="ing"><img alt="" src="${icon(a.reward[0])}">×${a.reward[1]}</span></div>`; } h += '</div>'; }
   body.innerHTML = h;
@@ -6585,8 +6695,8 @@ function throwAway(id, n) { // drop things on purpose, a little in front of you
 function renderBagCap() {
   const el = document.getElementById('bagCap'); if (!el) return;
   const u = bagUsed(), full = u >= BAG_CAP;
-  el.innerHTML = `<span>空間 <b>${u} / ${BAG_CAP}</b> 格</span><span class="bar${full ? ' full' : ''}"><i style="width:${Math.min(100, u / BAG_CAP * 100)}%"></i></span>`
-    + `<small>${full ? '滿了！放不下的東西會掉在地上。可以在隨手合成做置物箱來放東西。' : '背包有幾格就能放幾種東西，每格最多 99 個。彩色花朵放在錢包不佔空間。把東西拖到視窗外面就能丟掉。'}</small>`;
+  el.innerHTML = `<span>空間 <b>${u} / ${BAG_CAP}</b></span><span class="bar${full ? ' full' : ''}"><i style="width:${Math.min(100, u / BAG_CAP * 100)}%"></i></span><button class="btn" id="bBagAll">${bagAll ? '收起空格' : '展開空格'}</button>` + (full ? '<small>滿了！做一個置物箱來放東西</small>' : '');
+  document.getElementById('bBagAll').onclick = () => { bagAll = !bagAll; renderBag(); };
 }
 // the storage box: a stone-age wooden crate that holds 27 slots, made at the workbench
 const STORAGE = 80;
@@ -6999,7 +7109,8 @@ function updateNpc(m, dt, water, night) {
   else if (hm && !hm.done) {
     busy = true;
     npcBuild(m, dt); // one block at a time, only what they can reach, climbing scaffolding for the roof
-  } else if (hm && npcFarm(m, dt, night)) busy = true;
+  } else if (goShopping(m, dt, night)) busy = true;
+  else if (hm && npcFarm(m, dt, night)) busy = true;
   else if (hm) {
     m.checkT = (m.checkT ?? 20) - dt;
     if (m.checkT <= 0 && era >= MODERN && hm.e < MODERN && !hm.withYou && planet === 'earth') { hm.e = Math.min(era, HOUSE_MATS.length - 1); hm.done = false; m.say = '新時代了，我要把房子翻修成現代風格！'; m.sayT = 3; } // renovating in the modern age
@@ -7017,6 +7128,7 @@ function updateNpc(m, dt, water, night) {
     if (isFestival() && night < .5) { const c = villageCenter() - (m.x + m.w / 2); if (Math.abs(c) > 4) { m.task = 'walk'; m.face = Math.sign(c); m.t = 1.5; } } // party time
   }
   const fx = m.face > 0 ? Math.floor(m.x + m.w + .1) : Math.floor(m.x - .1), fy = Math.floor(m.y + m.h - .1), mx = Math.floor(m.x + m.w / 2);
+  if ((m.task === 'dig' || m.task === 'build') && stallAt && Math.abs(m.x - stallAt.x) < 14) m.task = 'idle'; /* nobody digs or builds in your shop */
   if (m.task === 'dig' && !busy) {
     m.swing = 1; m.digT -= dt;
     if (m.digT <= 0) {
@@ -7073,7 +7185,7 @@ function petGift(m) {
   const [gid, gn] = eraItem(id, n); addItem(gid, gn); m.happy = 1.5; burst(m.x + m.w / 2, m.y, '#ff86b8', 3, 'heart');
   toast(`${petLabel(m)}帶來了 ${gn} 個${NAMES[gid]}！`);
 }
-let farT = 0; function farToast() { if (performance.now() - farT < 1500) return; farT = performance.now(); toast('太遠了，走近一點'); }
+let farT = 0; function farToast() { if (performance.now() - farT < 1500) return; farT = performance.now(); wrong('tAct'); }
 let slash = null, swordCD = 0;
 const BLADES = () => [I_WSWORD, I_CUSWORD, I_SWORD, I_AUSWORD, I_LASER, I_CORESWORD];
 let bladeTexSet = null; const isBladeTex = t => { if (!bladeTexSet) bladeTexSet = new Set(BLADES().map(texFor)); return bladeTexSet.has(t); };
@@ -7293,8 +7405,8 @@ function aquaClick(mob, held) {
   if (Math.random() < .3) toast('螃蟹舉起大鉗子夾了你一下！'); else { burst(mob.x + mob.w / 2, mob.y, '#ff86b8', 3, 'heart'); }
 }
 ACH.push({ id: 'fisher', name: '小漁夫', desc: '用捕捉網抓 5 條魚', ok: () => (stats.fish || 0) >= 5, reward: [I_COOKFISH, 3] });
-// ---------- bronze age raids: raiders from another island come by boat; drive them off to move on to the next era ----------
-const RAID_ERA = 2, RAID_WAVES = [3, 4, 3]; // the last wave brings their chief
+// ---------- knight age raids: raiders from another island come by boat; drive them off to move on to the next era ----------
+const RAID_ERA = 3, RAID_WAVES = [3, 4, 3]; // the last wave brings their chief
 let raid = null, raidDay = -1;
 const raiderAlive = () => mobs.filter(m => m.kind === 'raider' && !m.dead);
 function raidLanding() { // the nearest stretch of sea, and the beach just before it
@@ -7313,8 +7425,8 @@ function raidLanding() { // the nearest stretch of sea, and the beach just befor
 function spawnRaider(x, chief) {
   let y = SKY_TOP; while (y < H - 1 && !isSolid(get(Math.floor(x), y))) y++;
   const r = rng(Math.floor(x * 7 + Math.random() * 999)), lk = {}; for (const k in LOOK_OPTS) lk[k] = Math.floor(r() * LOOK_OPTS[k].length);
-  mobs.push({ kind: 'raider', chief, name: chief ? '侵略者首領' : '侵略者', gear: chief ? 'raiderChief' : 'raider', look: lk, era: RAID_ERA, stage: chief ? 3 : 2,
-    heldTex: texFor(toolId('axe', 3)), x, y: y - 1.35, w: .72, h: 1.3, hp: chief ? 24 : 6, max: chief ? 24 : 6, col: '#c0492f',
+  mobs.push({ kind: 'raider', chief, name: chief ? '侵略者首領' : '侵略者', gear: chief ? 'raiderChief' : 'raider', look: lk, era: 2, stage: chief ? 3 : 2,
+    heldTex: texFor(toolId('axe', 3)), x, y: y - 1.35, w: .72, h: 1.3, hp: chief ? 30 : 8, max: chief ? 30 : 8, col: '#c0492f',
     vx: 0, vy: 0, t: 1, face: -raid.dir, fade: 1, hurt: 0, happy: 0, walk: 0, say: chief ? '這座島歸我們了！' : '', sayT: chief ? 3 : 0, nameT: chief ? 999 : 0, swing: 0, atk: 1, onGround: false });
 }
 function startRaid(early) {
@@ -7334,16 +7446,15 @@ function raidOver(won) {
   for (const m of mobs) if (m.kind === 'raider') { m.dead = true; burst(m.x + m.w / 2, m.y + .6, '#c9c3b8', 6); }
   const wasRaid = raid; raid = null;
   if (!won) { toast('侵略者搶了些東西就跑了…準備好再點烽火迎戰吧'); return; }
-  if (era === RAID_ERA) bossDone[RAID_ERA] = true;
   addItem(I_COPPER, 6); if (hasCoins()) addItem(I_COIN, 40); addXp(30); stat('raids'); sfx('ach');
   for (let i = 0; i < 4; i++) burst(player.x + player.w / 2, player.y + .4, ['#ffd34d', '#ff86b8', '#9fe0ff', '#fff'][i], 12, 'sparkle');
-  eventToast(era === RAID_ERA ? '擊退了所有侵略者！村莊保住了，現在可以進化了' : '擊退了所有侵略者！村莊保住了');
+  eventToast('擊退了所有侵略者！村莊保住了' + (era === RAID_ERA && !bossDone[RAID_ERA] && (lead.rep.king || 0) < 3 ? '，接下來完成國王的任務' : ''));
   for (const m of mobs) if (m.kind === 'npc' && Math.abs(m.x - player.x) < 30) { m.say = '謝謝你保護了村莊！'; m.sayT = 3; burst(m.x + m.w / 2, m.y, '#ff86b8', 3, 'heart'); }
   checkAch(); checkEvo(); save();
 }
 function updateRaid(dt, dl) {
   if (era === RAID_ERA && planet === 'earth' && net.role !== 'guest') {
-    if (prog.raidNext == null) prog.raidNext = dayNum() + 1;
+    if (!prog.raidV) { prog.raidV = 1; prog.raidNext = dayNum() + 1; } /* the first day in this age is always quiet */
     if (!raid && dayNum() >= prog.raidNext && prog.raidWarn !== prog.raidNext) { prog.raidWarn = prog.raidNext; eventToast('遠方的海面上出現了船影…侵略者今天白天會來，快準備武器和盔甲！'); sfx('horn'); }
     if (!raid && dayNum() >= prog.raidNext && raidDay !== dayNum() && dl > .6 && !mobs.some(m => m.kind === 'boss')) startRaid(false);
   }
@@ -7390,7 +7501,7 @@ function raidFlat(now) { // their longship rocking at the shore
 }
 ACH.push({ id: 'defender', name: '村莊守護者', desc: '擊退一次別的島的侵略者', ok: () => (stats.raids || 0) >= 1, reward: [I_COPPER, 4] });
 // ---------- what each era asks of you before you can move on ----------
-// stone: beat the slime king · farming: a big harvest · bronze: drive off the raiders · knight: the king's requests · modern: two inventions
+// stone: beat the slime king · farming: a big harvest · bronze: run a shop of your own · knight: the king's requests and the raiders · modern: two inventions
 const I_ENERGY = 168;
 NAMES[I_ENERGY] = '永動能源'; ORDER.push(I_ENERGY); CAT_OF[I_ENERGY] = '機關'; ITEM_ERA[I_ENERGY] = 4; ITEM_ERA[I_ROCKET] = 4;
 RECIPES.push({ in: [[212, 1], [WIRE, 4], [I_GOLD, 2]], out: [I_ENERGY, 1], era: 4, hidden: true }); /* powered by a 地心晶石 from the underworld */
@@ -7407,7 +7518,8 @@ const invented = id => RECIPES.some((rc, i) => rc.out[0] === id && (found.includ
 const harvested = () => Math.max(0, (stats.harvest || 0) - (prog.harvestBase ?? (stats.harvest || 0)));
 const ERA_GOALS = {
   1: { need: 3, prog: () => (prog.kinds || []).length, desc: '收成 3 種不同的作物：小麥、紅蘿蔔和南瓜各收成一次。紅蘿蔔和南瓜的種子挖草地有機會掉，也可以跟村民要。' },
-  3: { need: 3, prog: () => lead.rep.king || 0, desc: '去村莊旁的王座找國王，完成國王交代的 3 個任務（每天一個），被冊封為爵士。' },
+  2: { need: 2, prog: () => (shopCust() >= SHOP_NEED[0] ? 1 : 0) + (shopEarn() >= SHOP_NEED[1] ? 1 : 0), get desc() { return `開一間自己的店：在青銅工坊做「攤位」，放進有牆、有屋頂、有門、有燈光的房子，再幫村民完成 1 次委託，村民就會來買東西。客人 ${Math.min(shopCust(), SHOP_NEED[0])}/${SHOP_NEED[0]} 位，賺到彩色花朵 ${Math.min(shopEarn(), SHOP_NEED[1])}/${SHOP_NEED[1]} 朵。`; } },
+  3: { need: 4, prog: () => Math.min(3, lead.rep.king || 0) + ((stats.raids || 0) >= 1 ? 1 : 0), get desc() { return `去村莊旁的王座找國王，完成國王交代的 3 個任務（每天一個），被冊封為爵士：${Math.min(3, lead.rep.king || 0)}/3。還要擊退別的島的侵略者：${(stats.raids || 0) >= 1 ? '完成' : '還沒'}。他們每隔幾天會乘船來襲，分三波進攻。`; } },
   4: { need: 3, prog: () => (invented(I_ROCKET) ? 1 : 0) + (invented(I_ENERGY) ? 1 : 0) + ((stats.partyKing || 0) >= 1 ? 1 : 0), desc: '晚上到舞廳的舞會連續跟上 16 拍當上舞王，並在實驗台發明出「永動能源」和「火箭」：實驗台可以在工作台做，或找實驗室的科學家。研究筆記：永動能源＝粉晶 2 + 電線 4 + 金錠 2；火箭＝永動能源 1 + 金錠 4 + 水泥 4。' },
 };
 function checkGoals() {
@@ -7417,7 +7529,7 @@ function checkGoals() {
 }
 function goalHtml() {
   const G = ERA_GOALS[era], B = BOSSES[era];
-  return `<p class="boss-need">進化條件：<b>${B.name}</b>　${Math.min(G.prog(), G.need)} / ${G.need}<br><small>${G.desc}</small></p>`;
+  return `<p class="boss-need">進化條件：<b>${B.name}</b>　${Math.min(G.prog(), G.need)} / ${G.need}<br><small>${G.desc}</small>${era === RAID_ERA && !((stats.raids || 0) >= 1) ? '<button class="btn primary" id="bBoss">點起烽火，讓侵略者現在就來</button>' : ''}</p>`;
 }
 // ---------- the space age: keep flying up past the top of the sky and you reach the moon (and back) ----------
 let flyT = 0, flyCD = 0, flyHint = false;
@@ -7765,7 +7877,7 @@ function spawnCave(night = 1) {
     else if (slimes < 2) { const big = false; m = { kind: 'slime', big, x: x + .05, w: big ? 1.4 : .9, h: big ? 1.05 : .7, hp: big ? 6 : 2, col: ['#8f7bd6', '#5fc9b8', '#6f8fe0'][Math.floor(Math.random() * 3)], vx: 0, vy: 0, t: Math.random() * 2, face: -side, fade: 1, hurt: 0, happy: 0 }; m.y = y + 1 - m.h - .01; }
     if (!m) continue;
     m.cave = true; mobs.push(m);
-    if (!caveTold) { caveTold = true; softToast('地底的黑暗裡住著怪獸！帶著火把，有光的地方比較安全'); }
+    if (!caveTold) { caveTold = true; softToast('暗處有怪獸，帶著火把'); }
     if (m.kind === 'spider' && !spiderTold) { spiderTold = true; softToast('洞穴裡爬出了大蜘蛛！牠們很快，會撲過來咬人，還會吐絲把你黏住'); }
     if (m.kind === 'zombie' && !zombieTold) { zombieTold = true; softToast('好深的地方出現了殭屍！牠們不怕火，走得慢但很耐打'); }
     return;
@@ -7870,7 +7982,7 @@ function updateMobs(dt, night) {
     if (wild < (want === 'slime' ? 5 : 4)) spawnMob(want);
     if (era >= 1 && mobs.filter(m => m.kind === 'npc').length < 4 && Math.random() < .4) spawnMob('npc');
     spawnAqua(); spawnShade(night); spawnCave(night); if (under && player.y < under.y0 && player.y > under.y0 - 30 && player.x > under.x0 - 10 && player.x < under.x1 + 10) spawnCave(night); // twice as fast over the roof
-    if (mobs.filter(m => m.kind === 'wolf' || m.kind === 'boar' || m.kind === 'bear').length < (season() === 3 ? 3 : 2) && Math.random() < .12) spawnMob(night > .5 ? 'wolf' : biome[clamp(Math.floor(player.x), 0, W - 1)] === 2 ? 'bear' : 'boar');
+    if (!(learning() && !equip.weapon) /* no beasts before you have something to hit back with */ && mobs.filter(m => m.kind === 'wolf' || m.kind === 'boar' || m.kind === 'bear').length < (season() === 3 ? 3 : 2) && Math.random() < .12) spawnMob(night > .5 ? 'wolf' : biome[clamp(Math.floor(player.x), 0, W - 1)] === 2 ? 'bear' : 'boar');
   }
   const pcx = player.x + player.w / 2;
   for (const m of mobs) {
@@ -8056,14 +8168,14 @@ let shake = 0;
 
 // ---------- hud ----------
 const heartsEl = document.getElementById('hearts'), clockEl = document.getElementById('clock');
-function renderHearts() { let s = ''; for (let i = 0; i < maxHp(); i++) s += i < player.hp ? '♥' : '<span class="off">♥</span>'; heartsEl.innerHTML = s; }
+function renderHearts() { let s = ''; for (let i = 0; i < maxHp(); i++) s += i < player.hp ? '♥' : '<span class="off">♥</span>'; heartsEl.innerHTML = s; heartsEl.classList.toggle('low', player.hp <= 2); }
 let lastClock = '';
 function phaseName(t) { return t < .1 ? '早上' : t < .45 ? '白天' : t < .58 ? '黃昏' : t < .9 ? '晚上' : '清晨'; }
 
 // ---------- update ----------
 let ctxOn = false, regen = 0, saveTimer = 0, jumpBuf = 0, coyote = 0;
 function update(dt) {
-  time += dt; fxTick(dt); updateBombs(dt); coreHeat(dt);
+  time += dt * (learning() && !netOn() ? .4 : 1); fxTick(dt); updateBombs(dt); coreHeat(dt);
   const t = (time % DAY) / DAY, dl = dayLight(t), night = 1 - (dl - .28) / .72;
   const p = player;
   const left = keys['a'] || keys['arrowleft'], right = keys['d'] || keys['arrowright'], upAim = touchAim && PUT.by === 'key' || ACT.press && ACT.press.by === 'key', jump = keys[' '] || !upAim && (keys['w'] || keys['arrowup']), down = keys['s'] || keys['arrowdown'];
@@ -8179,14 +8291,14 @@ function update(dt) {
       if (id === CHEST && vaultLocked(tx, ty) && toolWarnT <= 0) { toolWarnT = 2.5; toast('國王的寶箱敲不開…要先被冊封為爵士'); }
       if (mi && !mi.ok) { // too hard for the pickaxes you own
         mining = null; player.toolTex = null;
-        if (toolWarnT <= 0) { toolWarnT = 2.5; toast(`${blockName(id)}太硬了，要拿著${tierName(mi.need)}以上才挖得動`); }
+        if (toolWarnT <= 0) { toolWarnT = 2.5; wrong('tAct'); showToast(`要用${tierName(mi.need)}`, 2200, picOf(toolId('pick', mi.need))); }
       } else if (mi) {
-        if (!mining || mining.x !== tx || mining.y !== ty) { mining = { x: tx, y: ty, p: digKeep && digKeep.x === tx && digKeep.y === ty && performance.now() - digKeep.t < 1500 ? digKeep.p : 0 }; digKeep = null; if (mi.slow && toolWarnT <= 0) { toolWarnT = 4; toast(`${held ? '拿這個' : '空手'}挖${blockName(id)}很慢，拿${TOOL_CALL[mi.slow]}會快很多`); } }
+        if (!mining || mining.x !== tx || mining.y !== ty) { mining = { x: tx, y: ty, p: digKeep && digKeep.x === tx && digKeep.y === ty && performance.now() - digKeep.t < 1500 ? digKeep.p : 0 }; digKeep = null; if (mi.slow && toolWarnT <= 0 && !learning()) { toolWarnT = 4; toast(`${held ? '拿這個' : '空手'}挖${blockName(id)}很慢，拿${TOOL_CALL[mi.slow]}會快很多`); } }
         mining.p += dt + tapDig; tapDig = 0; mining.speed = mi.speed; player.toolTex = mi.tex; mining.laser = !!mi.laser; // only the laser drill shines a beam
         mining.st = (mining.st || 0) - dt; if (mining.st <= 0) { mining.st = .22; sfx('dig', id); }
         { const beat = Math.floor(player.swing / 6.2832 + .46); if (mining.beat != null && beat !== mining.beat) burst(tx + .5 - player.face * .4, ty + .4, BL[id].color, 5); mining.beat = beat; } /* chips fly at the moment the tool lands */
         mining.hard = chopHard(id, tx, ty, mi);
-        if (mining.p >= mining.hard / mi.speed) { breakBlock(tx, ty); ACT.dugT = clk; guide.flags.dug = 1; mining = null; digStreak = true; if (mi.tool) wearOut(mi.tool, false); }
+        if (mining.p >= mining.hard / mi.speed) { breakBlock(tx, ty); ACT.dugT = clk; if (!guide.flags.dug || G.step === GUIDE[1]) guide.hole = [tx, ty]; guide.flags.dug = 1; mining = null; digStreak = true; if (mi.tool) wearOut(mi.tool, false); }
       } else mining = null;
     } else mining = null;
     }
@@ -8208,7 +8320,7 @@ function update(dt) {
 
   checkGive();
   netRec = false; updateNet(dt); updateGuide(dt); updateMap(dt); updateTorchInHand(dt); updateFlames(dt);
-  guideAnimals(dt); updateMobs(dt, night); spawnMoonBad(dt); updateFalling(dt); updateFlow(dt); updateArrows(dt); updateLoot(dt); updateWorldSystems(dt, night, dl); updateCulture(dt, dl, night); updateRaid(dt, dl);
+  guideAnimals(dt); updateMobs(dt, night); spawnMoonBad(dt); updateFalling(dt); updateFlow(dt); updateArrows(dt); updateLoot(dt); updateWorldSystems(dt, night, dl); updateCulture(dt, dl, night); updateRaid(dt, dl); updateStall(dt, dl);
   for (const q of parts) { q.vy += (q.type === 'heart' || q.type === 'sparkle' || q.type === 'note' ? 2 : 22) * dt; if (q.type === 'heart' || q.type === 'note') q.vy = Math.min(q.vy, -1); q.x += q.vx * dt; q.y += q.vy * dt; q.vx *= .96; q.life -= dt; }
   parts = parts.filter(q => q.life > 0);
   if (parts.length > 400) parts.splice(0, parts.length - 400);
@@ -9655,7 +9767,14 @@ function drawParts() {
   ctx.globalAlpha = 1;
 }
 const glowPic = softTex(128, 128, g => { const r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, 'rgba(255,179,71,.68)'); r.addColorStop(.45, 'rgba(255,150,66,.3)'); r.addColorStop(1, 'rgba(255,140,60,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); });
-function drawLight(v, dl, now) {
+let heroDark = 0;
+function heroRim() { /* only in the dark: the same figure, with a thin pale line round it */
+  const c = FIG.cells.get(player), al = clamp((heroDark - .3) * 1.4, 0, .75); if (!c || al <= .03 || player.hp <= 0) return; const k = FIG.k, w = c.w, h = c.h, q = Math.max(1, Math.round(k * 1.2)), R = figSheet('rim', w, h); R.clearRect(0, 0, w + 2, h + 2);
+  for (const [dx, dy] of [[q, 0], [-q, 0], [0, q], [0, -q]]) R.drawImage(FIG.a.canvas, c.sx, c.sy, w, h, dx, dy, w, h);
+  R.globalCompositeOperation = 'source-in'; R.fillStyle = '#fff0c2'; R.fillRect(0, 0, w, h); R.globalCompositeOperation = 'destination-out'; R.drawImage(FIG.a.canvas, c.sx, c.sy, w, h, 0, 0, w, h); R.globalCompositeOperation = 'source-over';
+  ctx.save(); ctx.globalAlpha = al; ctx.drawImage(R.canvas, 0, 0, w, h, c.x, c.y, w / k, h / k); ctx.restore();
+}
+function drawLight(v, dl, now) { heroDark = 0;
   const { x0, y0, x1, y1, lights } = v, gw = x1 - x0 + 1, gh = y1 - y0 + 1;
   if (lc.width !== gw || lc.height !== gh) { lc.width = gw; lc.height = gh; limg = lg.createImageData(gw, gh); }
   // also collect lights just outside the screen
@@ -9688,6 +9807,7 @@ function drawLight(v, dl, now) {
     for (let j = 1; j < mh; j++) for (let i = 1; i < mw; i++) { const k = j * mw + i, v = Math.max(lgrid[k - 1], lgrid[k - mw]) - ldec[k]; if (v > lgrid[k]) lgrid[k] = v; }
     for (let j = mh - 2; j >= 0; j--) for (let i = mw - 2; i >= 0; i--) { const k = j * mw + i, v = Math.max(lgrid[k + 1], lgrid[k + mw]) - ldec[k]; if (v > lgrid[k]) lgrid[k] = v; }
   }
+  { const k = (Math.floor(pcy) - ay) * mw + Math.floor(pcx) - ax; heroDark = 1 - clamp(lgrid[k] || 0, 0, 1); }
   let maxDark = 0; const pux = Math.floor(pcx), underP = pux >= 0 && pux < W && pcy > sky[pux] + 1; /* underground with no light: pitch black, only you are faintly visible */
   for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) {
     const tx = x0 + i, ty = y0 + j;
@@ -9754,7 +9874,7 @@ function render(now) {
   ctx.imageSmoothingEnabled = true;
   const v = drawWorld(now);
   drawFalling(); drawArrows(); drawLoot(now); drawShots(now);
-  drawCamps(now); drawCulture(now); drawRaid(now);
+  drawCamps(now); drawCulture(now); drawRaid(now); drawStalls();
   for (const m of mobs) { drawMobShade(m); drawMob(m, now); if (m.stuck > 0) drawGoo(m, now); if (m.burn > 0) drawMobFire(m, now); }
   drawBombs(now); drawMoonUfo(now, false); drawPlayer(now); drawMoonUfo(now, true);
   if (webT > 0) { // strands of web wrapped round you
@@ -9767,7 +9887,7 @@ function render(now) {
   drawWater(v.waters, now);
   drawWet(); drawParts();
   drawWeather(now);
-  drawLight(v, dl, now); shineMoon(); drawGuideHint(now); drawUnderCore(now); // the core glows over the dark
+  drawLight(v, dl, now); heroRim(); shineMoon(); drawGuideHint(now); drawUnderCore(now); // the core glows over the dark
   if (flash > 0) { ctx.fillStyle = `rgba(255,255,250,${flash * .55})`; ctx.fillRect(-20, -20, VW + 40, VH + 40); }
   drawAim(); drawPops(); camX = realX; camY = realY;
 }
@@ -10050,7 +10170,7 @@ function explode(x, y) {
   const R = 2.6, cx = Math.floor(x), cy = Math.floor(y);
   for (let yy = cy - 3; yy <= cy + 3; yy++) for (let xx = cx - 3; xx <= cx + 3; xx++) {
     if (Math.hypot(xx + .5 - x, yy + .5 - y) > R) continue;
-    const id = get(xx, yy); if (id === A || id === WATER || id === LAVA || id === CORE || id === CHEST || id === 97 || id === STORAGE || !BL[id] || BL[id].hard === Infinity) continue; // chests and bedrock hold
+    const id = get(xx, yy); if (id === A || id === WATER || id === LAVA || id === CORE || id === CHEST || id === 97 || id === STORAGE || id === STALL || !BL[id] || BL[id].hard === Infinity) continue; // chests and bedrock hold
     breakBlock(xx, yy);
   }
   const px = player.x + player.w / 2, py = player.y + player.h / 2, pd = Math.hypot(px - x, py - y);
@@ -10121,6 +10241,106 @@ for (const [id, n, ins] of [
   [201, 2, [[GLASS, 1], [I_APPLE, 2], [I_SHROOM, 1]]], [202, 2, [[GLASS, 1], [CANDY, 1], [I_WHEAT, 2]]], [203, 2, [[GLASS, 1], [I_JELLY, 2]]],
   [204, 2, [[GLASS, 1], [I_CARROT, 2]]], [205, 1, [[GLASS, 1], [I_MEAT, 2], [I_GEM, 1]]], [206, 2, [[GLASS, 1], [I_COAL, 2], [I_COPPER, 1]]], [207, 2, [[GLASS, 1], [I_FISH, 2]]], [208, 1, [[GLASS, 1], [I_BLOSSOM, 2], [I_COPPER, 1]]]])
   RECIPES.push({ in: ins, out: [id, n], era: 4, brew: true });
+// ---------- your own shop: from the bronze age you put a stall in a house of yours, set a price, and villagers come to buy ----------
+const STALL = 98, STALL_SLOTS = 4, SHOP_NEED = [5, 40];
+def(STALL, 0, .6, STALL, '#c98a4a'); NAMES[STALL] = '攤位'; ORDER.push(STALL); CAT_OF[STALL] = '家具'; ITEM_ERA[STALL] = 2;
+SPRITE[STALL] = special(g => { // a striped awning on two posts over a wooden counter
+  g.fillStyle = '#7a4e2a'; g.fillRect(6, 10, 5, 52); g.fillRect(53, 10, 5, 52);
+  const c = g.createLinearGradient(0, 38, 0, 62); c.addColorStop(0, '#c9965e'); c.addColorStop(1, '#8a5a32'); g.fillStyle = c; g.fillRect(4, 42, 56, 20);
+  g.strokeStyle = 'rgba(60,35,15,.5)'; g.lineWidth = 1.4; for (const x of [18, 32, 46]) { g.beginPath(); g.moveTo(x, 43); g.lineTo(x, 62); g.stroke(); }
+  g.fillStyle = '#e0b27a'; g.fillRect(1, 38, 62, 6); g.fillStyle = 'rgba(70,40,15,.35)'; g.fillRect(1, 43, 62, 1.5);
+  for (let i = 0; i < 6; i++) { g.fillStyle = i % 2 ? '#f6ecd2' : '#c0492f'; g.beginPath(); g.moveTo(2 + i * 10, 3); g.lineTo(12 + i * 10, 3); g.lineTo(12 + i * 10, 14); g.arc(7 + i * 10, 14, 5, 0, Math.PI); g.closePath(); g.fill(); }
+  g.fillStyle = 'rgba(60,30,10,.35)'; g.fillRect(2, 1, 60, 3);
+});
+RECIPES.push({ in: [[PLANK, 6], [THATCH, 2]], out: [STALL, 1], era: 2 }); /* stays last: old saves remember found recipes by their place in this list */
+const STALL_X = { [I_BREAD]: 5, [I_STEAK]: 6, [I_CARROT]: 2, [I_PUMPKIN]: 3, [GLASS]: 2, [ROOFTILE]: 2, [I_TREAT]: 3, [LANTERN]: 3, [TABLE]: 3, [CHAIR]: 3, [PAINTING]: 4, [I_COOKFISH]: 4, [I_GBPIE]: 5 };
+const STALL_WISH = [I_BREAD, I_APPLE, I_WHEAT, I_CARROT, I_PUMPKIN, I_EGG, I_STEAK, LANTERN, GLASS, BRICK, TABLE, I_FUR];
+const STALL_PRICES = [['便宜', '賣得最快'], ['普通', '大多會買'], ['貴一點', '賺得多，有些人會嫌貴']];
+const stallBase = id => STALL_X[id] || SELL_PRICE[id] || 0;
+function stallPrice(id, lv = prog.shopPrice ?? 1) { const b = stallBase(id); return lv === 0 ? Math.max(b, Math.round(b * 1.2)) : lv === 1 ? Math.max(b + 1, Math.round(b * 1.6)) : Math.max(b + 2, Math.round(b * 2.4)); }
+const shopCust = () => prog.shopCust || 0, shopEarn = () => prog.shopEarn || 0;
+let stallAt = null, stallScanT = 0, stallOk = null, stallT = 5, stallKey = null;
+function stallGoods(key) { const a = chests[key] || (chests[key] = []); while (a.length < STALL_SLOTS) a.push(null); return a; }
+function stallCheck(x, y) { /* walls and a roof all round, a door, and a light */
+  const seenC = new Set([x + ',' + y]), q = [[x, y]], isGate = id => isDoor(id) || id === AUTODOOR || id === AUTODOOR_OPEN || id === IRONDOOR || id === IRONDOOR_OPEN, R = { room: true, door: false, lamp: false, folk: (stats.quests || 0) >= 1 };
+  const look = (a, b) => { const id = get(a, b); if (isGate(id)) { R.door = true; if (R.doorX == null) R.doorX = a; } if (LIGHTS_SCARE.has(id)) R.lamp = true; return id; };
+  while (q.length && R.room) { const [a, b] = q.pop(); look(a, b);
+    for (const [i, j] of [[a + 1, b], [a - 1, b], [a, b + 1], [a, b - 1]]) { const id = look(i, j), k = i + ',' + j; if (isGate(id) || walkSolid(i, j) || seenC.has(k)) continue; seenC.add(k); q.push([i, j]); if (seenC.size > 150) { R.room = false; break; } } }
+  if (!R.room) { R.door = R.lamp = false; for (let j = y - 5; j <= y + 3; j++) for (let i = x - 8; i <= x + 8; i++) look(i, j); }
+  R.ok = R.room && R.door && R.lamp && R.folk; return R;
+}
+function stallScan() { /* the stall that is open for business: the first one that has everything it needs */
+  stallAt = null; stallOk = null; if (planet !== 'earth' || era < 2) return;
+  for (const k in chests) { const [x, y] = k.split(',').map(Number); if (get(x, y) !== STALL) continue; const c = stallCheck(x, y), goods = stallGoods(k).some(Boolean); if (!stallAt || c.ok && (!stallOk.ok || goods && !stallAt.goods)) { stallAt = { x, y, key: k, goods }; stallOk = c; } }
+}
+function pickWish() { const L = STALL_WISH.filter(id => itemEra(id) <= era && id !== prog.shopWish); prog.shopWish = L[Math.floor(Math.random() * L.length)]; prog.shopWishDay = dayNum(); }
+function stallSale(m) { /* a customer looks the goods over; returns what was bought */
+  const say = t => { if (m) { m.say = t; m.sayT = 3; m.nameT = 3; } }, a = stallGoods(stallAt.key), full = a.map((s, i) => s ? i : -1).filter(i => i >= 0); if (!full.length) { say('都賣完了啊…下次再來！'); return null; }
+  const w = full.find(i => a[i].id === prog.shopWish), wish = w != null, i = wish ? w : full[Math.floor(Math.random() * full.length)], s = a[i], lv = prog.shopPrice ?? 1;
+  if (!wish && Math.random() > [1, .85, .45][lv]) { say(Math.random() < .5 ? `${NAMES[s.id]}有點貴，我再想想…` : `有${NAMES[prog.shopWish]}嗎？我想買那個`); return null; }
+  const n = Math.min(s.n, wish ? 2 : lv === 2 ? 1 : 1 + Math.floor(Math.random() * (lv === 0 ? 3 : 2))), got = Math.max(1, Math.round(n * stallPrice(s.id) * (wish ? 1.5 : 1)));
+  s.n -= n; if (s.n <= 0) a[i] = null; addItem(I_COIN, got); prog.shopCust = shopCust() + 1; prog.shopEarn = shopEarn() + got; sfx('coin'); stat('shopSales');
+  if (m) { say(wish ? `太好了，我就是在找${NAMES[s.id]}！` : ['謝謝老闆！', '你的店真不錯！', '這個我要了！'][Math.floor(Math.random() * 3)]); burst(m.x + m.w / 2, m.y, '#ffd34d', 6, 'sparkle'); addLove(m, 1); }
+  toast(`賣出 ${n} 個${NAMES[s.id]}，賺了 ${got} 朵彩色花朵${!bossDone[2] && era === 2 ? `（客人 ${Math.min(shopCust(), SHOP_NEED[0])}/${SHOP_NEED[0]}，花朵 ${Math.min(shopEarn(), SHOP_NEED[1])}/${SHOP_NEED[1]}）` : ''}`);
+  if (wish) pickWish(); if (!a.some(Boolean)) setTimeout(() => toast('攤位的東西賣完了，記得補貨'), 2500); save(); return s.id;
+}
+function updateStall(dt, dl) {
+  if (planet !== 'earth' || era < 2 || net.role === 'guest') return;
+  stallScanT -= dt; if (stallScanT <= 0) { stallScanT = 2; stallScan(); }
+  if (!stallAt || !stallOk.ok || !stallAt.goods || dl < .5 || raid) return;
+  if (!prog.shopWish || prog.shopWishDay !== dayNum()) pickWish();
+  for (const m of mobs) if (m.buy && (m.buy.age = (m.buy.age || 0) + dt) > 40) m.buy = null; /* held up by a monster on the way: the next one may come */
+  stallT -= dt; if (stallT > 0 || mobs.some(m => m.buy)) return;
+  const near = Math.abs(player.x - stallAt.x) < 45, who = near ? mobs.filter(m => m.kind === 'npc' && !m.follow && !m.dead && !(m.sayT > 0) && !(m.home && !m.home.done)) : [];
+  if (who.length) { const m = who[Math.floor(Math.random() * who.length)]; m.buy = { t: 0, wait: 0 }; stallT = 12 + Math.random() * 10; }
+  else { stallT = 35 + Math.random() * 20; if (stallGoods(stallAt.key).some(Boolean)) stallSale(null); } /* you are far away: the stall keeps selling, only slower */
+}
+function goShopping(m, dt, night) { /* a villager on the way to your stall */
+  if (!m.buy) return false; const s = stallAt; if (!s || !stallOk.ok || night > .5 || raid || planet !== 'earth') { m.buy = null; return false; }
+  const B = m.buy, cx = m.x + m.w / 2, dx = s.x + .5 - cx, half = VW / T / 2 + 1, seenM = Math.abs(cx - player.x) < half; B.t += dt;
+  if (!B.near && !seenM && Math.abs(dx) > 14) { /* out of sight: they set off from just beyond the edge of the picture */
+    const d0 = stallOk.doorX != null && stallOk.doorX !== s.x ? Math.sign(stallOk.doorX - s.x) : cx < s.x ? -1 : 1; for (const d of [d0, -d0]) { for (let k = 9; k < 34; k++) { const x = s.x + d * k; if (x < 4 || x > W - 5) break; if (Math.abs(x - player.x) > half && get(x, sky[x] - 1) !== WATER && get(x, sky[x]) !== WATER) { m.x = x + .1; m.y = sky[x] - m.h - .05; m.vx = m.vy = 0; B.near = true; break; } } if (B.near) break; }
+    B.near = true; B.t = 0; return true; }
+  if (Math.abs(dx) < 1.6 && Math.abs(m.y + m.h - s.y - 1) < 1.6) {
+    m.task = 'idle'; m.face = Math.sign(dx) || 1; B.wait += dt; if (B.wait > 1.4) { stallSale(m); stallScanT = 0; m.buy = null; m.task = 'walk'; m.face = Math.sign((stallOk.doorX ?? s.x - m.face) - cx) || 1; m.t = 5; } return true; }
+  if (Math.abs(cx - (B.lx ?? -99)) > .4) { B.lx = cx; B.stuck = 0; } else B.stuck += dt;
+  if (B.t > 25 || B.stuck > 2 && Math.abs(dx) < 10 || B.stuck > 6) { /* a wall, a cliff or a locked door in the way: they find their way in */
+    for (const i of [1, -1, 0]) if (!walkSolid(s.x + i, s.y) && !walkSolid(s.x + i, s.y - 1)) { m.x = s.x + i + .5 - m.w / 2; m.y = s.y + 1 - m.h - .02; m.vx = m.vy = 0; B.stuck = 0; break; }
+    if (B.t > 32) m.buy = null; return true; }
+  m.task = 'walk'; m.face = Math.sign(dx); return true;
+}
+const stallModal = document.getElementById('stallModal');
+function openStall(x, y) {
+  if (net.role === 'guest') { toast('要在自己的島上才能開店'); return; } if (planet !== 'earth') { toast('這裡沒有客人，把攤位放在地球上吧'); return; }
+  if (era < 2) { toast('青銅時代才能開店'); return; } stallKey = x + ',' + y; if (!prog.shopWish) pickWish(); closeModals(); stallModal.hidden = false; renderStall(); guide.flags.stall = 1;
+}
+function stallMove(id, n) { /* n > 0: onto the stall, n < 0: back into the bag */
+  const a = stallGoods(stallKey); let i = a.findIndex(s => s && s.id === id);
+  if (n > 0) { if (i < 0) i = a.indexOf(null); if (i < 0) { toast('攤位滿了，最多放 4 種東西'); return; } n = Math.min(n, inv[id] || 0, 99 - (a[i] ? a[i].n : 0)); if (n <= 0) return; takeItem(id, n); a[i] = { id, n: (a[i] ? a[i].n : 0) + n }; sfx('place', LOG); }
+  else if (i >= 0) { const k = a[i].n; a[i] = null; addItem(id, k); }
+  stallScanT = 0; stallT = Math.min(stallT, 5); renderHotbar(); renderStall(); save();
+}
+function renderStall() {
+  const [x, y] = stallKey.split(',').map(Number), C = stallCheck(x, y), a = stallGoods(stallKey), lv = prog.shopPrice ?? 1, el = document.getElementById('stallBody'), li = (ok, t) => `<li class="${ok ? 'good' : 'bad'}">${ok ? '✓' : '✗'} ${t}</li>`;
+  const coin = `<img alt="" src="${icon(I_COIN)}" width="20" height="20" style="vertical-align:-4px">`;
+  el.innerHTML = (C.ok ? `<p><b>營業中。</b>白天村民會來買東西，晚上休息。</p>` : `<p><b>還不能開店，要先準備好：</b></p><ul class="warn-list">${li(C.room, '四面有牆，上面有屋頂')}${li(C.door, '有一扇門')}${li(C.lamp, '有燈光，像是點燃的火把')}${li(C.folk, '幫村民完成 1 次委託')}</ul>`)
+    + `<p>${coin} 已經服務 <b>${shopCust()}</b> 位客人，賺了 <b>${shopEarn()}</b> 朵彩色花朵。<br>客人正在找：<img alt="" src="${icon(prog.shopWish)}" width="22" height="22" style="vertical-align:-5px"> <b>${NAMES[prog.shopWish]}</b>，賣這個會多賺一半。</p><h3>價錢</h3><div class="opt-row" id="stallLv"></div><h3>攤位上</h3><div id="stallOn"></div><h3>從背包放上去</h3><div id="stallBag"></div>`;
+  STALL_PRICES.forEach(([t, d], i) => { const b = document.createElement('button'); b.className = 'opt' + (lv === i ? ' on' : ''); b.textContent = t; b.title = d; b.onclick = () => { prog.shopPrice = i; renderStall(); save(); }; document.getElementById('stallLv').appendChild(b); });
+  document.getElementById('stallLv').insertAdjacentHTML('afterend', `<p class="stall-note">${STALL_PRICES[lv][1]}</p>`);
+  const row = (box, html, bs) => { const r = document.createElement('div'); r.className = 'recipe'; r.innerHTML = html + '<span class="grow"></span>'; for (const [t, fn, p] of bs) { const b = document.createElement('button'); b.className = 'btn' + (p ? ' primary' : ''); b.textContent = t; b.onclick = fn; r.appendChild(b); } box.appendChild(r); };
+  const on = document.getElementById('stallOn'), bag = document.getElementById('stallBag'), tag = id => `<span class="ing" style="color:#8a5a1a">每個 ${coin}${stallPrice(id)}</span>`;
+  for (const s of a) if (s) row(on, `<span class="ing"><img alt="" src="${icon(s.id)}">${NAMES[s.id]} ×${s.n}</span>${tag(s.id)}`, [['拿回來', () => stallMove(s.id, -1)]]);
+  if (!on.children.length) on.innerHTML = '<div class="empty">還沒有東西，從下面選要賣的放上來。</div>';
+  const ids = ORDER.filter(id => inv[id] > 0 && stallBase(id) > 0 && id !== I_COIN);
+  for (const id of ids) row(bag, `<span class="ing"><img alt="" src="${icon(id)}">${NAMES[id]} ×${inv[id]}</span>${tag(id)}`, [['放 1', () => stallMove(id, 1)], [inv[id] > 10 ? '放 10' : '全部', () => stallMove(id, Math.min(10, inv[id])), 1]]);
+  if (!ids.length) bag.innerHTML = '<div class="empty">背包裡沒有能賣的東西。食物、作物、木頭、礦石和家具都有人買。</div>';
+}
+function drawStalls() { /* the goods lie on the counter for everyone to see */
+  if (!stallAt) return; const { x, y, key } = stallAt, X = (x - camX) * T, Y = (y - camY) * T; if (X < -T || X > VW || Y < -T || Y > VH) return;
+  const a = chests[key]; if (!a) return; const s = T * .27; for (let i = 0; i < STALL_SLOTS; i++) if (a[i]) { const im = icon3(a[i].id); if (im) ctx.drawImage(im, X + T * (.08 + i * .2), Y + T * .35, s, s); }
+}
+ACH.push({ id: 'trader', name: '小商人', desc: '在自己的店裡服務 5 位客人', ok: () => (stats.shopSales || 0) >= 5, reward: [I_COIN, 20] });
+
 function openBrew() { closeModals(); brewModal.hidden = false; renderBrew(); }
 function renderBrew() { const el = document.getElementById('brewList'); el.innerHTML = ''; for (const rc of RECIPES.filter(rc => rc.brew && (rc.era || 0) <= era)) el.appendChild(craftRow(rc, () => { renderBrew(); save(); })); if (!el.children.length) el.innerHTML = '<div class="empty">到了現代時代才能調配藥水。</div>'; renderLab(RECIPES.filter((rc, i) => rc.hidden && !found.includes(i)).length); }
 function goHome() { // back to your bed (or where the island first woke you), even from the moon

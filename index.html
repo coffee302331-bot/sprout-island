@@ -7995,47 +7995,59 @@ function drawSky(t, dl, now) {
     { par: .1, base: 30, amp: 50, freq: 140, top: '#8fb7a0', bot: '#bcd6c2', ntop: '#182646', nbot: '#223256', trees: 7 },
     { par: .22, base: 90, amp: 26, freq: 90, top: '#3f7350', bot: '#6fa074', ntop: '#101b34', nbot: '#182744', trees: 13 },
   ];
-  for (const Ly of layers) {
-    const hy = (SEA - 6 - camY) * T * Ly.par + VH * (1 - Ly.par) * .6 + Ly.base, off = camX * T * Ly.par;
+  layers.forEach((Ly, n) => {
+    const hy = (SEA - 6 - camY) * T * Ly.par + VH * (1 - Ly.par) * .6 + Ly.base, off = camX * T * Ly.par, H0 = Ly.amp + 40, y = hy - H0, st = hillStrip(n, Ly, off, dl, H0), k = st.k, end = y + st.h;
+    if (y < VH) ctx.drawImage(st.cv, 0, 0, st.cv.width, st.cv.height, st.off - off, y, st.w, st.h);
+    if (end < VH) ctx.drawImage(st.cv, 0, st.cv.height - 3, 4, 1, 0, end - 1, VW, VH - end + 1); /* the plain colour carries on down */
+  });
+}
+const hillStrips = [];
+function hillStrip(n, Ly, at, dl, hy) {
+  const k = DPR, key = [VW, k, Math.round(dl * 40)].join('|'); let st = hillStrips[n];
+  if (st && st.key === key && at >= st.off && at + VW <= st.off + st.w) return st;
+  const PAD = 160, SW = VW + PAD * 2, SH = Math.ceil(hy + 150), off = st && st.key === key && at + VW > st.off + st.w ? at - 8 : st && st.key === key && at < st.off ? at - PAD * 2 + 8 : at - PAD;
+  if (!st) st = hillStrips[n] = { cv: document.createElement('canvas') }; const c = st.cv, w = Math.ceil(SW * k), h = Math.ceil(SH * k);
+  if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } const g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h); g.setTransform(k, 0, 0, k, 0, 0);
+  Object.assign(st, { key, off, k, w: w / k, h: h / k });
     const hf = Ly.peaks
       ? x => { const w = (x + off) / Ly.freq; return hy - ((1 - Math.abs(Math.cos(w))) * .7 + (1 - Math.abs(Math.cos(w * 2.3 + 1))) * .25 + Math.sin(w * 9) * .03) * Ly.amp; }
       : x => { const w = (x + off) / Ly.freq; return hy - (Math.sin(w) * .55 + Math.sin(w * 2.1 + 1.3) * .3 + Math.sin(w * 4.7 + .4) * .12) * Ly.amp; };
-    const path = new Path2D(); path.moveTo(0, VH);
-    for (let x = 0; x <= VW + 5; x += 5) path.lineTo(x, hf(x));
-    path.lineTo(VW, VH); path.closePath();
+    const path = new Path2D(); path.moveTo(0, SH);
+    for (let x = 0; x <= SW + 5; x += 5) path.lineTo(x, hf(x));
+    path.lineTo(SW, SH); path.closePath();
     const col = mix(Ly.ntop, Ly.top, dl);
     if (Ly.trees) {
-      ctx.fillStyle = col;
+      g.fillStyle = col;
       const step = Ly.trees * .9, start = -((off % step) + step) % step;
-      for (let x = start - step; x < VW + step; x += step) {
+      for (let x = start - step; x < SW + step; x += step) {
         const k = Math.round((x + off) / step), h = hash2(k, 3, Ly.trees);
         if (h < .3) continue;
         const by = hf(x) + 3, th = Ly.trees * (1.6 + h * 1.6), tw = Ly.trees * .55;
-        ctx.beginPath(); if (h > .72) { const q = tw * (.8 + h * .5); ctx.ellipse(x, by - th * .55, q, q * .9, 0, 0, 7); ctx.ellipse(x + q * .6, by - th * .36, q * .7, q * .62, 0, 0, 7); ctx.ellipse(x - q * .6, by - th * .34, q * .72, q * .6, 0, 0, 7); } /* round trees among the pines */
-        else { ctx.moveTo(x, by - th); for (const [w, y] of [[.42, .66], [.2, .68], [.72, .34], [.36, .36], [1, 0], [-1, 0], [-.4, .36], [-.74, .33], [-.22, .68], [-.44, .65]]) ctx.lineTo(x + w * tw, by - th * y); ctx.closePath(); } ctx.fill();
+        g.beginPath(); if (h > .72) { const q = tw * (.8 + h * .5); g.ellipse(x, by - th * .55, q, q * .9, 0, 0, 7); g.ellipse(x + q * .6, by - th * .36, q * .7, q * .62, 0, 0, 7); g.ellipse(x - q * .6, by - th * .34, q * .72, q * .6, 0, 0, 7); } /* round trees among the pines */
+        else { g.moveTo(x, by - th); for (const [w, y] of [[.42, .66], [.2, .68], [.72, .34], [.36, .36], [1, 0], [-1, 0], [-.4, .36], [-.74, .33], [-.22, .68], [-.44, .65]]) g.lineTo(x + w * tw, by - th * y); g.closePath(); } g.fill();
       }
     }
-    const gr2 = ctx.createLinearGradient(0, hy - Ly.amp, 0, hy + 140); gr2.addColorStop(0, col); gr2.addColorStop(1, mix(Ly.nbot, Ly.bot, dl));
-    ctx.fillStyle = gr2; ctx.fill(path);
+    const gr2 = g.createLinearGradient(0, hy - Ly.amp, 0, hy + 140); gr2.addColorStop(0, col); gr2.addColorStop(1, mix(Ly.nbot, Ly.bot, dl));
+    g.fillStyle = gr2; g.fill(path);
     if (Ly.peaks) {
-      ctx.save(); ctx.clip(path);
-      const sg = ctx.createLinearGradient(0, hy - Ly.amp, 0, hy - Ly.amp * .45); sg.addColorStop(0, mix('#3a4460', '#f6f8fb', dl)); sg.addColorStop(1, mix('#2a3350', '#d9e2ee', dl));
-      ctx.fillStyle = sg; const snow = new Path2D(); snow.moveTo(0, 0);
-      for (let x = 0; x <= VW + 5; x += 5) snow.lineTo(x, hy - Ly.amp * .55 + Math.sin(x * .07) * 5 + Math.sin(x * .23) * 2);
-      snow.lineTo(VW, 0); snow.closePath(); ctx.fill(snow);
+      g.save(); g.clip(path);
+      const sg = g.createLinearGradient(0, hy - Ly.amp, 0, hy - Ly.amp * .45); sg.addColorStop(0, mix('#3a4460', '#f6f8fb', dl)); sg.addColorStop(1, mix('#2a3350', '#d9e2ee', dl));
+      g.fillStyle = sg; const snow = new Path2D(); snow.moveTo(0, 0);
+      for (let x = 0; x <= SW + 5; x += 5) snow.lineTo(x, hy - Ly.amp * .55 + Math.sin((x + off) * .07) * 5 + Math.sin((x + off) * .23) * 2);
+      snow.lineTo(SW, 0); snow.closePath(); g.fill(snow);
       { /* the side of every peak that faces away from the light */
         const st = 6, x0 = -(((off % st) + st) % st) - st * 40, fade = 'rgba(36,48,86,'; let dark = null, a = hf(x0), b = hf(x0 + st), peak = null;
-        for (let x = x0 + st; x < VW + st * 3; x += st) { const c = hf(x + st);
+        for (let x = x0 + st; x < SW + st * 3; x += st) { const c = hf(x + st);
           if (b <= a && b < c && !peak) { peak = [x, b]; dark = new Path2D(); dark.moveTo(x, b); }
-          else if (peak) { dark.lineTo(x, b); if (b >= a && c < b || x + st >= VW + st * 3) { const px = peak[0], h = Math.max(12, b - peak[1]), base = b + h * .25; dark.lineTo(x, base); dark.lineTo(px + h * .2, base); dark.lineTo(px + h * .04, peak[1] + h * .7); dark.lineTo(px + h * .14, peak[1] + h * .38); dark.closePath();
-            const fg = ctx.createLinearGradient(0, peak[1], 0, b); fg.addColorStop(0, fade + '.34)'); fg.addColorStop(1, fade + '0)'); ctx.fillStyle = fg; ctx.fill(dark); peak = null; } /* it melts away towards the valley */ }
+          else if (peak) { dark.lineTo(x, b); if (b >= a && c < b || x + st >= SW + st * 3) { const px = peak[0], h = Math.max(12, b - peak[1]), base = b + h * .25; dark.lineTo(x, base); dark.lineTo(px + h * .2, base); dark.lineTo(px + h * .04, peak[1] + h * .7); dark.lineTo(px + h * .14, peak[1] + h * .38); dark.closePath();
+            const fg = g.createLinearGradient(0, peak[1], 0, b); fg.addColorStop(0, fade + '.34)'); fg.addColorStop(1, fade + '0)'); g.fillStyle = fg; g.fill(dark); peak = null; } /* it melts away towards the valley */ }
           a = b; b = c; }
       }
-      ctx.restore();
+      g.restore();
     }
-    const hz = ctx.createLinearGradient(0, hy - Ly.amp * .3, 0, hy + 60); hz.addColorStop(0, 'rgba(0,0,0,0)'); hz.addColorStop(1, mix('#1a2340', '#c9dbea', dl).replace('rgb', 'rgba').replace(')', ',.35)'));
-    ctx.save(); ctx.clip(path); ctx.fillStyle = hz; ctx.fillRect(0, 0, VW, VH); ctx.restore();
-  }
+    const hz = g.createLinearGradient(0, hy - Ly.amp * .3, 0, hy + 60); hz.addColorStop(0, 'rgba(0,0,0,0)'); hz.addColorStop(1, mix('#1a2340', '#c9dbea', dl).replace('rgb', 'rgba').replace(')', ',.35)'));
+    g.save(); g.clip(path); g.fillStyle = hz; g.fillRect(0, 0, SW, SH); g.restore();
+  return st;
 }
 
 // ---------- draw ----------
@@ -8154,7 +8166,7 @@ const OWN_SHADOW = new Set(['npc', 'keeper', 'raider', 'slime', 'fish', 'shade',
 function drawMobShade(m) { if (D3.level > 1 && m.onGround && !OWN_SHADOW.has(m.kind)) ctx.drawImage(groundShade, (m.x - camX - m.w * .1) * T, (m.y + m.h - camY) * T - T * .12, m.w * T * 1.35, T * .2); }
 function setDepth(on) { D3.level = on ? 2 : 0; try { localStorage.setItem('sprout-3d', on ? '1' : '0'); } catch (e) {} showDepthBtn(); }
 function showDepthBtn() { const b = document.getElementById('b3d'); if (b) { b.textContent = D3.level ? '立體：開' : '立體：關'; b.setAttribute('aria-pressed', D3.level > 0); } }
-const SHARP = [2, 1.5, 1, .8], SPEED = { gap: 16, slow: 0, fast: 0, hold: 3, from: 0, was: 0, rest: 0, wait: 20 };
+const SHARP = [2, 1.5, 1, .75], SPEED = { gap: 16, slow: 0, fast: 0, hold: 3, from: 0, was: 0, rest: 0, wait: 20 };
 function setSharp(v) { dprCap = v; resize(); SPEED.slow = SPEED.fast = 0; SPEED.hold = 2.5; workAvg = Math.min(workAvg, 8); }
 function watchSpeed(gap, dt) { /* smooth play comes first: when frames stay slow, draw a little less sharp, and go back up when there is room */
   const P = SPEED; P.gap = P.gap * .95 + Math.min(gap, 100) * .05; P.rest = Math.max(0, P.rest - dt); if (P.hold > 0) { P.hold -= dt; return; }
@@ -8163,11 +8175,66 @@ function watchSpeed(gap, dt) { /* smooth play comes first: when frames stay slow
   if (heavy || late) { P.fast = 0; P.slow += dt; const next = SHARP.find(v => v < DPR - .01); if (P.slow > 1.5 && next) { if (!heavy) { P.from = DPR; P.was = P.gap; } P.wait = Math.min(160, P.wait * 1.5); setSharp(next); } }
   else { P.slow = Math.max(0, P.slow - dt); if (workAvg < 5 && P.gap < 18) { P.fast += dt; const top = Math.min(2, window.devicePixelRatio || 1); if (P.fast > P.wait && DPR < top - .01) setSharp([...SHARP].reverse().find(v => v > DPR + .01)); } else P.fast = 0; }
 }
+const LAND = { cv: document.createElement('canvas'), top: document.createElement('canvas'), key: '', x: 0, y: 0, w: 0, h: 0, sig: null, sig2: null, kept: null, has(x, y) { return this.kept[(y - this.y) * this.w + x - this.x] === 1; } };
+const plainBlock = (id, x, y) => id !== LOG && isBox(id, x, y) && !LIGHT_X[id] && !SPRITE[id] && !oldLook(id, x, y);
+const plainTrunk = (id, x, y) => id === LOG && (get(x, y - 1) === LOG || get(x, y + 1) === LOG) && !giantStem(x, y) && !oldLook(id, x, y) && !!trunkInfo(x, y);
+const outOfWay = (id, x, y) => id === A || id === WATER || LEAFY(id) || plainBlock(id, x, y) || plainTrunk(id, x, y); /* nothing here that has to be painted before its neighbour */
+function crownKind(id, x, y) { /* 0 broad leaves, 1 needles, -1 no crown here (the same rules as in drawWorld) */
+  if (LEAFY(id)) return id === NEEDLE ? 1 : 0; if (id !== LOG || giantStem(x, y) || oldLook(id, x, y)) return -1;
+  const up = get(x, y - 1) === LOG, below = get(x, y + 1), dn = below === LOG;
+  if (!up && !dn) return !(isSolid(below) && !TREEISH(below)) && NB8.some(([a, c]) => LEAFY(get(x + a, y + c))) ? (NB8.some(([a, c]) => get(x + a, y + c) === NEEDLE) ? 1 : 0) : -1;
+  if (!trunkInfo(x, y)) return -1; const near = [get(x + 1, y), get(x - 1, y), get(x, y - 1)]; return near.includes(NEEDLE) ? 1 : near.includes(LEAF) ? 0 : -1;
+}
+function landLayer(x0, y0, x1, y1, winter) { /* walking on slides the picture and paints only the new edge; a changed block repaints only its surroundings */
+  const L = LAND, u = T * DPR, P = 3, w = x1 - x0 + 2 + P * 2, h = y1 - y0 + 2 + P * 2, key = [T, DPR, winter, D3.level, era, planet, leafSeason(), VW, VH].join('|'), whole = Math.abs(u - Math.round(u)) < 1e-6;
+  let full = L.key !== key || L.w < w - 1 || L.h < h - 1, nx = L.x, ny = L.y;
+  if (full) { L.w = w; L.h = h; nx = x0 - P; ny = y0 - P; }
+  else { if (x0 < nx) nx = x1 - L.w + 2; else if (x1 >= nx + L.w) nx = x0 - 1; if (y0 < ny) ny = y1 - L.h + 2; else if (y1 >= ny + L.h) ny = y0 - 1; if (!whole && (nx !== L.x || ny !== L.y) || Math.abs(nx - L.x) >= L.w || Math.abs(ny - L.y) >= L.h) full = true; }
+  const dx = nx - L.x, dy = ny - L.y, sw = L.w + 4, sh = L.h + 4, n = sw * sh; if (!L.sig || L.sig.length !== n) { L.sig = new Int32Array(n); L.sig2 = new Int32Array(n); full = true; }
+  const old = L.sig, sig = L.sig2; let ax = 1e9, ay = 1e9, bx = -1e9, by = -1e9;
+  for (let j = 0, i = 0; j < sh; j++) for (let k = 0; k < sw; k++, i++) {
+    const x = nx - 2 + k, y = ny - 2 + j; let v = 0;
+    if (x >= 0 && x < W && y >= YMIN && y < H) { const q = idx(x, y), id = world[q]; v = (id === WATER ? 0 : id) | bg[q] << 8; if (id === LOG) { const tr = trunkInfo(x, y); v |= (tr ? 1 + (tr.top + tr.base * 31 & 4095) : 0) << 17 | (treeLog(x, y) ? 1 : 0) << 16; } }
+    sig[i] = v; const oi = k + dx, oj = j + dy;
+    if (full || oi < 0 || oi >= sw || oj < 0 || oj >= sh || old[oj * sw + oi] !== v) { if (x < ax) ax = x; if (x > bx) bx = x; if (y < ay) ay = y; if (y > by) by = y; }
+  }
+  L.sig = sig; L.sig2 = old; if (bx < ax && !dx && !dy) return L;
+  const cw = Math.ceil(L.w * u), ch = Math.ceil(L.h * u), main = ctx, ox = camX, oy = camY, gc = L.cv.getContext('2d'), gt = L.top.getContext('2d');
+  L.key = ''; L.x = nx; L.y = ny; /* the key goes back only when all went well */
+  if (full) { for (const c of [L.cv, L.top]) if (c.width !== cw || c.height !== ch) { c.width = cw; c.height = ch; } L.kept = new Uint8Array(L.w * L.h); ax = nx; ay = ny; bx = nx + L.w - 1; by = ny + L.h - 1; }
+  else {
+    if (dx || dy) { const k0 = L.kept, k1 = new Uint8Array(L.w * L.h); for (let j = 0; j < L.h; j++) for (let i = 0; i < L.w; i++) { const a = i + dx, b = j + dy; if (a >= 0 && a < L.w && b >= 0 && b < L.h) k1[j * L.w + i] = k0[b * L.w + a]; } L.kept = k1;
+      for (const g of [gc, gt]) { g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'copy'; g.drawImage(g.canvas, -Math.round(dx * u), -Math.round(dy * u)); g.globalCompositeOperation = 'source-over'; } }
+    ax = Math.max(nx, ax - 3); ay = Math.max(ny, ay - 3); bx = Math.min(nx + L.w - 1, bx + 3); by = Math.min(ny + L.h - 1, by + 3);
+  }
+  if (bx >= ax && by >= ay) try {
+    const crowns = [], rx = Math.round((ax - nx) * u), ry = Math.round((ay - ny) * u), rw = Math.round((bx + 1 - nx) * u) - rx, rh = Math.round((by + 1 - ny) * u) - ry;
+    const open = g => { ctx = g; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.beginPath(); g.rect(rx, ry, rw, rh); g.clip(); g.clearRect(rx, ry, rw, rh); g.setTransform(DPR, 0, 0, DPR, 0, 0); g.imageSmoothingEnabled = true; };
+    camX = nx; camY = ny; open(gc);
+    try { drawDepth(ax - 3, ay - 3, bx + 3, by + 3, winter);
+      for (let y = Math.max(YMIN, ay - 3), ye = Math.min(H - 1, by + 3); y <= ye; y++) for (let x = Math.max(0, ax - 3), xe = Math.min(W - 1, bx + 3); x <= xe; x++) {
+        const at = x >= ax && x <= bx && y >= ay && y <= by ? (y - ny) * L.w + x - nx : -1; if (at >= 0) L.kept[at] = 0;
+        const id = world[idx(x, y)]; if (id === A || id === WATER) continue; const k = crownKind(id, x, y); if (k >= 0) crowns.push(x, y, k);
+        const box = plainBlock(id, x, y); if (!box && !plainTrunk(id, x, y) || !outOfWay(get(x - 1, y), x - 1, y) || !outOfWay(get(x, y - 1), x, y - 1)) continue;
+        const px = (x - camX) * T, py = (y - camY) * T; if (at >= 0) L.kept[at] = 1;
+        if (!box) { drawTrunkCell(x, y, px, py, trunkInfo(x, y)); continue; }
+        const mask = (connects(id, get(x, y - 1)) ? 0 : 1) | (connects(id, get(x + 1, y)) ? 0 : 2) | (connects(id, get(x, y + 1)) ? 0 : 4) | (connects(id, get(x - 1, y)) ? 0 : 8), vr = tileV(x, y);
+        ctx.drawImage(!mask && FLIPS.has(id) && flipBit(x, y) ? flipTex(id, vr) : blockTex(wallLook(id), mask, vr), px, py, T + .5, T + .5); drawSeams(id, x, y, px, py);
+      }
+    } finally { gc.restore(); }
+    open(gt); try { drawCrowns(crowns, winter); } finally { gt.restore(); }
+  } finally { ctx = main; camX = ox; camY = oy; }
+  L.key = key; return L;
+}
+function showLayer(c, L) { /* only the part on screen, pixel for pixel, with a little to spare for shaking */
+  const m = Math.round(12 * DPR), sx = Math.round((camX - L.x) * T * DPR) - m, sy = Math.round((camY - L.y) * T * DPR) - m, w = Math.min(cv.width + m * 2, c.width - sx), h = Math.min(cv.height + m * 2, c.height - sy);
+  ctx.drawImage(c, sx, sy, w, h, -m / DPR, -m / DPR, w / DPR, h / DPR);
+}
 function drawWorld(now) {
   const x0 = Math.floor(camX) - 1, y0 = Math.floor(camY) - 1, x1 = Math.ceil(camX + VW / T) + 1, y1 = Math.ceil(camY + VH / T) + 1;
   const sx = x => (x - camX) * T, sy = y => (y - camY) * T;
   const litter = [], crowns = [], waters = [], lights = [], fringes = [], roots = [], branches = [], twigs = [], tops = [], snowCaps = [], caps = [], winter = planet === 'earth' && season() === 3;
-  const deep = D3.level > 0; if (deep) drawDepth(x0, y0, x1, y1 + 1, winter);
+  const deep = D3.level > 0, land = deep ? landLayer(x0, y0, x1, y1 + 1, winter) : null; if (land) showLayer(land.cv, land);
   for (let y = y0; y <= y1; y++) {
     if (y < YMIN || y >= H) continue;
     for (let x = x0; x <= x1; x++) {
@@ -8212,7 +8279,7 @@ function drawWorld(now) {
             crowns.push(x, y, lid === NEEDLE ? 1 : 0);
             
           }
-          drawTrunkCell(x, y, px, py, tr);
+          if (!land || !land.has(x, y)) drawTrunkCell(x, y, px, py, tr);
           if (y === tr.base) { const b = get(x, y + 1); if (isSolid(b) && !TREEISH(b)) litter.push([x, y + 1, get(x - 1, tr.top) === NEEDLE || get(x, tr.top - 1) === NEEDLE]), roots.push(px, py, (x + .5 + trunkOff(x, y + 1) - camX) * T, tr.wAt(y + 1) * T); }
           if (y === tr.top) tops.push(x, y, tr.wAt(y + .4));
           for (const s of [-1, 1]) {
@@ -8225,8 +8292,8 @@ function drawWorld(now) {
       const mask = (connects(id, get(x, y - 1)) ? 0 : 1) | (connects(id, get(x + 1, y)) ? 0 : 2) | (connects(id, get(x, y + 1)) ? 0 : 4) | (connects(id, get(x - 1, y)) ? 0 : 8);
       const vr = id === LOG ? 0 : tileV(x, y);
       if (LEAFY(id)) { crowns.push(x, y, id === NEEDLE ? 1 : 0); continue; } // drawn later as rounded clumps
-      ctx.drawImage(!mask && FLIPS.has(id) && flipBit(x, y) ? flipTex(id, vr) : blockTex(wallLook(id), mask, vr), px, py, T + .5, T + .5);
-      if (deep) drawSeams(id, x, y, px, py);
+      if (!land || !land.has(x, y)) { ctx.drawImage(!mask && FLIPS.has(id) && flipBit(x, y) ? flipTex(id, vr) : blockTex(wallLook(id), mask, vr), px, py, T + .5, T + .5);
+        if (deep) drawSeams(id, x, y, px, py); }
       if (LEAFY(id) && mask) fringes.push(px, py, mask, id === NEEDLE ? 1 : 0, x, y);
       if (id === LOG && get(x, y - 1) === LOG) { const b = get(x, y + 1); if (isSolid(b) && !TREEISH(b)) roots.push(px, py, px + T / 2, T); }
       if (winter && mask & 1 && (id === GRASS || id === SWAMPGRASS || LEAFY(id))) snowCaps.push(px, py);
@@ -8236,7 +8303,7 @@ function drawWorld(now) {
   for (const [x, y, nd] of litter) drawLitter(x, y, nd);
   for (let i = 0; i < roots.length; i += 4) drawRoots(roots[i], roots[i + 1], roots[i + 2], roots[i + 3]);
   drawLimbs(branches, twigs, tops, now);
-  drawCrowns(crowns, winter); // the crowns go over the trunks and branches
+  if (land) { if (crowns.length) showLayer(land.top, land); } else drawCrowns(crowns, winter); // the crowns go over the trunks and branches
   for (let i = 0; i < fringes.length; i += 6) {
     const px = fringes[i], py = fringes[i + 1], m = fringes[i + 2], k = fringes[i + 3], x = fringes[i + 4], y = fringes[i + 5];
     const sides = [[1, px + T / 2, py, 0], [2, px + T, py + T / 2, Math.PI / 2], [4, px + T / 2, py + T, Math.PI], [8, px, py + T / 2, -Math.PI / 2]];
@@ -9062,6 +9129,7 @@ function drawParts() {
   }
   ctx.globalAlpha = 1;
 }
+const glowPic = softTex(128, 128, g => { const r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, 'rgba(255,179,71,.68)'); r.addColorStop(.45, 'rgba(255,150,66,.3)'); r.addColorStop(1, 'rgba(255,140,60,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); });
 function drawLight(v, dl, now) {
   const { x0, y0, x1, y1, lights } = v, gw = x1 - x0 + 1, gh = y1 - y0 + 1;
   if (lc.width !== gw || lc.height !== gh) { lc.width = gw; lc.height = gh; limg = lg.createImageData(gw, gh); }
@@ -9112,9 +9180,9 @@ function drawLight(v, dl, now) {
   for (const [lx, ly, r, str] of L) {
     const x = (lx - camX) * T, y = (ly - camY) * T, beat = Math.sin(now * 7.3 + lx * 3) * .4 + Math.sin(now * 2.6 + lx) * .6, rad = r * T * .7 * (1 + beat * .07), glow = maxDark * (1 + beat * .12) * (str > 1 ? .5 : .9); /* the light breathes with the flame */
     if (x < -rad || x > VW + rad || y < -rad || y > VH + rad) continue;
-    const g = ctx.createRadialGradient(x, y, 0, x, y, rad); g.addColorStop(0, `rgba(255,179,71,${.34 * glow})`); g.addColorStop(.45, `rgba(255,150,66,${.15 * glow})`); g.addColorStop(1, 'rgba(255,140,60,0)');
-    ctx.fillStyle = g; ctx.fillRect(x - rad, y - rad, rad * 2, rad * 2);
+    ctx.globalAlpha = clamp(glow * .5, 0, 1); ctx.drawImage(glowPic, x - rad, y - rad, rad * 2, rad * 2);
   }
+  ctx.globalAlpha = 1;
   ctx.globalCompositeOperation = 'source-over';
 }
 function drawAim() {
@@ -9150,7 +9218,7 @@ function skyBottom() { /* how far down the screen any open sky shows, in pixels 
   return 0;
 }
 function render(now) {
-  const t = (time % DAY) / DAY, dl = dayLight(t);
+  const t = (time % DAY) / DAY, dl = dayLight(t), realX = camX, realY = camY, unit = T * DPR; camX = Math.round(camX * unit) / unit; camY = Math.round(camY * unit) / unit; /* whole pixels, so stored pictures stay sharp */
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   prepFigures(now);
   const skyTo = skyBottom();
@@ -9177,7 +9245,7 @@ function render(now) {
   drawWeather(now);
   drawLight(v, dl, now); shineMoon(); drawGuideHint(now); drawUnderCore(now); // the core glows over the dark
   if (flash > 0) { ctx.fillStyle = `rgba(255,255,250,${flash * .55})`; ctx.fillRect(-20, -20, VW + 40, VH + 40); }
-  drawAim(); drawPops();
+  drawAim(); drawPops(); camX = realX; camY = realY;
 }
 
 // ---------- drawing for the new blocks, creatures, bosses and the moon sky ----------

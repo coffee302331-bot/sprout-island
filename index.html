@@ -738,10 +738,9 @@ body.tall{background:#3f2c1b}
 const cv = document.getElementById('cv'); let ctx = cv.getContext('2d');
 let DPR = 1, VW = 0, VH = 0, T = 36, dprCap = 2; // dprCap drops when frames run slow, so big sharp screens stay smooth
 function resize() {
-  DPR = Math.min(dprCap, window.devicePixelRatio || 1);
-  VW = cv.clientWidth; VH = cv.clientHeight;
+  VW = cv.clientWidth; VH = cv.clientHeight; T = VW < 600 ? 28 : 36;
+  DPR = Math.ceil(T * Math.min(dprCap, window.devicePixelRatio || 1) - 1e-6) / T; /* a tile is always a whole number of pixels, so stored pictures fit exactly */
   cv.width = Math.round(VW * DPR); cv.height = Math.round(VH * DPR);
-  T = VW < 600 ? 28 : 36;
 }
 window.addEventListener('resize', resize);
 let sizeLook = true, sizeWait = 0; /* a phone being turned tells us before it has its new size: watch the picture's own box too */
@@ -2224,15 +2223,20 @@ function drawDoor3(tex, half, x, y, px, py) { /* half: 0 top, 1 bottom, 2 the mi
   ctx.drawImage(c, 0, from, c.width, to - from, px, py + (half === 1 || half === 2 || !open ? 0 : -O3M * k), c.width * k + .5, (to - from) * k + .5);
 }
 const i3cache = {};
-let warmList = null;
+let warmList = null, busyAt = 0, pressing = false; /* small pictures for the bag are slow to make: only while you stand still, or with a window open */
+for (const ev of ['pointerdown', 'touchstart', 'keydown']) window.addEventListener(ev, () => { busyAt = performance.now(); if (ev !== 'keydown') pressing = true; }, { capture: true, passive: true });
+for (const ev of ['pointerup', 'pointercancel', 'touchend', 'touchcancel', 'blur']) window.addEventListener(ev, () => { busyAt = performance.now(); pressing = false; }, { capture: true, passive: true });
+const calmNow = () => timeStops() || !pressing && performance.now() - busyAt > 600;
 function warmObjects() { /* get the pictures ready in quiet moments, one at a time, so nothing stutters the first time it shows up */
   if (!warmList) { warmList = []; /* the leaves of this season and the next come first: trees are everywhere */
     { const s = leafSeason(), nx = [0, 1, 2, 0][(season() + 1) % 4]; for (const ls of new Set([s, planet === 'earth' ? nx : s])) for (let v = 0; v < 6; v++) for (const n of [0, 1]) for (let sh = 0; sh < 4; sh++) warmList.push(() => { clumpTex(n, ls, v, sh); if (sh < 3) { clumpLit(n, ls, v, sh, 1); clumpLit(n, ls, v, sh, 2); } }); }
+    for (const id of [DIRT, STONE, SAND, GRASS, COAL, COPPER, SWAMPGRASS, SNOWGRASS, ICE, SANDSTONE, MOSSY, SILVER, GOLD, GEM, PLANK]) for (let v = 0; v < 4; v++) { warmList.push(() => blockTex(id, 0, v)); warmList.push(() => faceTex(id, v, false, false)); warmList.push(() => faceTex(id, v, true, false)); }
     for (const id of [77, 13, 17, 14, ...Object.keys(SPRITE).map(Number)]) if (id < 256) warmList.push(() => objTex(texFor(id), id));
     for (const t of [...flowerTex, vineTex, hideBundleTex, clayPotTex]) warmList.push(() => solidTex(t, t === vineTex ? 5 : t === hideBundleTex || t === clayPotTex ? 17 : 3)); for (const t of [...doorTall, ...metalTall]) warmList.push(() => solidTex(t, 7));
-    for (const f of ['64', '66']) warmList.push(() => objTex(SPRITE[f], +f, true)); for (const id of Object.keys(NAMES).map(Number)) warmList.push(() => icon(id));
+    for (const f of ['64', '66']) warmList.push(() => objTex(SPRITE[f], +f, true)); for (const id of Object.keys(NAMES).map(Number)) { const f = () => icon(id); f.calm = true; warmList.push(f); }
     const all = new Set([...flowerTex, vineTex, hideBundleTex, clayPotTex, slabOpenTex, ...poleLeverTex, ...doorTall, ...metalTall, doorTex, doorOpenTex]); for (const id of [...Object.keys(SPRITE), ...Object.keys(NAMES)].map(Number)) try { all.add(texFor(id)); } catch (e) {}
     readAll([...all].filter(t => t && t.width === S && t.height <= 128)); }
+  if (warmList.length && warmList[0].calm && !calmNow()) { setTimeout(warmObjects, 250); return; }
   const next = warmList.shift(); if (!next) return; try { next(); } catch (e) {}
   if (window.requestIdleCallback) requestIdleCallback(warmObjects, { timeout: 300 }); else setTimeout(warmObjects, 40);
 }
@@ -8009,14 +8013,14 @@ function drawSky(t, dl, now) {
     if (end < VH) ctx.drawImage(st.cv, 0, st.cv.height - 3, 4, 1, 0, end - 1, VW, VH - end + 1); /* the plain colour carries on down */
   });
 }
-const hillStrips = [];
+const hillStrips = []; let frameNo = 0, hillsNow = -1; /* at most one layer is repainted for new light in the same frame */
 function hillStrip(n, Ly, at, dl, hy) {
   const k = DPR, key = [VW, k, Math.round(dl * 40)].join('|'); let st = hillStrips[n];
-  if (st && st.key === key && at >= st.off && at + VW <= st.off + st.w) return st;
+  if (st && at >= st.off && at + VW <= st.off + st.w && (st.key === key || st.k === k && st.vw === VW && hillsNow === frameNo)) return st; hillsNow = frameNo;
   const PAD = 160, SW = VW + PAD * 2, SH = Math.ceil(hy + 150), off = st && st.key === key && at + VW > st.off + st.w ? at - 8 : st && st.key === key && at < st.off ? at - PAD * 2 + 8 : at - PAD;
   if (!st) st = hillStrips[n] = { cv: document.createElement('canvas') }; const c = st.cv, w = Math.ceil(SW * k), h = Math.ceil(SH * k);
   if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } const g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h); g.setTransform(k, 0, 0, k, 0, 0);
-  Object.assign(st, { key, off, k, w: w / k, h: h / k });
+  Object.assign(st, { key, off, k, vw: VW, w: w / k, h: h / k });
     const hf = Ly.peaks
       ? x => { const w = (x + off) / Ly.freq; return hy - ((1 - Math.abs(Math.cos(w))) * .7 + (1 - Math.abs(Math.cos(w * 2.3 + 1))) * .25 + Math.sin(w * 9) * .03) * Ly.amp; }
       : x => { const w = (x + off) / Ly.freq; return hy - (Math.sin(w) * .55 + Math.sin(w * 2.1 + 1.3) * .3 + Math.sin(w * 4.7 + .4) * .12) * Ly.amp; };
@@ -8184,7 +8188,8 @@ function watchSpeed(gap, dt) { /* smooth play comes first: when frames stay slow
   if (heavy || late) { P.fast = 0; P.slow += dt; const next = SHARP.find(v => v < DPR - .01); if (P.slow > 1.5 && next) { if (!heavy) { P.from = DPR; P.was = P.gap; } P.wait = Math.min(160, P.wait * 1.5); setSharp(next); } }
   else { P.slow = Math.max(0, P.slow - dt); if (workAvg < 5 && P.gap < 18) { P.fast += dt; const top = Math.min(2, window.devicePixelRatio || 1); if (P.fast > P.wait && DPR < top - .01) setSharp([...SHARP].reverse().find(v => v > DPR + .01)); } else P.fast = 0; }
 }
-const LAND = { cv: document.createElement('canvas'), top: document.createElement('canvas'), key: '', x: 0, y: 0, w: 0, h: 0, sig: null, sig2: null, kept: null, has(x, y) { return this.kept[(y - this.y) * this.w + x - this.x] === 1; } };
+const wrapAt = (v, n) => ((v % n) + n) % n;
+const LAND = { cv: document.createElement('canvas'), top: document.createElement('canvas'), key: '', x: 0, y: 0, w: 0, h: 0, sig: null, need: null, kept: null, side: 1, at(x, y) { return wrapAt(y, this.h) * this.w + wrapAt(x, this.w); }, has(x, y) { return this.kept[this.at(x, y)] === 1; } };
 const plainBlock = (id, x, y) => id !== LOG && isBox(id, x, y) && !LIGHT_X[id] && !SPRITE[id] && !oldLook(id, x, y);
 const plainTrunk = (id, x, y) => id === LOG && (get(x, y - 1) === LOG || get(x, y + 1) === LOG) && !giantStem(x, y) && !oldLook(id, x, y) && !!trunkInfo(x, y);
 const outOfWay = (id, x, y) => id === A || id === WATER || LEAFY(id) || plainBlock(id, x, y) || plainTrunk(id, x, y); /* nothing here that has to be painted before its neighbour */
@@ -8194,50 +8199,72 @@ function crownKind(id, x, y) { /* 0 broad leaves, 1 needles, -1 no crown here (t
   if (!up && !dn) return !(isSolid(below) && !TREEISH(below)) && NB8.some(([a, c]) => LEAFY(get(x + a, y + c))) ? (NB8.some(([a, c]) => get(x + a, y + c) === NEEDLE) ? 1 : 0) : -1;
   if (!trunkInfo(x, y)) return -1; const near = [get(x + 1, y), get(x - 1, y), get(x, y - 1)]; return near.includes(NEEDLE) ? 1 : near.includes(LEAF) ? 0 : -1;
 }
-function landLayer(x0, y0, x1, y1, winter) { /* walking on slides the picture and paints only the new edge; a changed block repaints only its surroundings */
-  const L = LAND, u = T * DPR, P = 3, w = x1 - x0 + 2 + P * 2, h = y1 - y0 + 2 + P * 2, key = [T, DPR, winter, D3.level, era, planet, leafSeason(), VW, VH].join('|'), whole = Math.abs(u - Math.round(u)) < 1e-6;
-  let full = L.key !== key || L.w < w - 1 || L.h < h - 1, nx = L.x, ny = L.y;
-  if (full) { L.w = w; L.h = h; nx = x0 - P; ny = y0 - P; }
-  else { if (x0 < nx) nx = x1 - L.w + 2; else if (x1 >= nx + L.w) nx = x0 - 1; if (y0 < ny) ny = y1 - L.h + 2; else if (y1 >= ny + L.h) ny = y0 - 1; if (!whole && (nx !== L.x || ny !== L.y) || Math.abs(nx - L.x) >= L.w || Math.abs(ny - L.y) >= L.h) full = true; }
-  const dx = nx - L.x, dy = ny - L.y, sw = L.w + 4, sh = L.h + 4, n = sw * sh; if (!L.sig || L.sig.length !== n) { L.sig = new Int32Array(n); L.sig2 = new Int32Array(n); full = true; }
-  const old = L.sig, sig = L.sig2; let ax = 1e9, ay = 1e9, bx = -1e9, by = -1e9;
-  for (let j = 0, i = 0; j < sh; j++) for (let k = 0; k < sw; k++, i++) {
-    const x = nx - 2 + k, y = ny - 2 + j; let v = 0;
-    if (x >= 0 && x < W && y >= YMIN && y < H) { const q = idx(x, y), id = world[q]; v = (id === WATER ? 0 : id) | bg[q] << 8; if (id === LOG) { const tr = trunkInfo(x, y); v |= (tr ? 1 + (tr.top + tr.base * 31 & 4095) : 0) << 17 | (treeLog(x, y) ? 1 : 0) << 16; } }
-    sig[i] = v; const oi = k + dx, oj = j + dy;
-    if (full || oi < 0 || oi >= sw || oj < 0 || oj >= sh || old[oj * sw + oi] !== v) { if (x < ax) ax = x; if (x > bx) bx = x; if (y < ay) ay = y; if (y > by) by = y; }
+const AHEAD_X = 6, AHEAD_Y = 3, REACH = 3; /* tiles painted before they come into view; how far one tile's picture can spill over */
+function landSig(x, y) {
+  if (x < 0 || x >= W || y < YMIN || y >= H) return 0; const q = idx(x, y), id = world[q]; let v = (id === WATER ? 0 : id) | bg[q] << 8;
+  if (id === LOG) { const tr = trunkInfo(x, y); v |= (tr ? 1 + (tr.top + tr.base * 31 & 4095) : 0) << 17 | (treeLog(x, y) ? 1 : 0) << 16; } return v;
+}
+function landLayer(x0, y0, x1, y1, winter) { /* what you can see is always painted; the strips outside the screen are painted a little at a time before you get there */
+  const L = LAND, u = Math.round(T * DPR), vw = Math.ceil(VW / T) + 4, vh = Math.ceil(VH / T) + 5, w = vw + AHEAD_X * 2, h = vh + AHEAD_Y * 2, key = [T, DPR, winter, D3.level, era, planet, leafSeason(), VW, VH, W, YMIN].join('|');
+  const nx = x0 - AHEAD_X, ny = y0 - AHEAD_Y, R = REACH, sw = w + R * 2, sh = h + R * 2, full = L.key !== key || L.w !== w || L.h !== h || Math.abs(nx - L.x) >= w || Math.abs(ny - L.y) >= h;
+  if (full) { L.w = w; L.h = h; L.need = new Uint8Array(w * h).fill(1); L.kept = new Uint8Array(w * h); L.sig = new Int32Array(sw * sh); for (const c of [L.cv, L.top]) if (c.width !== w * u || c.height !== h * u) { c.width = w * u; c.height = h * u; } }
+  const ox = L.x, oy = L.y; if (nx !== ox) L.side = nx > ox ? 1 : -1; L.x = nx; L.y = ny; L.key = key;
+  for (let y = ny - R; y < ny + h + R; y++) { const sy = wrapAt(y, sh) * sw, oldRow = !full && y >= oy - R && y < oy + h + R, inRow = !full && y >= oy && y < oy + h;
+    for (let x = nx - R; x < nx + w + R; x++) { const k = sy + wrapAt(x, sw), v = landSig(x, y);
+      if (!full && x >= nx && x < nx + w && y >= ny && y < ny + h && !(inRow && x >= ox && x < ox + w)) L.need[L.at(x, y)] = 1; /* just came in */
+      if (L.sig[k] === v) continue; L.sig[k] = v; if (!oldRow || x < ox - R || x >= ox + w + R) continue;
+      for (let b = Math.max(ny, y - R), be = Math.min(ny + h - 1, y + R); b <= be; b++) for (let a = Math.max(nx, x - R), ae = Math.min(nx + w - 1, x + R); a <= ae; a++) L.need[L.at(a, b)] = 1; /* something changed here */
+    } }
+  if (!paintNeeded(x0, y0, Math.min(x1, nx + w - 1), Math.min(y1, ny + h - 1), winter)) { /* nothing urgent: get the next strip ready, the side you are walking to first */
+    let did = false; for (let i = 0; i < AHEAD_X * 2 && !did; i += 2) for (const s of [L.side, -L.side]) { const a = s > 0 ? x1 + 1 + i : x0 - 2 - i; if (did = paintNeeded(Math.max(nx, a), y0, Math.min(nx + w - 1, a + 1), y1, winter)) break; }
+    for (let i = 0; i < AHEAD_Y && !did; i++) for (const b of [y1 + 1 + i, y0 - 1 - i]) if (b >= ny && b < ny + h && (did = paintNeeded(nx, b, nx + w - 1, b, winter))) break;
+    if (!did) scoutLand(x0, y0, x1, y1, winter);
   }
-  L.sig = sig; L.sig2 = old; if (bx < ax && !dx && !dy) return L;
-  const cw = Math.ceil(L.w * u), ch = Math.ceil(L.h * u), main = ctx, ox = camX, oy = camY, gc = L.cv.getContext('2d'), gt = L.top.getContext('2d');
-  L.key = ''; L.x = nx; L.y = ny; /* the key goes back only when all went well */
-  if (full) { for (const c of [L.cv, L.top]) if (c.width !== cw || c.height !== ch) { c.width = cw; c.height = ch; } L.kept = new Uint8Array(L.w * L.h); ax = nx; ay = ny; bx = nx + L.w - 1; by = ny + L.h - 1; }
-  else {
-    if (dx || dy) { const k0 = L.kept, k1 = new Uint8Array(L.w * L.h); for (let j = 0; j < L.h; j++) for (let i = 0; i < L.w; i++) { const a = i + dx, b = j + dy; if (a >= 0 && a < L.w && b >= 0 && b < L.h) k1[j * L.w + i] = k0[b * L.w + a]; } L.kept = k1;
-      for (const g of [gc, gt]) { g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'copy'; g.drawImage(g.canvas, -Math.round(dx * u), -Math.round(dy * u)); g.globalCompositeOperation = 'source-over'; } }
-    ax = Math.max(nx, ax - 3); ay = Math.max(ny, ay - 3); bx = Math.min(nx + L.w - 1, bx + 3); by = Math.min(ny + L.h - 1, by + 3);
-  }
-  if (bx >= ax && by >= ay) try {
-    const crowns = [], rx = Math.round((ax - nx) * u), ry = Math.round((ay - ny) * u), rw = Math.round((bx + 1 - nx) * u) - rx, rh = Math.round((by + 1 - ny) * u) - ry;
-    const open = g => { ctx = g; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.beginPath(); g.rect(rx, ry, rw, rh); g.clip(); g.clearRect(rx, ry, rw, rh); g.setTransform(DPR, 0, 0, DPR, 0, 0); g.imageSmoothingEnabled = true; };
-    camX = nx; camY = ny; open(gc);
-    try { drawDepth(ax - 3, ay - 3, bx + 3, by + 3, winter);
-      for (let y = Math.max(YMIN, ay - 3), ye = Math.min(H - 1, by + 3); y <= ye; y++) for (let x = Math.max(0, ax - 3), xe = Math.min(W - 1, bx + 3); x <= xe; x++) {
-        const at = x >= ax && x <= bx && y >= ay && y <= by ? (y - ny) * L.w + x - nx : -1; if (at >= 0) L.kept[at] = 0;
+  return L;
+}
+function paintNeeded(x0, y0, x1, y1, winter) { /* paints the box around everything in here that is not ready; says whether there was anything */
+  const L = LAND; let ax = 1e9, ay = 1e9, bx = -1e9, by = -1e9; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (L.need[L.at(x, y)]) { if (x < ax) ax = x; if (x > bx) bx = x; if (y < ay) ay = y; if (y > by) by = y; }
+  if (bx < ax) return false;
+  for (let y = ay; y <= by;) { const ye = Math.min(by, y + L.h - 1 - wrapAt(y, L.h)); for (let x = ax; x <= bx;) { const xe = Math.min(bx, x + L.w - 1 - wrapAt(x, L.w)); paintLand(x, y, xe, ye, winter); x = xe + 1; } y = ye + 1; } /* never across the seam of the ring */
+  return true;
+}
+function paintLand(ax, ay, bx, by, winter) {
+  const L = LAND, u = Math.round(T * DPR), R = REACH, main = ctx, ox = camX, oy = camY, crowns = [], gc = L.cv.getContext('2d'), gt = L.top.getContext('2d'), rx = wrapAt(ax, L.w) * u, ry = wrapAt(ay, L.h) * u, rw = (bx - ax + 1) * u, rh = (by - ay + 1) * u;
+  const open = g => { ctx = g; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.beginPath(); g.rect(rx, ry, rw, rh); g.clip(); g.clearRect(rx, ry, rw, rh); g.setTransform(DPR, 0, 0, DPR, 0, 0); g.imageSmoothingEnabled = true; };
+  try {
+    camX = ax - wrapAt(ax, L.w); camY = ay - wrapAt(ay, L.h); open(gc);
+    try { drawDepth(ax - R, ay - R, bx + R, by + R, winter);
+      for (let y = Math.max(YMIN, ay - R), ye = Math.min(H - 1, by + R); y <= ye; y++) for (let x = Math.max(0, ax - R), xe = Math.min(W - 1, bx + R); x <= xe; x++) {
+        const at = x >= ax && x <= bx && y >= ay && y <= by ? L.at(x, y) : -1; if (at >= 0) L.kept[at] = 0;
         const id = world[idx(x, y)]; if (id === A || id === WATER) continue; const k = crownKind(id, x, y); if (k >= 0) crowns.push(x, y, k);
         const box = plainBlock(id, x, y); if (!box && !plainTrunk(id, x, y) || !outOfWay(get(x - 1, y), x - 1, y) || !outOfWay(get(x, y - 1), x, y - 1)) continue;
         const px = (x - camX) * T, py = (y - camY) * T; if (at >= 0) L.kept[at] = 1;
         if (!box) { drawTrunkCell(x, y, px, py, trunkInfo(x, y)); continue; }
-        const mask = (connects(id, get(x, y - 1)) ? 0 : 1) | (connects(id, get(x + 1, y)) ? 0 : 2) | (connects(id, get(x, y + 1)) ? 0 : 4) | (connects(id, get(x - 1, y)) ? 0 : 8), vr = tileV(x, y);
-        ctx.drawImage(!mask && FLIPS.has(id) && flipBit(x, y) ? flipTex(id, vr) : blockTex(wallLook(id), mask, vr), px, py, T + .5, T + .5); drawSeams(id, x, y, px, py);
+        ctx.drawImage(landTex(id, x, y), px, py, T + .5, T + .5); drawSeams(id, x, y, px, py);
       }
     } finally { gc.restore(); }
     open(gt); try { drawCrowns(crowns, winter); } finally { gt.restore(); }
-  } finally { ctx = main; camX = ox; camY = oy; }
-  L.key = key; return L;
+    for (let y = ay; y <= by; y++) for (let x = ax; x <= bx; x++) L.need[L.at(x, y)] = 0;
+  } catch (e) { L.key = ''; throw e; } finally { ctx = main; camX = ox; camY = oy; }
 }
-function showLayer(c, L) { /* only the part on screen, pixel for pixel, with a little to spare for shaking */
-  const m = Math.round(12 * DPR), sx = Math.round((camX - L.x) * T * DPR) - m, sy = Math.round((camY - L.y) * T * DPR) - m, w = Math.min(cv.width + m * 2, c.width - sx), h = Math.min(cv.height + m * 2, c.height - sy);
-  ctx.drawImage(c, sx, sy, w, h, -m / DPR, -m / DPR, w / DPR, h / DPR);
+function landTex(id, x, y) {
+  const mask = (connects(id, get(x, y - 1)) ? 0 : 1) | (connects(id, get(x + 1, y)) ? 0 : 2) | (connects(id, get(x, y + 1)) ? 0 : 4) | (connects(id, get(x - 1, y)) ? 0 : 8), vr = tileV(x, y);
+  return !mask && FLIPS.has(id) && flipBit(x, y) ? flipTex(id, vr) : blockTex(wallLook(id), mask, vr);
+}
+let scoutStep = 0;
+function scoutLand(x0, y0, x1, y1, winter) { /* further out still: make the pictures of blocks you are about to meet, a few at a time */
+  const t0 = performance.now(), c = scoutStep++ % 28, i = AHEAD_X + 1 + (c >> 1), x = c & 1 ? (LAND.side > 0 ? x1 + i : x0 - i) : (LAND.side > 0 ? x0 - i : x1 + i); if (x < 0 || x >= W) return;
+  for (let y = Math.max(YMIN, y0 - AHEAD_Y), ye = Math.min(H - 1, y1 + AHEAD_Y); y <= ye; y++) {
+    const id = world[idx(x, y)]; if (id === A || id === WATER) { const b = bg[idx(x, y)]; if (b && bgTex[b]) wallAt(b, x, y); continue; }
+    if (plainBlock(id, x, y)) { const look = wallLook(id), v = tileV(x, y); landTex(id, x, y); if (!isBox(get(x + 1, y), x + 1, y)) faceTex(look, v, true, false); if (!isBox(get(x, y - 1), x, y - 1)) faceTex(look, v, false, winter && (id === GRASS || id === SWAMPGRASS)); }
+    if (performance.now() - t0 > 1.5) { scoutStep--; return; }
+  }
+}
+function showLayer(c, L) { /* only the part on screen, pixel for pixel, with a little to spare for shaking; in up to four pieces where the ring closes */
+  const u = Math.round(T * DPR), m = Math.round(12 * DPR), X = Math.round(camX * u) - m, Y = Math.round(camY * u) - m, X2 = X + cv.width + m * 2, Y2 = Y + cv.height + m * 2, cw = c.width, ch = c.height, at = ctx.getTransform();
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, Math.round(at.e), Math.round(at.f));
+  for (let y = Y; y < Y2;) { const sy = wrapAt(y, ch), h = Math.min(ch - sy, Y2 - y); for (let x = X; x < X2;) { const sx = wrapAt(x, cw), w = Math.min(cw - sx, X2 - x); ctx.drawImage(c, sx, sy, w, h, x - X - m, y - Y - m, w, h); x += w; } y += h; }
+  ctx.restore();
 }
 function drawWorld(now) {
   const x0 = Math.floor(camX) - 1, y0 = Math.floor(camY) - 1, x1 = Math.ceil(camX + VW / T) + 1, y1 = Math.ceil(camY + VH / T) + 1;
@@ -9227,7 +9254,7 @@ function skyBottom() { /* how far down the screen any open sky shows, in pixels 
   return 0;
 }
 function render(now) {
-  const t = (time % DAY) / DAY, dl = dayLight(t), realX = camX, realY = camY, unit = T * DPR; camX = Math.round(camX * unit) / unit; camY = Math.round(camY * unit) / unit; /* whole pixels, so stored pictures stay sharp */
+  const t = (time % DAY) / DAY, dl = (frameNo++, dayLight(t)), realX = camX, realY = camY, unit = T * DPR; camX = Math.round(camX * unit) / unit; camY = Math.round(camY * unit) / unit; /* whole pixels, so stored pictures stay sharp */
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   prepFigures(now);
   const skyTo = skyBottom();
@@ -9638,6 +9665,7 @@ let workAvg = 0;
 function frame(ts) {
   const gapMs = ts - last, dt = Math.min(1 / 30, gapMs / 1000); last = ts;
   const w0 = performance.now();
+  if (Math.abs(player.vx) > .05 || Math.abs(player.vy) > .3) busyAt = w0;
   checkSize(dt); syncPanels(); { const tall = innerWidth < innerHeight && innerWidth <= 600, el = document.getElementById('turnPhone'); if (el.hidden === tall) { el.hidden = !tall; document.body.classList.toggle('tall', tall); } if (timeStops() || tall && !netOn()) { updateGuidePaused(dt); render(ts / 1000); } else { update(dt); render(ts / 1000); } }
   if (!document.hidden) { // keep it smooth: if a frame's work is too heavy for a while, draw at a lower resolution (and go back up when there's room)
     workAvg = workAvg * .95 + (performance.now() - w0) * .05; if (gapMs < 400) watchSpeed(gapMs, dt);

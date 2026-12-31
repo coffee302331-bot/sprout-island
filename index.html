@@ -343,7 +343,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .pause-list .btn{padding:9px 10px;font-size:15px}
 .pause-list .wide{grid-column:1/-1}
 .pause-small{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;padding-top:10px;border-top:1.5px dashed rgba(120,85,45,.45)}
-#turnPhone{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:#3f2c1b;color:#fbe9c4;font-size:22px;font-weight:800;text-align:center}
+body.tall{background:#3f2c1b}
+#turnPhone{position:fixed;inset:0;box-shadow:0 0 0 200px #3f2c1b;z-index:200;display:grid;place-items:center;background:#3f2c1b;color:#fbe9c4;font-size:22px;font-weight:800;text-align:center}
 #turnPhone b{display:block;margin-top:10px}
 #turnPhone[hidden]{display:none}
 #turnPhone span{display:block;margin-top:4px;font-size:14px;opacity:.75}
@@ -743,6 +744,13 @@ function resize() {
   T = VW < 600 ? 28 : 36;
 }
 window.addEventListener('resize', resize);
+let sizeLook = true, sizeWait = 0; /* a phone being turned tells us before it has its new size: watch the picture's own box too */
+if (window.ResizeObserver) new ResizeObserver(() => { sizeLook = true; }).observe(cv);
+function checkSize(dt) {
+  sizeWait -= dt; if (!sizeLook && sizeWait > 0) return; sizeLook = false; sizeWait = .5;
+  const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h || w === VW && h === VH && cv.width === Math.round(w * DPR) && cv.height === Math.round(h * DPR)) return;
+  resize(); snapCam(); layoutTouch(); placeNotes();
+}
 
 function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
@@ -9629,7 +9637,7 @@ let workAvg = 0;
 function frame(ts) {
   const gapMs = ts - last, dt = Math.min(1 / 30, gapMs / 1000); last = ts;
   const w0 = performance.now();
-  syncPanels(); { const tall = innerWidth < innerHeight && innerWidth <= 600, el = document.getElementById('turnPhone'); if (el.hidden === tall) el.hidden = !tall; if (timeStops() || tall && !netOn()) { updateGuidePaused(dt); render(ts / 1000); } else { update(dt); render(ts / 1000); } }
+  checkSize(dt); syncPanels(); { const tall = innerWidth < innerHeight && innerWidth <= 600, el = document.getElementById('turnPhone'); if (el.hidden === tall) { el.hidden = !tall; document.body.classList.toggle('tall', tall); } if (timeStops() || tall && !netOn()) { updateGuidePaused(dt); render(ts / 1000); } else { update(dt); render(ts / 1000); } }
   if (!document.hidden) { // keep it smooth: if a frame's work is too heavy for a while, draw at a lower resolution (and go back up when there's room)
     workAvg = workAvg * .95 + (performance.now() - w0) * .05; if (gapMs < 400) watchSpeed(gapMs, dt);
   }

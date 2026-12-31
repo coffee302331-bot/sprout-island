@@ -339,6 +339,8 @@ body.floaty #touch #stick.live{opacity:var(--ba,1)}
 #meStrip{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0}#meStrip>*{min-height:44px;display:flex;align-items:center;align-self:auto!important;box-sizing:border-box}
 .pause-list{grid-template-columns:repeat(4,minmax(0,1fr))!important}.pause-list .btn,body.touch .panel-head .btn,body.touch .opt,body.touch .recipe .btn,body.touch .bag-info .btn,body.touch .bag-cap .btn,body.touch .row .btn{min-height:56px!important;min-width:56px}
 @media (max-width:900px){#eraGoal{max-width:calc(50vw - 72px - env(safe-area-inset-left,0px))}#eraGoal span{flex-wrap:wrap;gap:0 9px!important}}
+body:has(#lookModal:not([hidden])) :is(#guide,#eraGoal,#saveIc){display:none!important}
+#saveIc{position:fixed;right:calc(150px + env(safe-area-inset-right,0px));top:calc(22px + env(safe-area-inset-top,0px));width:26px;height:26px;opacity:0;pointer-events:none}#saveIc svg{width:100%;height:100%}#saveIc.on{animation:saveIn 2s ease-out}@keyframes saveIn{0%{opacity:0;transform:scale(.6)}15%,70%{opacity:1;transform:none}100%{opacity:0}}
 #eraGoal{position:fixed;left:calc(12px + env(safe-area-inset-left,0px));top:calc(70px + env(safe-area-inset-top,0px));min-height:56px;padding:4px 12px;text-align:left;cursor:pointer}#eraGoal b,#goalEra b{display:block;font-size:13px}#eraGoal span,#goalEra span{display:flex;gap:10px;align-items:center}#eraGoal i,#goalEra i{display:flex;align-items:center;gap:3px;font-style:normal;font-weight:800;font-size:14px;white-space:nowrap}#eraGoal span>i>*,#goalEra span>i>*,#eraGoal svg,#goalEra svg{width:24px;height:24px}#eraGoal.ready{animation:hintPulse 1.2s ease-out infinite;border-color:#ffb52e!important}#goalEra{display:flex;align-items:center;justify-content:center;gap:14px;width:100%;min-height:56px;margin-top:10px}
 #goalList{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}.goal-card{display:grid;justify-items:center;gap:4px;padding:14px 8px;min-height:150px;align-content:center}.goal-card>:first-child{width:64px;height:64px}.goal-card b{font-size:20px}.goal-card small{font-size:13px}
 [data-make]{cursor:pointer}.dex-card[data-make]{border-style:solid;border-color:#b5482f}
@@ -479,6 +481,7 @@ body.tall{background:#3f2c1b}
 <button class="chip" id="eraGoal" hidden></button>
 <div class="ab act" id="deskAct" data-k="dig" aria-hidden="true"><i class="pi pi-dig"></i><i class="pi pi-attack"></i><i class="pi pi-interact"></i><i class="pi pi-eat"></i><img class="act-b" alt="" hidden><b>J</b></div>
 <div class="ab desk-key" id="deskPut" aria-hidden="true"><i class="pi pi-place"></i><b>K</b></div>
+<div id="saveIc" role="img" aria-label="已自動存檔"></div>
 <div class="ab desk-key" id="deskJump" aria-hidden="true"><i class="pi pi-jump"></i><b>空白鍵</b></div>
 <div id="growPop" hidden></div>
 <div id="itemname" class="chip"></div>
@@ -881,7 +884,7 @@ const GROW = [{ name: '嫩葉', need: 0, kind: 0 }, { name: '雙芽', need: 30, 
 let xp = 0, growth = 0;
 const BL = [];
 function def(id, solid, hard, drop, color) { BL[id] = { solid, hard, drop, color }; }
-def(A,0,0,0,'#fff'); def(GRASS,1,.4,DIRT,'#8fdc7f'); def(DIRT,1,.35,DIRT,'#d39a6a'); def(STONE,1,1,STONE,'#b4b8d4');
+def(A,0,0,0,'#fff'); def(GRASS,1,.4,DIRT,'#8fdc7f'); def(DIRT,1,.35,DIRT,'#d39a6a'); def(STONE,1,1.07,STONE,'#b4b8d4');
 def(LOG,1,.8,LOG,'#b8835a'); def(LEAF,1,.15,LEAF,'#6fcf7f'); def(SAND,1,.3,SAND,'#f6e2a6'); def(WATER,0,0,0,'#8cc8ff');
 def(COAL,1,1.2,I_COAL,'#5a5470'); def(GEM,1,2.4,I_GEM,'#ff8ccf'); def(PLANK,1,.6,PLANK,'#ecbd85'); def(BRICK,1,1.1,BRICK,'#ea9a8a');
 def(GLASS,1,.3,GLASS,'#d8f2ff'); def(LANTERN,0,.1,LANTERN,'#ffd36b'); def(FLOWER,0,.05,FLOWER,'#ff9ccc'); def(CORE,1,Infinity,0,'#5f5878');
@@ -933,7 +936,7 @@ const LEAFY = id => id === LEAF || id === NEEDLE;
 const TREEISH = id => id === LOG || LEAFY(id);
 const RECIPES = [
   // stone workbench
-  { in: [[LOG,1]], out: [PLANK,4] },
+  { in: [[LOG,1]], out: [PLANK,2] },
   { in: [[I_COAL,1],[PLANK,1]], out: [I_TORCHOFF,4] },
   { in: [[I_COAL,1],[PLANK,1],[GLASS,1]], out: [LANTERN,2], era: 2 },
   { in: [[I_JELLY,3]], out: [BOUNCE,1] },
@@ -1503,7 +1506,7 @@ const PICK_NEED = { [STONE]: 1, [COAL]: 1, [MOONROCK]: 1, [SANDSTONE]: 1, [MOSSY
 const TOOL_SPEED = [1, 1.6, 2.2, 3, 3.8, 4.6], DRILL = () => null; // no automatic drill: only the laser drill digs faster than your tools
 const bestTool = kind => { let t = 0; for (let i = 5; i >= 1; i--) if (inv[toolId(kind, i)] > 0) { t = i; break; } return t; };
 const tierName = t => t >= 1 && t <= 5 ? TOOL_TIERS[t - 1].name + '鎬' : t === 6 ? '電鑽' : '雷射鑽';
-const BARE_DIG = .3, TOOL_CALL = { pick: '鎬', axe: '斧頭', shovel: '鏟子' };
+const BARE_DIG = { shovel: .525, axe: .576, pick: .55 }, BARE_ROCK = new Set([STONE, SANDSTONE, MOSSY]), /* seconds by hand and with a wooden tool: earth 1.2 / 0.4, a log 2.5 / 0.9, stone 3.5 / 1.2; ore always wants a pickaxe */ TOOL_CALL = { pick: '鎬', axe: '斧頭', shovel: '鏟子' };
 function mineInfo(id, held) {
   if (id === 97) { const ht = TOOLS[held]; return ht && ht.kind === 'pick' && ht.tier >= 5 && inv[held] > 0 ? { ok: true, speed: TOOL_SPEED[ht.tier], tex: texFor(held), tool: held } : { ok: false, need: 5 }; } /* crystal clusters: only a gold pickaxe cuts them */
   if (held === I_LASERDRILL && inv[held] > 0) return { ok: true, speed: 11, tex: texFor(I_LASERDRILL), tool: 0, laser: true }; // the laser drill cuts through anything
@@ -1511,17 +1514,16 @@ function mineInfo(id, held) {
   const drill = ht ? DRILL() : null; // the era's drill fits onto whatever tool you hold
   const tier = kind && ht && ht.kind === kind ? ht.tier : 0, need = PICK_NEED[id] || 0;
   const pickTier = Math.max(kind === 'pick' ? tier : 0, drill ? drill.tier : 0);
-  if (need > pickTier) return { ok: false, need };
-  if (id === LOG && !tier && learning()) return { ok: true, speed: 1.1, tex: null, tool: 0, slow: null }; /* your very first trees come down quickly, even by hand */
-  let speed = !kind ? 1 : tier ? TOOL_SPEED[tier] : BARE_DIG, tex = tier ? texFor(held) : null;
+  if (need > pickTier && !BARE_ROCK.has(id)) return { ok: false, need };
+  let speed = !kind ? 1 : tier ? TOOL_SPEED[tier] : BARE_DIG[kind], tex = tier ? texFor(held) : null;
   if (drill && drill.speed > speed) { speed = drill.speed; tex = null; }
-  return { ok: true, speed, tex, tool: tex ? held : 0, slow: kind && speed === BARE_DIG ? kind : null }; // drills never wear out
+  return { ok: true, speed, tex, tool: tex ? held : 0, slow: kind && !tier && !(drill && speed === drill.speed) ? kind : null }; // drills never wear out
 }
 function chopHard(id, x, y, mi) { // how long a block takes to break, counting the whole tree above a trunk
   let h = BL[id].hard;
   if (id === LOG && get(x, y - 1) === LOG) {
     let n = 0; for (let yy = y - 1; yy > y - 30 && get(x, yy) === LOG; yy--) n++; // logs stacked above
-    h *= 1 + n * .8;
+    h *= 1 + n * .4; /* the whole tree comes down at once */
   }
   if (BL[id].hard >= .2) h *= 1.8; // digging takes effort
   if (id === LOG && inUnder(x, y)) h *= 3; /* the underworld's ancient trees are very tough */
@@ -1593,7 +1595,7 @@ SPRITE[CAMPFIRE_OFF] = special(g => { // cold logs and a little grey ash
 });
 // game seconds (one day is 300)
 const DAY = 600; // seconds in one game day
-const TORCH_HELD = DAY * 1.5, TORCH_PLACED = DAY * 1.5, FUEL_START = DAY, FUEL_LOG = DAY * .6, FUEL_PLANK = DAY * .2, FUEL_MAX = DAY * 3;
+const TORCH_HELD = DAY * 1.5, TORCH_PLACED = DAY * 1.5, FUEL_START = DAY / 4, FUEL_LOG = DAY * 2.5 / 24, FUEL_PLANK = DAY / 24, FUEL_MAX = DAY; /* a log burns two and a half hours */
 let torchLeft = TORCH_HELD, torchOutT = 0, flameScanT = 0;
 let flames = {}; // "x,y" -> the game time a placed torch or campfire burns out
 const gameHours = s => Math.max(1, Math.round(s / DAY * 24));
@@ -1639,6 +1641,7 @@ function updateFlames(dt) { // placed torches burn out, campfires run out of woo
     const id = world[idx(x, y)]; if (id !== TORCH && id !== CAMPFIRE) continue;
     const k = x + ',' + y, end = flames[k] ?? time + (id === TORCH ? TORCH_PLACED : FUEL_START);
     if (id === CAMPFIRE && learning()) { next[k] = Math.max(end, time + DAY * .3); continue; } /* never goes out while you are learning */
+    if (id === CAMPFIRE && mobs.some(m => m.camp === 'tribe' && Math.abs(m.x - x) < 8 && Math.abs(m.y - y) < 5)) { next[k] = Math.max(end, time + FUEL_LOG); continue; } /* the tribe keeps its own fire going */
     if (time < end) { next[k] = end; continue; }
     if (id === TORCH) { world[idx(x, y)] = A; calcSky(x); } else world[idx(x, y)] = CAMPFIRE_OFF;
     burst(x + .5, y + .5, '#9a9690', 6);
@@ -2687,7 +2690,7 @@ function newGame(sd) {
   clearFloatingRock(1, W - 2); settleSand(); settleGrass(1, W - 2, YMIN + 1, H - 2, false); settleObjects(1, W - 2, YMIN + 1, H - 2); /* the cave and tunnel are dug: tidy the ground again */
   firstTree();
   for (const k in seenMaps) delete seenMaps[k];
-  respawn(); buildAllShops(); guide = freshGuide(false); /* it starts as soon as your sprout is ready */ wear = {}; player.food = 7; foodT = starveT = 0; G.step = null; G.at = G.goal = G.way = null; G.idle = 0; G.help = false; treeAt = null; bagAll = false; renderFood(); renderHearts(); renderEra(); renderGrow(); // a little hungry, so the guide can teach eating
+  respawn(); buildAllShops(); guide = freshGuide(false); /* it starts as soon as your sprout is ready */ wear = {}; player.food = 10; foodT = starveT = 0; G.step = null; G.at = G.goal = G.way = null; G.idle = 0; G.help = false; treeAt = null; bagAll = false; renderFood(); renderHearts(); renderEra(); renderGrow(); // a little hungry, so the guide can teach eating
 }
 // trees: a straight trunk under a full round crown, or a pine with stacked layers that widen towards the bottom
 function treeFits(x, s, pine) { // keep crowns clear of hillsides so they never grow cut off
@@ -2955,8 +2958,11 @@ function saveData() {
       inv, hot, sel, time, hp: player.hp, food: player.food, chests, drops, petHouses, weather, festDay, festEggs, bossDone, cultDone: cult.done, raidDay, prog, lead, dex, stats, achDone, equip, vanity, shops, shopsMade, townMade, guide, wear, flames, torchLeft, locks: [...doorLocks], flips: [...furnFlip], seen: packSeen(seenMaps.earth), seenMoon: packSeen(seenMaps.moon) });
   }
 }
+let saveMarkT = 0; function saveMark(now) { /* a little disk in the corner, at most once a minute */
+  const t = Date.now(); if (!now && t - saveMarkT < 60000 || !lookModal.hidden) return; saveMarkT = t; const el = document.getElementById('saveIc'); if (!el.firstChild) el.innerHTML = picOf('save'); el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
+}
 function save() {
-  try { const d = net.role === 'guest' && net.stash ? guestSaveData() : saveData(); localStorage.setItem(KEY, JSON.stringify(d)); lastSaved = Date.now(); return true; }
+  try { const d = net.role === 'guest' && net.stash ? guestSaveData() : saveData(); localStorage.setItem(KEY, JSON.stringify(d)); lastSaved = Date.now(); saveMark(); return true; }
   catch (e) { if (!saveWarned) { saveWarned = true; toast('存檔失敗：這個瀏覽器不允許儲存資料'); } return false; }
 }
 function load(src) {
@@ -3084,24 +3090,24 @@ const atBench = () => nearBlock([WORKBENCH], 90, 40);
 const wants = (id, key) => inHand(id) ? key : 'slot:' + id; /* first pick it in the quick bar, then press the button */
 const GUIDE = [
   { ic: () => !guide.flags.moved ? 'arrow' : !guide.flags.jumped ? 'pi-jump' : 'pi-attack', t: () => !guide.flags.moved ? ['推搖桿走走看', '按 A 或 D 走走看'] : !guide.flags.jumped ? ['按箭頭跳起來', '按空白鍵跳起來'] : ['按大按鈕揮一下', '按 J 揮一下'], n: () => [(guide.flags.moved ? 1 : 0) + (guide.flags.jumped ? 1 : 0) + (guide.flags.swung ? 1 : 0), 3], btn: () => !guide.flags.moved ? 'stick' : !guide.flags.jumped ? 'tJ' : 'tAct', only: c => c.k === 'foe', r: [I_APPLE, 2] },
-  { ic: () => guide.flags.dug ? 'pi-place' : 'pi-dig', t: () => guide.flags.dug ? ['把土放回洞裡', '按 K 把土放回洞裡'] : ['按住大按鈕挖一格土', '按住 J 挖一格土'], n: () => [(guide.flags.dug ? 1 : 0) + (guide.flags.dug && guide.flags.put ? 1 : 0), 2], btn: () => guide.flags.dug ? 'tPut' : 'tAct', only: c => c.k === 'foe' || c.k === 'dig' && c.row !== 'easy', at: () => { if (guide.flags.dug) return guide.hole && get(...guide.hole) === A ? { x: guide.hole[0], y: guide.hole[1] } : null; const c = ACT.list.find(q => q.k === 'dig' && !q.hard); return c ? { x: c.x, y: c.y } : null; }, r: [I_APPLE, 1] },
-  { ic: () => guide.flags.torch ? CAMPFIRE : TORCH, t: () => guide.flags.torch ? ['看看營火還能燒多久', '按 E 看看營火'] : ['拿起火把', '按 J 拿起火把'], n: () => [(guide.flags.torch ? 1 : 0) + (guide.flags.fire ? 1 : 0), 2], btn: () => 'tAct', use: 1, at: () => guide.flags.torch ? atFire() : nearBlock([TORCH], 60, 40), r: [I_APPLE, 1] },
-  { ic: I_APPLE, t: ['拿著蘋果，按大按鈕吃', '拿著蘋果，按 J 吃'], ok: () => dex.foods.length > 0 || player.food >= 10, btn: () => { const f = heldNow(); return f && FOOD[f] ? 'tAct' : 'slot:' + (inv[I_APPLE] > 0 ? I_APPLE : bestBite()); }, first: c => c.k === 'eat', r: [I_APPLE, 1] },
-  { ic: 'arrow', t: () => { const s = sideOf(G.at || guide.exit && { x: guide.exit[0] }); return [`往${s}走，跳上坡道出洞`, `往${s}走，跳上坡道出洞`]; }, ok: () => gGot(LOG) > 0 || !!guide.exit && !underHome() && Math.abs(player.x - guide.exit[0]) < 12 || !guide.exit, at: () => { if (!guide.exit) return null; const x = clamp(guide.exit[0] + guide.exit[2] * 2, 1, W - 2); return { x, y: sky[x] - 1 }; }, r: [I_APPLE, 1] },
-  { ic: LOG, t: () => { const s = sideOf(G.at || nearTree()), t = `往${s}走到樹旁`; return [t, t]; }, ok: () => { if (gGot(LOG) > 0) return true; const a = nearTree(); return !!a && Math.abs(a.x + .5 - player.x - .3) < 3 && Math.abs(a.y - player.y) < 6; }, at: nearTree, r: [I_APPLE, 1] },
+  { ic: () => guide.flags.dug ? 'pi-place' : 'pi-dig', t: () => guide.flags.dug ? ['把土放回洞裡', '按 K 把土放回洞裡'] : ['按住大按鈕挖一格土', '按住 J 挖一格土'], n: () => [(guide.flags.dug ? 1 : 0) + (guide.flags.dug && guide.flags.put ? 1 : 0), 2], btn: () => guide.flags.dug ? 'tPut' : 'tAct', only: c => c.k === 'foe' || c.k === 'dig' && c.row !== 'easy', at: () => { if (guide.flags.dug) return guide.hole && get(...guide.hole) === A ? { x: guide.hole[0], y: guide.hole[1] } : null; const c = ACT.list.find(q => q.k === 'dig' && !q.hard); return c ? { x: c.x, y: c.y } : null; }, r: [LEAF, 2] },
+  { ic: () => guide.flags.torch ? CAMPFIRE : TORCH, t: () => guide.flags.torch ? ['看看營火還能燒多久', '按 E 看看營火'] : ['拿起火把', '按 J 拿起火把'], n: () => [(guide.flags.torch ? 1 : 0) + (guide.flags.fire ? 1 : 0), 2], btn: () => 'tAct', use: 1, at: () => guide.flags.torch ? atFire() : nearBlock([TORCH], 60, 40), r: [LEAF, 2] },
+  { ic: I_APPLE, t: ['拿著蘋果，按大按鈕吃', '拿著蘋果，按 J 吃'], ok: () => dex.foods.length > 0, btn: () => { const f = heldNow(); return f && FOOD[f] ? 'tAct' : 'slot:' + (inv[I_APPLE] > 0 ? I_APPLE : bestBite()); }, first: c => c.k === 'eat', r: [I_SEED, 2] },
+  { ic: 'arrow', t: () => { const s = sideOf(G.at || guide.exit && { x: guide.exit[0] }); return [`往${s}走，上坡道出洞`, `往${s}走，上坡道出洞`]; }, ok: () => gGot(LOG) > 0 || !!guide.exit && !underHome() && Math.abs(player.x - guide.exit[0]) < 12 || !guide.exit, at: () => { if (!guide.exit) return null; const x = clamp(guide.exit[0] + guide.exit[2] * 2, 1, W - 2); return { x, y: sky[x] - 1 }; }, r: [DIRT, 4] },
+  { ic: LOG, t: () => { const s = sideOf(G.at || nearTree()), t = `往${s}走到樹旁`; return [t, t]; }, ok: () => { if (gGot(LOG) > 0) return true; const a = nearTree(); return !!a && Math.abs(a.x + .5 - player.x - .3) < 3 && Math.abs(a.y - player.y) < 6; }, at: nearTree, r: [LEAF, 2] },
   { ic: LOG, t: ['對著樹幹按住大按鈕', '對著樹幹按住 J'], n: () => [gGot(LOG), 3], btn: () => 'tAct', at: nearTree, r: [LOG, 6] },
-  { ic: PLANK, t: ['點這裡，做木板', '點這裡，做木板'], ok: () => dex.crafted.includes(PLANK), make: PLANK, r: [I_APPLE, 1] },
+  { ic: PLANK, t: ['點這裡，做木板', '點這裡，做木板'], ok: () => dex.crafted.includes(PLANK), make: PLANK, r: [LEAF, 2] },
   { ic: WORKBENCH, t: ['點這裡，做工作台', '點這裡，做工作台'], ok: () => dex.crafted.includes(WORKBENCH) || !!guide.placed[WORKBENCH], make: WORKBENCH, r: [I_SEED, 2] },
-  { ic: WORKBENCH, t: ['按方塊鈕，放下工作台', '按 K 放下工作台'], ok: () => !!guide.placed[WORKBENCH], btn: () => wants(WORKBENCH, 'tPut'), hold: WORKBENCH, r: [I_APPLE, 1] },
+  { ic: WORKBENCH, t: ['按方塊鈕，放下工作台', '按 K 放下工作台'], ok: () => !!guide.placed[WORKBENCH], btn: () => wants(WORKBENCH, 'tPut'), hold: WORKBENCH, r: [DIRT, 4] },
   { ic: WPICK, t: ['在工作台做木鎬', '在工作台做木鎬'], ok: () => bestTool('pick') > 0, make: WPICK, at: atBench, r: [LEAF, 4] },
-  { ic: BED, t: ['在工作台做一張床', '在工作台做一張床'], at: atBench, ok: () => dex.crafted.includes(BED) || !!guide.placed[BED], make: BED, r: [I_APPLE, 2] }, /* while you are still at the bench: no walking back later */
-  { ic: I_WSWORD, t: ['點這裡，做木棒', '點這裡，做木棒'], ok: () => dex.crafted.includes(I_WSWORD) || !!equip.weapon, make: I_WSWORD, r: [I_APPLE, 1] },
-  { ic: I_WSWORD, t: ['點兩下木棒，裝上它', '點兩下木棒，裝上它'], ok: () => !!equip.weapon, btn: () => 'slot:' + I_WSWORD, hold: I_WSWORD, r: [I_SEED, 2] },
-  { ic: I_TORCHOFF, t: ['點這裡，做火把', '點這裡，做火把'], ok: () => dex.crafted.includes(I_TORCHOFF), make: I_TORCHOFF, r: [I_APPLE, 1] },
+  { ic: BED, t: ['在工作台做一張床', '在工作台做一張床'], at: atBench, ok: () => dex.crafted.includes(BED) || !!guide.placed[BED], make: BED, r: [I_TREAT, 1] }, /* while you are still at the bench: no walking back later */
+  { ic: I_WSWORD, t: ['點這裡，做木棒', '點這裡，做木棒'], ok: () => dex.crafted.includes(I_WSWORD) || !!equip.weapon, make: I_WSWORD, r: [LEAF, 2] },
+  { ic: I_WSWORD, t: ['點兩下木棒，裝上它', '點兩下木棒，裝上它'], ok: () => !!equip.weapon, btn: () => 'slot:' + I_WSWORD, hold: I_WSWORD, r: [LOG, 2] },
+  { ic: I_TORCHOFF, t: ['點這裡，做火把', '點這裡，做火把'], ok: () => dex.crafted.includes(I_TORCHOFF), make: I_TORCHOFF, r: [DIRT, 4] },
   { ic: TORCH, t: ['回營火旁，按大按鈕點火把', '回營火旁，按 E 點火把'], ok: () => !!guide.flags.lit, btn: () => 'tAct', hold: I_TORCHOFF, at: atFire, use: 1, r: [DIRT, 12] },
-  { ic: STONE, t: ['挖石頭', '按住 J 挖石頭'], n: () => [gGot(STONE), 5], btn: () => 'tAct', at: () => nearStone(), r: [I_SEED, 2] },
-  { ic: SPICK, t: ['在工作台做石鎬', '在工作台做石鎬'], ok: () => bestTool('pick') >= 2, make: SPICK, at: () => nearBlock([WORKBENCH], 14, 10) || (inv[WORKBENCH] > 0 || (inv[LOG] || 0) >= 2 && (inv[LOG] - 2) * 4 + (inv[PLANK] || 0) >= 4 ? null : atBench()), r: [I_TREAT, 1] }, /* a second bench right here beats a long walk */
-  { ic: BED, t: () => guide.placed[BED] ? ['躺一下，床邊就是重生點', '按 E 躺一下，床邊就是重生點'] : ['按方塊鈕，放下床', '按 K 放下床'], ok: () => !!guide.flags.bed, btn: () => guide.placed[BED] ? 'tAct' : wants(BED, 'tPut'), hold: BED, use: 1, at: () => guide.placed[BED] ? nearBlock([BED], 60, 40) : null, r: [I_APPLE, 3] },
+  { ic: STONE, t: ['挖石頭', '按住 J 挖石頭'], n: () => [gGot(STONE), 5], btn: () => 'tAct', at: () => nearStone(), r: [LOG, 4] },
+  { ic: SPICK, t: ['在工作台做石鎬', '在工作台做石鎬'], ok: () => bestTool('pick') >= 2, make: SPICK, at: () => nearBlock([WORKBENCH], 14, 10) || (inv[WORKBENCH] > 0 || (inv[LOG] || 0) >= 2 && (inv[LOG] - 2) * 2 + (inv[PLANK] || 0) >= 4 ? null : atBench()), r: [I_TREAT, 1] }, /* a second bench right here beats a long walk */
+  { ic: BED, t: () => guide.placed[BED] ? ['躺一下，床邊就是重生點', '按 E 躺一下，床邊就是重生點'] : ['按方塊鈕，放下床', '按 K 放下床'], ok: () => !!guide.flags.bed, btn: () => guide.placed[BED] ? 'tAct' : wants(BED, 'tPut'), hold: BED, use: 1, at: () => guide.placed[BED] ? nearBlock([BED], 60, 40) : null, r: [I_COAL, 2] },
   { ic: DIRT, t: ['放方塊，把四周和頭上圍起來', '按 K 放方塊，把四周和頭上圍起來'], n: () => { const L = shelterCells(), k = L.length; return sealedIn() ? [k, k] : [Math.min(k - 1, L.filter(q => shut(...q)).length), k]; }, at: () => { const q = shelterCells().find(q => !shut(...q)); return q ? { x: q[0], y: q[1] } : null; }, btn: () => { const h = heldNow(); return h && placeable(h) && isSolid(h) ? 'tPut' : null; }, r: [I_SEED, 4] },
 ];
 const S_DIG = GUIDE[1], S_LIGHT = GUIDE[15], S_HOME = GUIDE[19];
@@ -3145,16 +3151,24 @@ const goalLeft = k => GOALS[k].list.find(s => (s.era || 0) <= era && !(guide.fla
 const stepDone = s => { const [c, m] = guideProgress(s); return c >= m; };
 function guideStep() { return !guide.on || guide.done ? null : guide.i < GUIDE.length ? GUIDE[guide.i] : guide.path ? goalLeft(guide.path) || null : null; }
 function guideProgress(s) { if (s.n) { const [c, m] = s.n(); return [Math.min(c, m), m]; } return [s.ok() ? 1 : 0, 1]; }
-const wantId = s => G.nb === 'make' ? (inv[PLANK] || 0) < 4 ? PLANK : WORKBENCH : s.make; /* no bench near: first the planks for one */
-const stepText = s => { if (G.nb) return G.nb === 'make' ? `點這裡，做${NAMES[wantId(s)]}` : touchNow() ? '按方塊鈕，放下工作台' : '按 K 放下工作台'; const t = typeof s.t === 'function' ? s.t() : s.t; return Array.isArray(t) ? t[touchNow() ? 0 : 1] : t; };
+/* what is still missing to make this: 'plank', 'wood', 'leaf' or 'stone' */
+function guideLack(id) {
+  let best = null; for (const rc of RECIPES) { if (rc.out[0] !== id || (rc.era || 0) > era || rc.hidden) continue; const q = t => (rc.in.find(v => v[0] === t) || [0, 0])[1], h = t => inv[t] || 0;
+    if (rc.in.some(([t, n]) => ![LOG, PLANK, LEAF, STONE].includes(t) && h(t) < n)) continue; const p = Math.max(0, q(PLANK) - h(PLANK)), w = q(LOG) + Math.ceil(p / 2) > h(LOG);
+    const L = w ? 'wood' : q(LEAF) > h(LEAF) ? 'leaf' : q(STONE) > h(STONE) ? 'stone' : p ? 'plank' : ''; if (!L) return ''; best = best || L; }
+  return best || '';
+}
+const LACK = { wood: [LOG, '木頭不夠，再砍一棵樹'], leaf: [LEAF, '樹葉不夠，再砍一棵樹'], stone: [STONE, '石頭不夠，再挖幾塊'] };
+const wantId = s => G.lack === 'plank' ? PLANK : G.nb === 'make' ? WORKBENCH : s.make;
+const stepText = s => { if (LACK[G.lack]) return LACK[G.lack][1]; if (G.lack === 'plank') return '點這裡，做木板'; if (G.nb) return G.nb === 'make' ? `點這裡，做${NAMES[wantId(s)]}` : touchNow() ? '按方塊鈕，放下工作台' : '按 K 放下工作台'; const t = typeof s.t === 'function' ? s.t() : s.t; return Array.isArray(t) ? t[touchNow() ? 0 : 1] : t; };
 const touchNow = () => document.body.classList.contains('touch'); /* playing with fingers right now (the on-screen buttons are showing) */
-const G = { nb: '', at: null, goal: null, way: null, left: 0, t: 0, tick: 0, idle: 0, best: 1e9, help: false, show: 0, step: null, c: 0, flash: 0, pit: 0, tips: 0 };
+const G = { nb: '', lack: '', at: null, goal: null, way: null, left: 0, t: 0, tick: 0, idle: 0, best: 1e9, help: false, show: 0, step: null, c: 0, flash: 0, pit: 0, tips: 0 };
 function keepReady(id) { /* what this step needs is always in the quick bar */
   const i = hot.indexOf(id); if (i < QUICK || !(inv[id] > 0)) return; let j = hot.slice(0, QUICK).indexOf(null); if (j < 0) j = sel === QUICK - 1 ? QUICK - 2 : QUICK - 1; [hot[i], hot[j]] = [hot[j], hot[i]]; renderHotbar();
 }
-function stepStart(s) { G.step = s; G.c = 0; G.at = G.goal = G.way = null; G.nb = ''; G.t = 0; G.tick = 0; G.idle = 0; G.best = 1e9; G.help = false; G.show = 7; guideLast = ''; document.getElementById('gMenu').hidden = true; }
+function stepStart(s) { G.step = s; G.c = 0; G.at = G.goal = G.way = null; G.nb = G.lack = ''; G.t = 0; G.tick = 0; G.idle = 0; G.best = 1e9; G.help = false; G.show = 7; guideLast = ''; document.getElementById('gMenu').hidden = true; }
 function lesson() { /* two short picture lessons early on */
-  const f = guide.flags; if (guide.i >= 2 && !f.l_save) { f.l_save = 1; setTimeout(() => iconTip('save', '每完成一步都會自動存檔'), 900); } else if (guide.i >= 3 && !f.l_night) { f.l_night = 1; setTimeout(() => iconTip('moon', '天黑了就回到營火旁', CAMPFIRE), 1200); }
+  const f = guide.flags; if (guide.i >= 2 && !f.l_save) { f.l_save = 1; setTimeout(() => saveMark(true), 900); } else if (guide.i >= 3 && !f.l_night) { f.l_night = 1; setTimeout(() => iconTip('moon', '天黑了就回到營火旁', CAMPFIRE), 1200); }
 }
 function giveStep(s) { const [id, n] = eraItem(s.r[0], s.r[1]); quietAdd = true; addItem(id, n); quietAdd = false; showGot(id, n, '獎勵 '); }
 let tryT = -9, sideT = 0, stuckN = 0;
@@ -3185,7 +3199,7 @@ function updateGuide(dt) {
   if (s !== G.step) { if (s) stepStart(s); else { G.step = null; G.at = G.goal = G.way = null; } markWant(true); }
   if (s) {
     const [c] = guideProgress(s); if (c !== G.c) { G.c = c; G.idle = 0; G.help = false; G.show = 5; G.best = 1e9; G.t = 0; }
-    if ((G.t -= .25) <= 0) { G.t = .75; const a = s.at ? s.at() : null; G.goal = s.make && nearBench() ? null : a; G.at = routed(G.goal); if (G.way && planet === 'earth') { const sn = seenArr(); for (const [wx, wy] of [...G.way, [G.goal.x, G.goal.y]]) for (let dy = -3; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { const mx = wx + dx, my = wy + dy; if (mx >= 0 && mx < W && my >= 0 && my < H) sn[my * W + mx] = 1; } } /* the way and its goal show on the map */ if (s.hold) keepReady(s.hold); const nb = s.make && s.make !== WORKBENCH && !HAND.has(s.make) && !nearBench() && !G.at ? inv[WORKBENCH] > 0 ? 'put' : 'make' : ''; if (nb !== G.nb) { G.nb = nb; G.show = 7; } if (nb === 'put') keepReady(WORKBENCH); const want = nb === 'put' ? WORKBENCH : s.hold; if (want && G.pick !== s && inv[want] > 0 && placeable(want)) { G.pick = s; const j = hot.indexOf(want); if (j >= 0 && j < QUICK && heldNow() !== want) select(j); } /* already in your hand: the next press puts down the right thing */ /* the bench was packed up: put it down first */ }
+    if ((G.t -= .25) <= 0) { G.t = .75; const a = s.at ? s.at() : null; const lk = s.make ? guideLack(s.make !== WORKBENCH && !HAND.has(s.make) && !nearBench() && !a && !(inv[WORKBENCH] > 0) ? WORKBENCH : s.make) : ''; if (lk !== G.lack) { G.lack = lk; G.show = 7; G.idle = 0; } G.goal = lk === 'wood' || lk === 'leaf' ? nearTree() : lk === 'stone' ? nearStone() : lk === 'plank' || s.make && nearBench() ? null : a; G.at = routed(G.goal); if (G.way && planet === 'earth') { const sn = seenArr(); for (const [wx, wy] of [...G.way, [G.goal.x, G.goal.y]]) for (let dy = -3; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { const mx = wx + dx, my = wy + dy; if (mx >= 0 && mx < W && my >= 0 && my < H) sn[my * W + mx] = 1; } } /* the way and its goal show on the map */ if (s.hold) keepReady(s.hold); const nb = !LACK[lk] && s.make && s.make !== WORKBENCH && !HAND.has(s.make) && !nearBench() && !G.at ? inv[WORKBENCH] > 0 ? 'put' : 'make' : ''; if (nb !== G.nb) { G.nb = nb; G.show = 7; } if (nb === 'put') keepReady(WORKBENCH); const want = nb === 'put' ? WORKBENCH : s.hold; if (want && G.pick !== s && inv[want] > 0 && placeable(want)) { G.pick = s; const j = hot.indexOf(want); if (j >= 0 && j < QUICK && heldNow() !== want) select(j); } /* already in your hand: the next press puts down the right thing */ /* the bench was packed up: put it down first */ }
     if ((s === S_DIG && guide.flags.dug || s === S_HOME) && (s === S_HOME && G.pick !== s && (heldNow() === LOG || heldNow() === PLANK) || !(heldNow() && placeable(heldNow()) && isSolid(heldNow())))) { const good = ok => hot.findIndex((id, q) => q < QUICK && id && inv[id] > 0 && placeable(id) && isSolid(id) && ok(id)), a = good(id => [DIRT, STONE, SAND].includes(id)), j = a >= 0 ? a : good(() => true); G.pick = s; if (j >= 0 && heldNow() !== hot[j]) select(j); } /* earth and stone first, wood is for crafting */
     if (G.at) { const d = G.way ? G.left : Math.abs(G.goal.x + .5 - player.x) + Math.abs(G.goal.y - player.y); if (d < G.best - 1.5) { G.best = d; G.idle = Math.min(G.idle, 5); } }
     if (G.idle > 30 && !anyModal()) { G.idle = 0; G.help = true; G.show = 12; if (G.at) iconTip('arrow', `往${sideOf(G.at)}，跟著黃點走`); else if (hintEl) iconTip('pi-interact', '按發亮的地方'); else iconTip(typeof s.ic === 'function' ? s.ic() : s.ic, stepText(s)); }
@@ -3223,7 +3237,7 @@ let hintEl = null, hintKey = '';
 function pulseHint(key) { let el = null; if (key && key.startsWith('slot:')) { const i = hot.indexOf(+key.slice(5)); el = i >= 0 && i < QUICK ? hotbarEl.children[i + 1] : null; } else if (key) el = document.getElementById(touchNow() ? key : { tAct: 'deskAct', tPut: 'deskPut', tJ: 'deskJump' }[key] || key); if (el === hintEl) return; if (hintEl) hintEl.classList.remove('hint'); hintEl = el; if (el) el.classList.add('hint'); }
 function drawArrow(x, y, a, s, hot3) { ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.beginPath(); for (const [i, [px, py]] of [[-1, -.36], [0, -.36], [0, -.85], [1, 0], [0, .85], [0, .36], [-1, .36]].entries()) ctx[i ? 'lineTo' : 'moveTo'](px * s, py * s); ctx.closePath(); ctx.lineJoin = 'round'; ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(60,36,16,.9)'; ctx.stroke(); ctx.fillStyle = hot3 ? '#ff9a3c' : '#ffcf4d'; ctx.fill(); ctx.restore(); }
 function drawGuideHint(now) {
-  const s = G.step; pulseHint(anyModal() || !s ? null : G.nb === 'put' ? wants(WORKBENCH, 'tPut') : s.btn ? s.btn() : null); if (!s || !G.at || anyModal()) return;
+  const s = G.step; pulseHint(anyModal() || !s ? null : LACK[G.lack] ? 'tAct' : G.nb === 'put' ? wants(WORKBENCH, 'tPut') : s.btn ? s.btn() : null); if (!s || !G.at || anyModal()) return;
   const a = G.at, x = (a.x + .5 - camX) * T, y = (a.y + .5 - camY) * T, d = G.way ? G.left : Math.round(Math.hypot(a.x + .5 - player.x - .36, a.y + .5 - player.y - .7)), bob = Math.sin(now * 5) * T * .1, big = G.help ? 1.35 : 1, q = T * .34 * big;
   const st = document.getElementById('status').getBoundingClientRect(), top = Math.max(st.bottom + 34, 70), low = VH * .56;
   if (G.way) for (let i = 2; i < Math.min(G.way.length, 16); i++) { const [wx, wy] = G.way[i], k = 1 - (i - now * 5 % 4 + 8) % 4 / 4; ctx.globalAlpha = .4 + k * .6; ctx.beginPath(); ctx.arc((wx + .5 - camX) * T, (wy + .72 - camY) * T, T * (.07 + k * .05), 0, 7); ctx.fillStyle = '#ffcf4d'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(60,36,16,.8)'; ctx.stroke(); } ctx.globalAlpha = 1; /* footsteps along the way */
@@ -3239,7 +3253,7 @@ let guideLast = '';
 function renderGuide() {
   const el = document.getElementById('guide'), s = guideStep(), any = !!s || !!G.stuck; if (el.hidden !== !any) { el.hidden = !any; placeNotes(); } document.getElementById('gMain').hidden = !s; if (!s) { guideLast = ''; el.classList.remove('open'); document.getElementById('gHelp').hidden = !G.stuck; return; }
   const [c, m] = guideProgress(s), d = !G.at ? 0 : G.way ? G.left : Math.round(Math.hypot(G.at.x - player.x, G.at.y - player.y)), dir = d > 2 ? Math.abs(G.at.x - player.x) > Math.abs(G.at.y - player.y) * .6 ? G.at.x < player.x ? '←' : '→' : G.at.y < player.y ? '↑' : '↓' : '', open = G.show > 0 || !!G.pin || !!s.make && !G.at, txt = stepText(s), key = [guide.i, guide.path, c, m, dir, d, open, txt, G.help, G.stuck].join('|'); if (key === guideLast) return; guideLast = key;
-  const ic = document.getElementById('gIc'), pic = picOf(typeof s.ic === 'function' ? s.ic() : s.ic); if (ic._p !== pic) { ic._p = pic; ic.innerHTML = pic; }
+  const ic = document.getElementById('gIc'), pic = picOf(LACK[G.lack] ? LACK[G.lack][0] : G.lack === 'plank' ? PLANK : typeof s.ic === 'function' ? s.ic() : s.ic); if (ic._p !== pic) { ic._p = pic; ic.innerHTML = pic; }
   document.getElementById('gNum').textContent = m > 1 ? `${c}/${m}` : ''; document.getElementById('gDir').textContent = dir ? `${dir} ${d}` : ''; document.getElementById('gText').textContent = txt;
   document.getElementById('gStep').textContent = guide.i < GUIDE.length ? `${guide.i + 1}/${GUIDE.length}` : GOALS[guide.path].name; if (el.classList.contains('open') !== open) { el.classList.toggle('open', open); placeNotes(); } el.classList.toggle('help', G.help); document.getElementById('gHelp').hidden = !(G.help && G.at || G.stuck); el.classList.toggle('tapme', !!(s.make || s.open) && !(s.at && G.at));
 }
@@ -3723,7 +3737,7 @@ document.getElementById('bNewGo').onclick = () => freshStart(Math.floor(Math.ran
 const keys = {};
 const flip = (m, open) => m.hidden ? open() : closeModals();
 const PANEL_KEYS = { i: () => !bagModal.hidden && bagTab !== '裝備' ? closeModals() : openBag(), u: () => !bagModal.hidden && bagTab === '裝備' ? closeModals() : openGear(), o: () => flip(dexModal, () => openDex()), m: () => flip(mapModal, () => { closeModals(); mapModal.hidden = false; renderMap(); }), p: () => openDex('寵物'), l: () => openDex('村莊'), c: () => { if (!photoModal.hidden) closeModals(); else { closeModals(); takePhoto(); } }, n: () => { if (!canNet()) netLocked(); else flip(netModal, () => { closeModals(); netModal.hidden = false; renderNet(); }); } };
-const keyOf = e => /^Key[A-Z]$/.test(e.code || '') && !/^[a-z]$/i.test(e.key) ? e.code[3].toLowerCase() : e.key.toLowerCase(); /* the letter on the key, even while a Chinese input method is on */
+const keyOf = e => e.code === 'Space' ? ' ' : /^Key[A-Z]$/.test(e.code || '') && !/^[a-z]$/i.test(e.key) ? e.code[3].toLowerCase() : e.key.toLowerCase(); /* the letter on the key, even while a Chinese input method is on */
 const ACT_KEYS = { j: 'act', k: 'put', b: 'dig', v: 'put' }; /* actions have their own keys, apart from the panels (B and V are the older ones) */
 let aimBy = 'key', tapDig = 0, digKeep = null; /* what points at blocks right now: the mouse, or the way you face */
 function startAct(kind) { if (anyModal()) return; if (kind === 'put') { if (!PUT.on) startPut('key', 0, 0); } else if (!ACT.press) ctxDown('key', 0, kind === 'dig' ? 'dig' : null); }
@@ -3837,7 +3851,7 @@ function findActs(by) {
       else if (held === SAPLING) { const y = soilAt(x, v => SOIL.has(v) || v === SAND); if (y != null && free(y)) cell('held', x, y, 1, i, '種下樹苗'); }
       else if (held === I_CAN) { for (let y = feet - 1; y <= feet + 2; y++) { const v = get(x, y); if (v === WATER && canWater < 12) { cell('held', x, y, canWater > 0 ? 1.2 : 1, i, '裝水'); break; } if (isCrop(v) && canWater > 0 && !((wetUntil.get(idx(x, y)) || 0) > time)) { cell('held', x, y, 1, i, '澆水'); break; } } } });
     if (held === I_BOMB) L.push({ k: 'bomb', pri: 1.8, s: 0, key: 'bomb', name: '丟炸彈', x: ux + f * 2, y: head });
-    if (POTIONS[held]) L.push({ k: 'drink', pri: 3, s: 0, id: held, key: 'eat', name: '喝' + NAMES[held], x: ux, y: head }); else if (FOOD[held] && p.food < 10) L.push({ k: 'eat', pri: busy ? 5.6 : p.food >= 7 ? 5.3 : 3, /* digging comes before a snack */ s: 0, id: held, key: 'eat', name: '吃' + NAMES[held], x: ux, y: head });
+    if (POTIONS[held]) L.push({ k: 'drink', pri: 3, s: 0, id: held, key: 'eat', name: '喝' + NAMES[held], x: ux, y: head }); else if (FOOD[held] && (p.food < 10 || firstBite())) L.push({ k: 'eat', pri: busy ? 5.6 : p.food >= 7 ? 5.3 : 3, /* digging comes before a snack */ s: 0, id: held, key: 'eat', name: '吃' + NAMES[held], x: ux, y: head });
   }
   return L.sort((a, b) => a.pri - b.pri || a.s - b.s);
 }
@@ -4891,7 +4905,7 @@ const regionBox = (m = 20) => [Math.max(2, Math.floor(camX) - m), Math.min(W - 3
 function dexAdd(k, v) { if (!dex[k].includes(v)) { dex[k].push(v); checkAch(); } }
 function stat(k, n = 1) { stats[k] = (stats[k] || 0) + n; checkAch(); }
 const ACH = [
-  { id: 'tree', name: '伐木工', desc: '砍倒 1 棵樹', ok: () => (stats.trees || 0) >= 1, reward: [PLANK, 8] },
+  { id: 'tree', name: '伐木工', desc: '砍倒 1 棵樹', ok: () => (stats.trees || 0) >= 1, reward: [PLANK, 4] },
   { id: 'trees', name: '林場主人', desc: '砍倒 20 棵樹', ok: () => (stats.trees || 0) >= 20, reward: [I_SEED, 8] },
   { id: 'ores', name: '礦工', desc: '挖到 5 種礦物', ok: () => dex.ores.length >= 5, reward: [I_GOLD, 2] },
   { id: 'allores', name: '礦物大師', desc: '挖到全部 7 種礦物', ok: () => ORE_LIST.every(o => dex.ores.includes(o)), reward: [I_GEM, 4] },
@@ -4921,8 +4935,9 @@ function renderFood() {
   document.getElementById('foodNum').textContent = `${player.food}/10`;
   document.getElementById('foodChip').classList.toggle('low', player.food <= 3);
 }
+const firstBite = () => learning() && !dex.foods.length;
 function eat(id) {
-  if (player.food >= 10) { toast('吃不下了'); return; }
+  if (player.food >= 10 && !firstBite()) { toast('吃不下了'); return; } /* the very first bite always works */
   takeItem(id, 1); sfx('eat'); player.food = Math.min(10, player.food + FOOD[id]); dexAdd('foods', id);
   burst(player.x + player.w / 2, player.y + .3, '#ffd34d', 5, 'sparkle'); toast(`吃了${NAMES[id]}，飽足 +${FOOD[id]}`); renderFood();
 }
@@ -5448,7 +5463,7 @@ function updateWorldSystems(dt, night, dl) {
   const p = player;
   foodT += dt;
   // hunger: about 1⅓ days from full to empty, whatever the day length
-  if (foodT > DAY / 7.5 * (era === 0 && time < DAY || learning() ? 3 : 1)) { /* while learning the basics you get hungry much more slowly */ foodT = 0; p.food = Math.max(0, p.food - 1); renderFood(); if (p.food === 2) toast('肚子好餓，找點東西吃吧'); }
+  if (foodT > DAY / 12.5 * (learning() ? 2 : 1)) { /* while learning the basics you get hungry much more slowly */ foodT = 0; p.food = Math.max(0, p.food - 1); renderFood(); if (p.food === 2) toast('肚子好餓，找點東西吃吧'); }
   if (p.food <= 0) { starveT += dt; if (starveT > 12) { starveT = 0; p.hp--; renderHearts(); toast('太餓了，生命在減少！'); if (p.hp <= 0) { toast('餓昏了…回到重生點'); respawn(); p.food = 6; renderFood(); renderHearts(); } } } else starveT = 0;
   // hazards: lava, fire, cactus spines
   const cx = Math.floor(p.x + p.w / 2), here = get(cx, Math.floor(p.y + p.h * .6));
@@ -6774,7 +6789,7 @@ function renderBagCap() {
 // the storage box: a stone-age wooden crate that holds 27 slots, made at the workbench
 const STORAGE = 80;
 def(STORAGE, 0, .6, STORAGE, '#a8784a'); NAMES[STORAGE] = '置物箱'; ORDER.push(STORAGE); CAT_OF[STORAGE] = '家具';
-RECIPES.push({ in: [[PLANK, 6], [LOG, 2]], out: [STORAGE, 1] }); HAND.add(STORAGE); // made by hand in the backpack
+RECIPES.push({ in: [[PLANK, 6], [LOG, 2]], out: [STORAGE, 1] }); HAND.add(STORAGE); HAND.add(toolId('axe', 1)); HAND.add(toolId('shovel', 1)); // made by hand in the backpack
 SPRITE[STORAGE] = special(g => { // planks lashed together with rope, a lid on top
   const gr = g.createLinearGradient(0, 18, 0, 62); gr.addColorStop(0, '#c9965e'); gr.addColorStop(1, '#8a5a32');
   g.fillStyle = gr; g.fillRect(6, 22, 52, 40);
@@ -8260,6 +8275,17 @@ let lastClock = '';
 function phaseName(t) { return t < .1 ? '早上' : t < .45 ? '白天' : t < .58 ? '黃昏' : t < .9 ? '晚上' : '清晨'; }
 
 // ---------- update ----------
+/* walking into a single block takes you up it, like a stair: no jump, and never while digging or placing */
+function autoStep(p, dt, dir, speed, off) {
+  if (off || !dir || p.vy < -1 || mining || mouse.l || mouse.r || ACT.press || PUT.on) { p.step = null; return; }
+  if (p.step == null) {
+    if (p.hitWall !== dir || !p.onGround) return; const fx = dir > 0 ? Math.floor(p.x + p.w + .05) : Math.floor(p.x - .05), fy = Math.floor(p.y + p.h - .05), id = get(fx, fy);
+    if (!blocksFor(p, fx, fy) || blocksFor(p, fx, fy - 1) || blocksFor(p, fx, fy - 2) || isDoor(id) || id === CACTUS || USE_BLOCKS().has(id)) return;
+    for (let x = Math.floor(p.x + .02); x <= Math.floor(p.x + p.w - .02); x++) if (blocksFor(p, x, fy - 2)) return;
+    p.step = fy;
+  }
+  const top = p.step - p.h - .01; p.y = Math.max(top, p.y - 9 * dt); p.vy = 0; p.onGround = true; p.vx = dir * speed * .7; if (p.y <= top + .001) p.step = null;
+}
 let ctxOn = false, regen = 0, saveTimer = 0, jumpBuf = 0, coyote = 0;
 function update(dt) {
   time += dt * (learning() && !netOn() ? .2 : 1); fxTick(dt); updateBombs(dt); coreHeat(dt);
@@ -8269,7 +8295,7 @@ function update(dt) {
   const water = inWater(p);
   if (left || right || jump) tryT = clk;
   const target = (right ? 1 : 0) - (left ? 1 : 0);
-  const shoe = OUTFIT_ID[vanity.feet] && ownOutfit(vanity.feet) && SHOES[vanity.feet], speed = water ? 3.5 : 5 * (shoe ? shoe.speed : BAREFOOT) * (fx.speed > 0 ? 1.35 : 1) * (webT > 0 ? .45 : 1) * (!water && (keys.shift || keys.run) ? 1.45 : 1); // shoes make you quicker, and so does running
+  const shoe = OUTFIT_ID[vanity.feet] && ownOutfit(vanity.feet) && SHOES[vanity.feet], speed = water ? 3.5 : 5 * (shoe ? shoe.speed : BAREFOOT) * (fx.speed > 0 ? 1.35 : 1) * (webT > 0 ? .45 : 1) * (!water && (keys.shift || keys.run) ? 1.65 : 1); /* barefoot: 4.25 blocks a second, running 7 */ // shoes make you quicker, and so does running
   if (target) p.face = target;
   if (p.inv < .9) p.vx = lerp(p.vx, target * speed, 1 - Math.pow(.0001, dt * (p.onGround ? 1.6 : .7)));
   p.vy = Math.min(p.vy + (water ? 10 : 40 * grav()) * dt, water ? 3.5 : 24);
@@ -8306,6 +8332,7 @@ function update(dt) {
     }
   }
   move(p, dt);
+  autoStep(p, dt, target, speed, water || onLadder || p.crawl || ufoRide || jump);
   if (jump && target && p.hitWall && !p.onGround && !onLadder && !water && !p.crawl && !ufoRide && p.vy > -7) { /* holding jump against a wall: pull yourself up when the edge is within reach */
     const fx = p.hitWall > 0 ? Math.floor(p.x + p.w + .05) : Math.floor(p.x - .05), feet = p.y + p.h, ly = Math.floor(feet - .02), up = y => blocksFor(p, fx, y), over = [Math.floor(p.x + .02), Math.floor(p.x + p.w - .02)].some(x => blocksFor(p, x, Math.floor(p.y - .12)));
     const edge = up(ly) && !up(ly - 1) && !up(ly - 2); if (edge && feet - ly <= 1.02 && !over) { p.vy = -7; p.climbT = .25; } }

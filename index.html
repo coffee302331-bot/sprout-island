@@ -98,7 +98,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .bslot .ghost{filter:brightness(0) sepia(1);opacity:.2;width:78%;height:78%}
 .bslot .lbl{position:absolute;bottom:1px;left:0;right:0;text-align:center}
 .recipe .arrow{color:var(--pink);font-weight:800}
-:is(#bagCraft,#recipes,#furnaceList,#brewList){display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:5px}
+:is(#bagCraft,#recipes,#furnaceList,#brewList){display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:5px}body.touch :is(#bagCraft,#recipes,#furnaceList){grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr))}
 :is(#recipes,#furnaceList)>:not(.recipe){grid-column:1/-1}
 :is(#bagCraft,#recipes,#furnaceList,#brewList) .recipe{margin:0;padding:3px 7px;gap:4px;border-radius:9px;font-size:13px;flex-wrap:nowrap}
 :is(#bagCraft,#recipes,#furnaceList,#brewList) .recipe .ing img{width:30px;height:30px}
@@ -106,6 +106,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 :is(#bagCraft,#recipes,#furnaceList,#brewList) .mats{display:flex!important;flex-direction:row!important;flex-wrap:nowrap;align-items:center;gap:5px;border:1.5px dashed #a07a48!important;background:rgba(120,85,40,.08);border-radius:6px;padding:2px 6px!important;margin-left:2px;min-height:28px}
 :is(#bagCraft,#recipes,#furnaceList,#brewList) .mats small{display:none}
 :is(#bagCraft,#recipes,#furnaceList) .recipe :is(.mats,.mats .ing){flex:none}:is(#bagCraft,#recipes) .recipe:has(.fire-tag):has(.mats .ing:nth-child(3)){grid-column:1/-1}#furnaceList .fire-tag{display:none}:is(#bagCraft,#recipes) .fire-tag{flex:none}:is(#bagCraft,#recipes) .recipe .fire-tag img{width:20px;height:20px}:is(#bagCraft,#recipes) .recipe:has(.fire-tag) .ing.out{min-width:6.7em}#brewList .mats{gap:2px;padding:2px 4px!important}#brewList .recipe .mats .ing img{width:26px;height:26px}
+:is(#bagCraft,#recipes,#furnaceList,#brewList) .recipe .ing.out{min-width:min-content;flex:0 1 7.5em}:is(#bagCraft,#recipes,#furnaceList,#brewList) .recipe:has(.mats .ing:nth-child(3)) .ing.out{min-width:0;flex:0 1 auto;padding:2px 5px;white-space:normal;line-height:1.15;word-break:break-all}:is(#bagCraft,#recipes,#furnaceList) .recipe:has(.mats .ing:nth-child(3)) .mats{gap:3px;padding:2px 4px!important;margin-left:0}:is(#bagCraft,#recipes,#furnaceList) .recipe:has(.mats .ing:nth-child(3)) .grow{flex:0 1 0}:is(#bagCraft,#recipes) .recipe:has(.fire-tag):has(.mats .ing:nth-child(2)) .ing.out{min-width:0;flex:0 1 auto;padding:2px 4px;white-space:normal;line-height:1.15;word-break:break-all}:is(#bagCraft,#recipes) .recipe:has(.fire-tag):has(.mats .ing:nth-child(2)) .mats{gap:3px;padding:2px 4px!important;margin-left:0}
 .recipe.multi .mats{cursor:pointer;opacity:.5;transition:opacity .15s}
 .recipe.multi .mats:hover{opacity:.8}
 .recipe.multi .mats.pick{opacity:1;border-style:solid!important;border-color:#c0582f!important;background:rgba(255,240,215,.7)}
@@ -399,6 +400,17 @@ body.touch #hotbar.win{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,
   .card-panel h2{font-size:18px}
   #bossBar{bottom:calc(100px + env(safe-area-inset-bottom,0px));font-size:12.5px;gap:8px;padding:3px 11px}#bossBar .bar{height:10px;width:min(32vw,208px)}
 }
+.ch-side:first-child h3{display:none}
+@media (max-height:500px) and (orientation:landscape){
+  #chestModal .card-panel{width:min(780px,100%)}
+  .ch-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  .ch-side+.ch-side{border-left:1.5px dashed rgba(120,85,45,.45);padding-left:15px}
+  #chestModal .ch-side h3{display:block;margin:2px 0 5px;border:0;padding:0;line-height:1.2}
+  .ch-two .bag-grid,.ch-bag{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:0}
+  .ch-bag .bag-grid{display:contents}
+  .ch-two .bslot{touch-action:pan-y}
+  #chestInfo{min-height:0}#chestInfo:empty{display:none}
+}
 .map-panel{width:min(1000px,100%)}
 #start{position:fixed;inset:0;z-index:39;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:12px;padding:calc(5vh + env(safe-area-inset-top,0px)) calc(16px + env(safe-area-inset-right,0px)) calc(7vh + env(safe-area-inset-bottom,0px)) calc(16px + env(safe-area-inset-left,0px));background:linear-gradient(rgba(38,24,58,.42),rgba(38,24,58,0) 45%,rgba(38,20,20,.1) 55%,rgba(38,20,20,.62))}
 #start[hidden]{display:none}#start.loading{background:linear-gradient(#5fb4e8,#bfe6f7 70%,#e9f6ee)}#start.loading .st-btns{visibility:hidden}#stWait{position:absolute;left:0;right:0;bottom:calc(16vh + env(safe-area-inset-bottom,0px));margin:0;text-align:center;font-size:20px;font-weight:700;color:#35506b}#start:not(.loading) #stWait{display:none}
@@ -628,7 +640,7 @@ body.night :is(.ab,.topb){filter:brightness(.8) saturate(.92)}body.night .ab.on{
       <b>掉進坑裡</b><span>按住跳和左右方向爬上去，或按住下再放方塊，墊在腳下。還是出不來，就到選單按「脫困」</span>
       <b>背包</b><span>有 45 格，每格放一種東西，最多 99 個。滿了以後東西會掉在地上，做「置物箱」就能多放 27 格，做「大背包」背包多 9 格</span>
       <b>熔煉</b><span>在工作台用石頭 8 + 煤炭 1 做熔爐，用礦石 + 煤炭熔煉成金屬錠；粉晶原石要在工作台用沙子磨亮</span>
-      <b>種田</b><span>種子種在草地或泥土上；石鋤翻成耕地、澆水壺澆水，都會長得比較快。堆肥箱放樹葉和泥土，一天後變成肥料，撒在作物上馬上長一階</span>
+      <b>種田</b><span>種子種在草地或泥土上；種下後大約一天會成熟；用澆水壺澆水或下雨，會快兩倍多，翻成耕地也會快一點。堆肥箱放樹葉和泥土，一天後變成肥料，撒在作物上馬上長一階</span>
       <b>火</b><span>拿著火把對營火互動就會點燃，碰到水會熄。史萊姆、夜影、野狼、山豬和北極熊怕火把、燈籠和營火，其他動物也會避開火。營火會燒完，拿原木或木板加柴</span>
       <b>夜影</b><span>晚上會從黑暗裡冒出來。待在火把、營火或燈旁邊，牠們就不敢靠近，天亮就消失</span>
       <b>耐久</b><span>工具和武器用久了會壞，在物品的「修理」頁用材料修理</span>
@@ -696,10 +708,9 @@ body.night :is(.ab,.topb){filter:brightness(.8) saturate(.92)}body.night .ab.on{
 <div class="modal" id="chestModal" hidden>
   <div class="card-panel">
     <div class="panel-head"><h2>箱子</h2><button class="btn" data-close>關閉</button></div>
-    <div class="bag-grid" id="chestGrid"></div>
-    <h3>背包</h3>
-    <div class="bag-grid hot-row" id="chestBagHot"></div>
-    <div class="bag-grid" id="chestBagMain"></div>
+    <div class="ch-two"><div class="ch-side"><h3>箱子裡</h3><div class="bag-grid" id="chestGrid"></div></div>
+    <div class="ch-side"><h3>背包</h3><div class="ch-bag"><div class="bag-grid hot-row" id="chestBagHot"></div>
+    <div class="bag-grid" id="chestBagMain"></div></div></div></div>
     <div class="bag-info" id="chestInfo"></div>
   </div>
 </div>
@@ -993,7 +1004,7 @@ const ORDER = [DIRT,STONE,SAND,LOG,PLANK,LEAF,NEEDLE,THATCH,MUDBRICK,FENCE,LADDE
   I_WSWORD,I_CUSWORD,I_AUSWORD,I_LASER,I_FURHAT,I_FURCOAT,I_CUHELM,I_CUARMOR,I_AGHELM,I_AGARMOR,I_AUHELM,I_AUARMOR,I_SPHELM,I_SPARMOR];
 const ERAS = [
   { name: '石器時代', who: '原始人', bench: '木頭工作台', mine: 1, hearts: 5, reach: 3.2, perk: '只有一根木棒，什麼都靠雙手。' },
-  { name: '農業時代', who: '小農夫', bench: '農夫工作台', mine: 1.3, hearts: 6, reach: 3.4, req: [[LOG,6]], perk: '多 1 顆心。學會耕作：用石鋤把草地翻成耕地，作物在耕地上長得快一倍；稻草人能讓旁邊的作物長得更快。還能烤麵包了。' },
+  { name: '農業時代', who: '小農夫', bench: '農夫工作台', mine: 1.3, hearts: 6, reach: 3.4, req: [[LOG,6]], perk: '多 1 顆心。學會耕作：用石鋤把草地翻成耕地，作物在耕地上長得快一點，澆水會更快；稻草人能讓旁邊的作物長得更快。還能烤麵包了。' },
   { name: '青銅時代', who: '小村民', bench: '青銅工坊', mine: 1.6, hearts: 7, reach: 3.6, req: [[I_WHEAT,6],[I_SEED,6],[LOG,4],[STONE,8],[I_COPPER,3]], perk: '多 1 顆心。這是更堅固的工具和裝備的時代：工作台升級成青銅工坊，能做銅鎬、銅斧、銅鏟（銅鎬挖得動銀礦），還有磚塊、玻璃、紅瓦和木門。島上開始買賣了，你也可以做攤位、開一間自己的店，成為小商人。' },
   { name: '騎士時代', who: '小騎士', bench: '騎士鍛造台', mine: 2.3, hearts: 8, reach: 3.8, req: [[BRICK,8],[I_COPPER,6],[I_COAL,4]], perk: '穿上盔甲，再多 1 顆心。鍛造台能打造銀和金的工具（銀鎬挖得動金礦和粉晶礦），還有銀劍、弓箭、城堡石、彩繪玻璃和旗幟。小心：別的島的侵略者會乘船來襲，要擊退他們。你也可以游過大海，反攻侵略者的島。' },
   { name: '現代', who: '現代人', bench: '現代工廠', mine: 2.8, hearts: 9, reach: 4.2, req: [[I_SILVER,5],[I_GOLD,2],[CASTLE,8],[GLASS,8]], perk: '換上電鑽，挖得飛快。從現代開始，新配方不會再列出來，要自己在實驗台上組合材料發掘。' },
@@ -1692,6 +1703,15 @@ function swapItem(from, to) { // turn a whole stack into another item, keeping i
   renderHotbar(); return n;
 }
 const QUICK = 5; /* squares in the quick bar; the rest of the 45 is the bag */
+function lightTorches(x, y) {
+  const n = swapItem(I_TORCHOFF, TORCH), i = hot.indexOf(TORCH); if (i >= 0 && i < QUICK) select(i);
+  torchOutT = 0; guide.flags.lit = 1; burst(x, y, '#ffd34d', 10, 'sparkle'); toast(`點燃了 ${n} 支火把`);
+}
+function openFires() { /* fires that are drawn, not blocks: [middle, ground] */
+  const out = []; if (planet !== 'earth') return out; if (cult.ev === 'bard') out.push([cult.x + 6, cult.b]);
+  const k = leaderNow(), c = k === 'chief' && lead[LEADERS[k].camp]; if (c) out.push([c.x + 7.6, c.b]); return out;
+}
+const openFire = () => openFires().find(([x, b]) => Math.hypot(x - player.x - player.w / 2, b - .5 - player.y - player.h * .4) < 2.7), fireAct = () => { const f = openFire(); return f ? { k: 'fire', key: 'fire', name: '營火', x: f[0] - .5, y: f[1] - 1, pri: 1, s: 0 } : null; };
 function campfireUse(x, y) { // right-click a campfire: add wood, light torches, or check how long it will burn
   const id = get(x, y), held = G.step === S_LIGHT && id === CAMPFIRE_OFF && (inv[PLANK] > 0 || inv[LOG] > 0) ? (inv[PLANK] > 0 ? PLANK : LOG) : hot[sel] && inv[hot[sel]] > 0 ? hot[sel] : null, k = x + ',' + y; guide.flags.fire = 1;
   if (id === CAMPFIRE_OFF && dampH(x, y)) { toast('營火還泡在水裡，把水擋住或排掉才點得起來'); return true; }
@@ -1704,11 +1724,7 @@ function campfireUse(x, y) { // right-click a campfire: add wood, light torches,
     burst(x + .5, y + .6, '#ffb347', 8, 'sparkle'); return true;
   }
   if (id === CAMPFIRE_OFF) { toast('營火熄滅了。拿著原木或木板對它互動來加柴，就能再點起來'); return true; }
-  if (held === I_TORCHOFF) {
-    const n = swapItem(I_TORCHOFF, TORCH), i = hot.indexOf(TORCH); if (i >= 0 && i < QUICK) select(i);
-    torchOutT = 0; guide.flags.lit = 1; burst(x + .5, y + .3, '#ffd34d', 10, 'sparkle');
-    toast(`點燃了 ${n} 支火把`); return true;
-  }
+  if (held === I_TORCHOFF) { lightTorches(x + .5, y + .3); return true; }
   if (true) { toast(`營火還能燒 ${gameHours((flames[k] ?? time + FUEL_START) - time)} 小時`); return true; }
   return false;
 }
@@ -3082,7 +3098,7 @@ function saveData() {
       pets: allPets().map(m => ({ kind: m.kind, name: m.name, col: m.col, big: m.big, pxp: m.pxp, giftDay: m.giftDay, atHome: !!m.atHome, house: m.house || null })),
       npcs: eMobs.filter(m => m.kind === 'npc').map(m => ({ look: m.look, era: m.era, stage: m.stage, name: m.name, x: m.x, y: m.y, home: m.home, met: m.met, friend: m.friend, quest: m.quest, moveNear: m.moveNear, love: m.love, follow: m.follow, oldHome: m.oldHome, giftDay: m.giftDay, talkDay: m.talkDay })),
       w: E ? (E.w64 ??= b64(earthW)) : b64(earthW), bw: E ? (E.b64 ??= b64(E.bg)) : b64(bg), /* the walls behind, so a cave or a house looks the same after loading */ mw: moonW ? (M ? (M.w64 ??= b64(moonW)) : b64(moonW)) : null, /* a planet you're not on does not change: encode it once */ planet, ep, mp, bed: planets.bed || null,
-      inv, hot, sel, time, hp: player.hp, food: player.food, chests, drops, petHouses, weather, festDay, festEggs, bossDone, cultDone: cult.done, raidDay, prog, lead, dex, stats, achDone, equip, vanity, shops, shopsMade, townMade, guide, wear, flames, torchLeft, locks: [...doorLocks], flips: [...furnFlip], seen: packSeen(seenMaps.earth), seenMoon: packSeen(seenMaps.moon) });
+      inv, hot, sel, time, hp: player.hp, food: player.food, chests, drops, petHouses, weather, festDay, festEggs, bossDone, cultDone: cult.done, raidDay, prog, lead, dex, stats, achDone, equip, vanity, shops, shopsMade, townMade, guide, wear, flames, torchLeft, wet: [...wetUntil], locks: [...doorLocks], flips: [...furnFlip], seen: packSeen(seenMaps.earth), seenMoon: packSeen(seenMaps.moon) });
   }
 }
 let saveMarkT = 0; function saveMark(now) { /* a little disk in the corner, at most once a minute */
@@ -3131,6 +3147,7 @@ function load(src) {
     dex = Object.assign({ seen: [], caught: [], ores: [], foods: [], crafted: [] }, d.dex || {});
     wear = d.wear && typeof d.wear === 'object' ? d.wear : {};
     flames = d.flames && typeof d.flames === 'object' ? d.flames : {}; doorLocks = new Set(Array.isArray(d.locks) ? d.locks : []); furnFlip = new Set(Array.isArray(d.flips) ? d.flips : []); if (si0 !== curSize()) { const [oW] = SIZES[si0]; doorLocks = remapKeys(doorLocks, oW, -SIZES[si0][2]); furnFlip = remapKeys(furnFlip, oW, -SIZES[si0][2]); } torchLeft = d.torchLeft || TORCH_HELD;
+    wetUntil.clear(); if (Array.isArray(d.wet) && si0 === curSize()) for (const q of d.wet) if (Array.isArray(q)) wetUntil.set(+q[0], +q[1]);
     if (dayK !== 1) { for (const k in flames) flames[k] *= dayK; torchLeft *= dayK; if (weather && weather.t) weather.t *= dayK; }
     for (const k in seenMaps) delete seenMaps[k];
     try { if (d.seen) seenMaps.earth = unpackSeen(d.seen); if (d.seenMoon) seenMaps.moon = unpackSeen(d.seenMoon); } catch (e) {}
@@ -3988,7 +4005,7 @@ function byHand(L, held) { /* what you hold decides what the big button does; it
   if (k === 'food') { const plant = L.filter(c => c.k === 'held'); if (plant.length) return plant; const e = L.find(c => c.k === 'eat' || c.k === 'drink'); return [e || { k: POTIONS[held] ? 'drink' : 'eat', pri: 3, s: 0, id: held, key: 'eat', name: (POTIONS[held] ? POTIONS[held].wrap ? '用' : '喝' : '吃') + NAMES[held], x: Math.floor(player.x + .4), y: Math.floor(player.y) }]; }
   if (k === 'weapon') return L.filter(c => c.k === 'foe' || people(c) || thing(c));
   if (k === 'tool') { for (const c of L) if (c.k === 'foe') c.pri = 5.5; return L.filter(c => c.k !== 'mob' || people(c)).sort((a, b) => a.pri - b.pri || a.s - b.s); }
-  if (k === 'use') return L.filter(c => c.k === 'held' || c.k === 'kit' || c.k === 'bomb' || c.k === 'boat' || c.k === 'mob' || thing(c) || easy(c) || c.k === 'foe' && held === I_NET);
+  if (k === 'use') return L.filter(c => c.k === 'held' || c.k === 'fire' || c.k === 'kit' || c.k === 'bomb' || c.k === 'boat' || c.k === 'mob' || thing(c) || easy(c) || c.k === 'foe' && held === I_NET);
   return L;
 }
 let foeHintT = -99;
@@ -4059,6 +4076,7 @@ function allActs(by) {
       else if (held === SAPLING) { const y = soilAt(x, v => SOIL.has(v) || v === SAND); if (y != null && free(y)) cell('held', x, y, 1, i, '種下樹苗'); }
       else if (held === I_FERT) { for (let y = feet - 1; y <= feet + 2; y++) { const v = get(x, y); if (isCrop(v) && !isRipe(v)) { cell('held', x, y, 1, i, '施肥'); break; } } }
       else if (held === I_CAN) { for (let y = feet - 1; y <= feet + 2; y++) { const v = get(x, y); if (v === WATER && canWater < 12) { cell('held', x, y, canWater > 0 ? 1.2 : 1, i, '裝水'); break; } if (isCrop(v) && canWater > 0 && !((wetUntil.get(idx(x, y)) || 0) > time)) { cell('held', x, y, 1, i, '澆水'); break; } } } });
+    if (held === I_TORCHOFF) { const c = fireAct(); if (c) L.push(c); }
     if (held === I_BOAT) { const q = boatSpot(); if (q) L.push({ k: 'boat', pri: 1, s: 0, key: 'boat', name: '坐上小木船', x: q.x, y: Math.floor(q.s) }); }
     if (KIT[held]) L.push({ k: 'kit', pri: 1.8, s: 0, id: held, key: 'kit', name: KIT[held] });
     if (held === I_BOMB) L.push({ k: 'bomb', pri: 1.8, s: 0, key: 'bomb', name: '丟炸彈', x: ux + f * 2, y: head });
@@ -4108,6 +4126,7 @@ function doAct(c) { /* carry out one choice */
   else if (c.k === 'use') { faceTo(c.x + .5); if (interactBlock(c.x, c.y)) { guide.flags.interacted = 1; stat('interacts'); } }
   else if (c.k === 'ufo') { const U = ufoRide ? { x: player.x, y: player.y } : ufoPos(); ufoTry(U.x, U.y - 1); }
   else if (c.k === 'boat') boatTry();
+  else if (c.k === 'fire') { if (inv[I_TORCHOFF] > 0 && openFire()) { faceTo(c.x + .5); lightTorches(c.x + .5, c.y + .3); } }
   else if (c.k === 'mark') { markUse(c.e); stat('interacts'); }
   else if (c.k === 'held') { faceTo(c.x + .5); if (held) useHeld(held, c.x, c.y, true); }
   else if (c.k === 'kit') useKit(c.id);
@@ -4182,11 +4201,13 @@ function tapPick(wx, wy) { /* the nearest thing worth touching around the finger
   L.sort((a, b) => a[0] - b[0]); return L.length ? L[0][1] : null;
 }
 const tapFar = c => c.mob ? c.k === 'foe' ? !isBow(equip.weapon) && mobGap(c.mob) > 3.2 : mobGap(c.mob) > 1.8 : !inDigReach(c.x, c.y);
+const onOpenFire = (x, y) => openFires().some(([fx, b]) => Math.abs(x - fx) < .8 && y > b - 1.6 && y < b + .2);
 function tapDown(id, x, y) {
   if (anyModal() || player.hp <= 0) return; if (danceTap()) return; const wx = camX + x / T, wy = camY + y / T, held = heldNow(), p = player, at = get(Math.floor(wx), Math.floor(wy)); let c = null, lay = false;
   if (planet === 'moon' && prog.moonBase && (ufoRide || Math.abs(wx - ufoPos().x) < 2.3 && wy > ufoPos().y - 2.8 && wy < ufoPos().y + .2)) c = { k: 'ufo', key: 'ufo', name: ufoRide ? '停下飛碟' : '坐上飛碟', x: Math.floor(wx), y: Math.floor(wy) };
   else if (boatOn ? Math.abs(wx - p.x - p.w / 2) < 1.4 && Math.abs(wy - p.y - p.h / 2) < 1.4 : held === I_BOAT && at === WATER) c = { k: 'boat', key: 'boat', name: boatOn ? '下船' : '坐上小木船', x: Math.floor(wx), y: Math.floor(wy) };
   else if (held && (FOOD[held] || POTIONS[held]) && wx > p.x - .55 && wx < p.x + p.w + .55 && wy > p.y - 1.1 && wy < p.y + p.h + .25) c = { k: POTIONS[held] ? 'drink' : 'eat', id: held, key: 'eat', name: (POTIONS[held] ? POTIONS[held].wrap ? '用' : '喝' : '吃') + NAMES[held], x: Math.floor(wx), y: Math.floor(wy) };
+  else if (held === I_TORCHOFF && fireAct() && onOpenFire(wx, wy)) c = fireAct();
   else { c = tapPick(wx, wy); if (held && placeable(held) && held !== SAPLING && (at === A || at === WATER) && !(c && (c.mob || c.k === 'use' || isEasy(get(c.x, c.y))))) { c = null; lay = true; }
     else if (held && placeable(held) && held !== SAPLING && c && c.k === 'dig' && isSolid(at) && wy - Math.floor(wy) < .3 && inDigReach(Math.floor(wx), Math.floor(wy) - 1) && (q => q === A || q === WATER)(get(Math.floor(wx), Math.floor(wy) - 1)) && canPlaceQuiet(held, Math.floor(wx), Math.floor(wy) - 1)) { c = null; lay = true; }
     if (held && !lay && c && c.k === 'dig' && (held === I_HOE || held === I_CAN || held === I_FERT || SEED_CROP[held] || held === SAPLING)) c.k = 'held'; else if (held === I_CAN && at === WATER) c = { k: 'held', x: Math.floor(wx), y: Math.floor(wy), key: 'w', name: '裝水' }; }
@@ -4257,8 +4278,13 @@ function tapLens(c) { /* a copy of what you touch, above the finger where you ca
 /* ---------- buttons and stick ---------- */
 const stickEl = document.getElementById('stick'), zoneEl = document.getElementById('stickZone'), knobEl = document.getElementById('stickKnob'); let STK = null;
 function stickSet(dx, dy) { const r = stickEl.offsetWidth * .4 || 50, d = Math.hypot(dx, dy), k = d > r ? r / d : 1; dx *= k; dy *= k; knobEl.style.transform = `translate(${dx}px,${dy}px)`; const nx = dx / r, ny = dy / r; keys.a = nx < -.3; keys.d = nx > .3; keys.s = ny > .62; keys.climb = ny < -.62; keys.run = Math.abs(nx) > .9 && d >= r * 1.02; stickEl.classList.toggle('run', keys.run && !!shoeOn()); }
+const LETGO = []; let touchAt = 0; /* how each button lets go */
+function letGo(before = Infinity) { if (STK && STK.t < before) stickOff(); for (const f of LETGO) f(before); }
+window.addEventListener('touchstart', e => { touchAt = performance.now(); if (e.touches.length === 1) letGo(touchAt - 200); }, { capture: true, passive: true }); /* only one finger on the glass: whatever was held before it is gone, even if the phone never said so */
+for (const ev of ['touchend', 'touchcancel']) window.addEventListener(ev, e => { if (!e.touches.length) { const t = performance.now(); setTimeout(() => { if (touchAt < t) letGo(t); }, 80); } }, { capture: true, passive: true });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { for (const k in keys) keys[k] = false; stopActs(); letGo(); } });
 function stickOff() { if (!STK) return; STK = null; stickSet(0, 0); keys.a = keys.d = keys.s = keys.climb = keys.run = false; stickEl.style.transform = ''; stickEl.classList.remove('live', 'run'); }
-function stickDown(e, floaty) { e.preventDefault(); if (STK || anyModal()) return; const b = stickEl.getBoundingClientRect(); let cx = b.left + b.width / 2, cy = b.top + b.height / 2;
+function stickDown(e, floaty) { e.preventDefault(); if (anyModal()) return; if (STK) stickOff(); const b = stickEl.getBoundingClientRect(); let cx = b.left + b.width / 2, cy = b.top + b.height / 2;
   STK = { id: e.pointerId, x: cx, y: cy, x0: e.clientX, y0: e.clientY, t: performance.now(), floaty }; try { e.currentTarget.setPointerCapture(e.pointerId); } catch (_) {}
   if (floaty) { const r = b.width / 2, nx = clamp(e.clientX, r * .8, innerWidth - r * .8), ny = clamp(e.clientY, r * .8, innerHeight - r * .8); stickEl.style.transform = `translate(${nx - cx}px,${ny - cy}px)`; STK.x = e.clientX; STK.y = e.clientY; stickEl.classList.add('live'); }
   stickSet(e.clientX - STK.x, e.clientY - STK.y); }
@@ -4268,18 +4294,18 @@ for (const [el, floaty] of [[stickEl, false], [zoneEl, true]]) {
   el.addEventListener('pointermove', stickMove);
   for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(ev, e => { if (!STK || e.pointerId !== STK.id) return; const tap = floaty && ev === 'pointerup' && !STK.moved && performance.now() - STK.t < 220; stickOff(); if (tap) { const b = cv.getBoundingClientRect(); tapDown(e.pointerId, e.clientX - b.left, e.clientY - b.top); tapUp(false); } }); /* a quick touch there still means the thing under it */
 }
-{ const b = document.getElementById('tAct'); let id = null;
-  b.addEventListener('pointerdown', e => { e.preventDefault(); if (id !== null) return; id = e.pointerId; try { b.setPointerCapture(id); } catch (_) {} b.classList.add('on'); ctxDown('touch', e.clientX, null, e.clientY); if (ACT.press) ACT.press.y0 = e.clientY; });
+{ const b = document.getElementById('tAct'); let id = null, t0 = 0; const drop = before => { if (id === null || t0 >= before) return; id = null; b.classList.remove('on'); if (PUT.on && PUT.by === 'touch') stopPut(); ctxUp(true); }; LETGO.push(drop);
+  b.addEventListener('pointerdown', e => { e.preventDefault(); drop(Infinity); t0 = performance.now(); id = e.pointerId; try { b.setPointerCapture(id); } catch (_) {} b.classList.add('on'); ctxDown('touch', e.clientX, null, e.clientY); if (ACT.press) ACT.press.y0 = e.clientY; });
   b.addEventListener('pointermove', e => { if (e.pointerId === id) { if (PUT.on && PUT.by === 'touch') movePut(e.clientX, e.clientY); else ctxMove(e.clientX, e.clientY); } });
   for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(ev, e => { if (e.pointerId !== id) return; id = null; b.classList.remove('on'); if (PUT.on && PUT.by === 'touch') stopPut(); ctxUp(ev !== 'pointerup'); });
 }
-{ const b = document.getElementById('tPut'); let id = null;
-  b.addEventListener('pointerdown', e => { e.preventDefault(); if (id !== null) return; id = e.pointerId; try { b.setPointerCapture(id); } catch (_) {} b.classList.add('on'); startPut('touch', e.clientX, e.clientY); });
+{ const b = document.getElementById('tPut'); let id = null, t0 = 0; const drop = before => { if (id === null || t0 >= before) return; id = null; b.classList.remove('on'); stopPut(); }; LETGO.push(drop);
+  b.addEventListener('pointerdown', e => { e.preventDefault(); drop(Infinity); t0 = performance.now(); id = e.pointerId; try { b.setPointerCapture(id); } catch (_) {} b.classList.add('on'); startPut('touch', e.clientX, e.clientY); });
   b.addEventListener('pointermove', e => { if (e.pointerId === id) movePut(e.clientX, e.clientY); });
   for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(ev, e => { if (e.pointerId !== id) return; id = null; b.classList.remove('on'); stopPut(); });
 }
-{ const b = document.getElementById('tJ'); let id = null;
-  b.addEventListener('pointerdown', e => { e.preventDefault(); if (id !== null) return; id = e.pointerId; try { b.setPointerCapture(id); } catch (_) {} b.classList.add('on'); keys[' '] = true; jumpBuf = .13; });
+{ const b = document.getElementById('tJ'); let id = null, t0 = 0; const drop = before => { if (id === null || t0 >= before) return; id = null; b.classList.remove('on'); keys[' '] = false; }; LETGO.push(drop);
+  b.addEventListener('pointerdown', e => { e.preventDefault(); drop(Infinity); t0 = performance.now(); id = e.pointerId; try { b.setPointerCapture(id); } catch (_) {} b.classList.add('on'); keys[' '] = true; jumpBuf = .13; });
   for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(ev, e => { if (e.pointerId !== id) return; id = null; b.classList.remove('on'); keys[' '] = false; });
   document.getElementById('tEat').addEventListener('pointerdown', e => { e.preventDefault(); const id = bestBite(); if (id && !anyModal()) { eat(id); biteOn = null; eatButton(); } });
 }
@@ -4528,9 +4554,9 @@ function drawBubble(x, y, text, a) {
   ctx.fillStyle = '#4a3b5c'; ctx.textAlign = 'center'; ctx.fillText(text, x, y - h * .3); ctx.textAlign = 'start'; ctx.globalAlpha = 1;
 }
 function remoteBody(r, now) {
-  const moving = Math.abs(r.vx) > .5 && r.og; ctx.save();
+  const moving = Math.abs(r.vx) > .5 && r.og; apart('before', () => footShadow({ x: r.dx, y: r.dy }, .72, 1.32, stepR(r, moving))); ctx.save();
   try { ctx.translate((r.dx + .36 - camX) * T, (r.dy + 1.32 - camY) * T);
-    apart('before', () => footShadow({ x: r.dx, y: r.dy }, .72, 1.32, stepR(r, moving))); if (r.og) r.offAt = now; const S = { era: r.e, ph: r.walk * 6.6, go: moving, air: !r.og && now - (r.offAt || 0) > .11, hero: true, face: r.f, a: moving ? Math.sin(r.walk * 3) : 0, bob: moving ? Math.abs(Math.sin(r.walk * 3)) * 1.2 : Math.sin(now * 2 + r.dx) * .4, vx: r.vx,
+    if (r.og) r.offAt = now; const S = { era: r.e, ph: r.walk * 6.6, go: moving, air: !r.og && now - (r.offAt || 0) > .11, hero: true, face: r.f, a: moving ? Math.sin(r.walk * 3) : 0, bob: moving ? Math.abs(Math.sin(r.walk * 3)) * 1.2 : Math.sin(now * 2 + r.dx) * .4, vx: r.vx,
       swinging: r.sw, swing: now * 16, blink: 1, squash: 0, onGround: r.og, inv: 0, held: r.it && (BL[r.it] || NAMES[r.it]) ? texFor(r.it) : null, now, stage: r.st,
       gear: { head: r.gh && GEAR[r.gh].col, body: r.gb && GEAR[r.gb].col }, shield: r.gd }; if (!drawSprout(ctx, S, T / 36, r.lk)) drawHero(ctx, r.e, S, T / 36, r.lk);
   } catch (e) {} finally { ctx.restore(); }
@@ -5234,7 +5260,7 @@ function eat(id) {
   takeItem(id, 1); sfx('eat'); player.food = Math.min(10, player.food + FOOD[id]); dexAdd('foods', id); if (id === I_PSOUP) addItem(I_BOWL, 1); if (id === I_RATION) prog.fullT = time + DAY / 2;
   burst(player.x + player.w / 2, player.y + .3, '#ffd34d', 5, 'sparkle'); toast(`吃了${NAMES[id]}，飽足 +${FOOD[id]}`); renderFood();
 }
-const nearFire = () => { const px = Math.floor(player.x + player.w / 2), py = Math.floor(player.y + player.h / 2); for (let y = py - 2; y <= py + 2; y++) for (let x = px - 3; x <= px + 3; x++) { const id = get(x, y); if (id === CAMPFIRE || id === FIRE) return true; } return false; };
+const nearFire = () => { const px = Math.floor(player.x + player.w / 2), py = Math.floor(player.y + player.h / 2); for (let y = py - 2; y <= py + 2; y++) for (let x = px - 3; x <= px + 3; x++) { const id = get(x, y); if (id === CAMPFIRE || id === FIRE) return true; } return openFires().some(([x, b]) => Math.abs(x - player.x - player.w / 2) < 3.5 && Math.abs(b - .5 - player.y - player.h / 2) < 2.5); };
 
 // ---------- weather, seasons, lightning ----------
 function updateWeather(dt, dl) {
@@ -5371,18 +5397,26 @@ function settleObjects(xa, xb, ya, yb) { /* nothing sits on thin air: chests and
     else if (isCrop(id) && !SOIL.has(b)) world[k] = A;
   }
 }
+function cropRate(x, y, k, id) { /* chance to grow one stage each second: three stages take about a day, less than half of that with water */
+  const s = season(), b = world[k + W]; let p = .005 * (cropOf(id).g || 1) * (s === 3 ? .5 : s === 1 ? 1.2 : 1) * (b === GREENHOUSE ? 2 : b === FARMLAND ? 1.25 : 1) * (nearScarecrow(x, y) ? 1.2 : 1);
+  if ((wetUntil.get(k) || 0) > time || raining()) p *= 2.5; else for (let d = -3; d <= 3; d++) if (world[k + W + d] === WATER || world[k + d] === WATER) { p *= 1.3; break; }
+  return p;
+}
+function cropsSleep(sec) { /* they go on growing while you sleep */
+  const [xa, xb, ya, yb] = regionBox();
+  for (let y = ya; y <= yb; y++) for (let x = xa; x <= xb; x++) { const k = idx(x, y); if (!isCrop(world[k]) || !SOIL.has(world[k + W])) continue; for (let t = sec; !isRipe(world[k]);) { t += Math.log(Math.random() || .5) / cropRate(x, y, k, world[k]); if (t < 0) break; world[k]++; } }
+}
 function updateCrops(dt) {
   updateSaplings(dt);
   cropT += dt; if (cropT < 1) return; cropT = 0;
-  const [xa, xb, ya, yb] = regionBox(), s = season();
+  const [xa, xb, ya, yb] = regionBox();
   settleGrass(xa, xb, ya, yb, true); if (planet === 'earth' || planet === 'moon') settleObjects(xa, xb, ya, yb);
   GN.length = 0;
-  const rate = .045 * (raining() ? 2 : 1) * (s === 3 ? .25 : s === 1 ? 1.3 : 1);
   for (let y = ya; y <= yb; y++) for (let x = xa; x <= xb; x++) {
     const k = idx(x, y), id = world[k]; if (W2P[id]) GN.push(k); if (!isCrop(id)) continue;
     if (!SOIL.has(world[k + W])) { world[k] = A; continue; }
     if (isRipe(id)) continue;
-    let p = rate * (cropOf(id).g || 1) * (world[k + W] === GREENHOUSE ? 3 : world[k + W] === FARMLAND ? 2 : 1) * (nearScarecrow(x, y) ? 1.4 : 1); if ((wetUntil.get(k) || 0) > time) p *= 2; else for (let d = -3; d <= 3; d++) if (world[k + W + d] === WATER || world[k + d] === WATER) { p *= 1.6; break; }
+    const p = cropRate(x, y, k, id);
     if (Math.random() < p) world[k] = id + 1;
   }
 }
@@ -5422,7 +5456,7 @@ function openChest(x, y) {
   const key = x + ',' + y;
   const jar = get(x, y) === JAR, isBox = jar || get(x, y) === STORAGE; document.querySelector('#chestModal h2').textContent = jar ? '陶罐' : isBox ? '置物箱' : era < 2 ? oldStash() : '箱子';
   if (!chests[key]) { if (isBox) chests[key] = Array(jar ? 9 : 27).fill(null); else { chests[key] = chestLoot(); stat('chests'); toast(era < 2 ? `打開了一個${oldStash()}！裡面藏著東西` : '打開了一個寶箱！'); } }
-  if (!isBox) guide.flags.sawBox = 1; closeModals(); openChestKey = key; chestModal.hidden = false; renderChest(); // closing other windows clears the open chest, so remember it afterwards
+  if (!isBox) guide.flags.sawBox = 1; closeModals(); openChestKey = key; chestModal.hidden = false; document.getElementById('chestInfo').textContent = '點一下，就會搬到另一邊'; renderChest(); // closing other windows clears the open chest, so remember it afterwards
 }
 
 // ---------- block interaction (right click), placing and breaking hooks ----------
@@ -5448,7 +5482,7 @@ function sleep(x, y) {
   guide.flags.bed = 1;
   spawn = { x: x + .1, y: y - .4 }; if (planet === 'earth') planets.bed = [spawn.x, spawn.y];
   const t = (time % DAY) / DAY;
-  if (t > .55 || t < .05) { time = (Math.floor(time / DAY) + (t > .5 ? 1 : 0)) * DAY + DAY * .05; player.food = Math.max(0, player.food - 2); renderFood(); toast('睡了一覺，天亮了！重生點設在床邊'); save(); }
+  if (t > .55 || t < .05) { const t1 = (Math.floor(time / DAY) + (t > .5 ? 1 : 0)) * DAY + DAY * .05; cropsSleep(Math.max(0, t1 - time)); time = t1; player.food = Math.max(0, player.food - 2); renderFood(); toast('睡了一覺，天亮了！重生點設在床邊'); save(); }
   else toast('還沒天黑睡不著，不過重生點已經設在床邊了');
 }
 let petHouses = []; // pet houses on earth, where pets you leave at home live
@@ -5680,8 +5714,10 @@ const BOSSES = [
   { name: '王國的守護者', goal: true, hp: 1, w: 1, h: 1, kind: -1 },
   { name: '發明火箭', goal: true, hp: 1, w: 1, h: 1, kind: -1 },
 ];
+const deepIn = () => { const x = clamp(Math.floor(player.x + player.w / 2), 0, W - 1); return safeHome(player.x + player.w / 2, player.y + player.h / 2) || player.y > sky[x] + 6; };
 const kingReady = () => prog.kingDay !== dayNum();
 function askBoss(raidB, horn) { /* say what is coming before it comes */
+  if (!raidB && deepIn()) { toast('先走到地面上，再召喚史萊姆王'); return; }
   const B = BOSSES[0], atk = playerAtk(null), def = playerDef(), day = dayNum(), need = raidB ? 4 : Math.max(2, Math.ceil(B.hp / 14)), okA = atk >= need, okH = player.hp >= Math.ceil(maxHp() * .8), okF = player.food >= 6;
   const li = (ok, t) => `<li class="${ok ? 'good' : 'bad'}">${mark(ok ? 'ok' : 'no')} ${t}</li>`;
   const risk = [okA, okH, okF, def > 0 || era === 0].filter(v => !v).length;
@@ -5695,8 +5731,9 @@ function summonBoss(raidB) {
   if (raidB) { startRaid(true); return; }
   if (raid) { toast('先擊退侵略者吧'); return; }
   if (!kingReady()) { toast('史萊姆王今天來過了，明天再挑戰吧'); return; }
-  const B = BOSSES[0];
-  const x = clamp(Math.floor(player.x + (Math.random() < .5 ? -9 : 9)), 4, W - 6), y = sky[x] - B.h - .1;
+  if (deepIn()) { toast('先走到地面上，再召喚史萊姆王'); return; }
+  const B = BOSSES[0], spot = d => clamp(Math.floor(player.x + d), 4, W - 6), bad = x => (get(x + 1, sky[x]) === WATER || get(x + 1, sky[x] - 1) === WATER ? 40 : 0) + (safeHome(x + 1.5, player.y) ? 60 : 0) + Math.abs(sky[x] - player.y - player.h);
+  const x = [-9, 9, -7, 7, -11, 11].map(spot).reduce((a, b) => bad(b) < bad(a) ? b : a), y = Math.min(sky[x], sky[x + 1], sky[x + 2]) - B.h - .1;
   mobs.push({ kind: 'boss', type: B.kind, bname: B.name, x, y: B.kind === 3 ? player.y - 6 : y, w: B.w, h: B.h, hp: B.hp, max: B.hp, vx: 0, vy: 0, t: 1.5, t2: 5, face: -1, fade: 1, hurt: 0, happy: 0, ph: 0 });
   closeModals(); toast(`${B.name}出現了！`); shake = .4;
 }
@@ -5718,7 +5755,8 @@ function updateBoss(m, dt) {
     if (m.onGround) { m.vx *= Math.pow(.001, dt); if (m.wasAir) shake = .3; if (m.t <= 0) { m.t = 1.5; m.vx = Math.sign(dx) * 5; m.vy = -13; } }
     m.wasAir = !m.onGround;
     if (m.t2 <= 0) { m.t2 = 7; spawnNear('slime'); }
-    move(m, dt);
+    const ox = m.x; move(m, dt);
+    if (safeHome(m.x + m.w / 2, m.y + m.h / 2)) { const o = homeCave.exit[2] || 1; if (safeHome(ox + m.w / 2, m.y + m.h / 2)) { m.x = clamp(o > 0 ? homeCave.x1 + 2 : homeCave.x0 - 2 - m.w, 2, W - 5); m.y = Math.min(sky[Math.floor(m.x)], sky[Math.floor(m.x) + 1], sky[Math.floor(m.x) + 2]) - m.h - .1; } else m.x = ox; m.vx = o * 5; } /* never into your first cave */
   } else if (m.type === 1 || m.type === 4) {
     m.vx = lerp(m.vx, Math.sign(dx) * (m.type === 4 ? 5 : 6), 1 - Math.pow(.02, dt));
     if (m.t <= 0 && m.onGround) { m.t = 3; m.vy = -11; m.vx = Math.sign(dx) * 11; }
@@ -5940,6 +5978,7 @@ function beginDrag(e, kind, i) {
   mv(e);
   const up = ev => {
     window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); g.remove();
+    if (ev.type === 'pointercancel') return; /* the finger was scrolling: nothing moves */
     const el = document.elementFromPoint(ev.clientX, ev.clientY), t = el && el.closest('[data-slot]');
     if (t && st.moved) moveSlot(kind, i, t.dataset.kind, +t.dataset.slot);
     else if (st.moved && kind === 'bag' && !(el && el.closest('.card-panel, #hotbar, #menu, #status'))) throwAway(it.id, it.n); // dragged out of the window: drop the whole square
@@ -5947,10 +5986,18 @@ function beginDrag(e, kind, i) {
     else if (st.moved && kind === 'equip' && !(el && el.closest('.card-panel, #hotbar'))) { const key = EQ_KEYS[i], gid = equip[key]; if (gid) { unequip(i); throwAway(gid, 1); } } // dragged off the body and out of the window: thrown away
     else if (!st.moved && kind === 'bag' && GEAR[it.id] && chestModal.hidden) equipFrom(i, EQ_KEYS.indexOf(GEAR[it.id].slot));
     else if (!st.moved && kind === 'bag' && chestModal.hidden && (FOOD[it.id] || POTIONS[it.id]) && (() => { const now = performance.now(), two = lastSlotTap.i === 'b' + i && now - lastSlotTap.t < 400; lastSlotTap = { i: 'b' + i, t: two ? 0 : now }; return two; })()) (POTIONS[it.id] ? drink(it.id) : eat(it.id)); /* double-tap food in the backpack to eat it */
+    else if (!st.moved && !chestModal.hidden && (kind === 'bag' || kind === 'chest')) sendOver(kind, i, it);
     else if (!st.moved) { const info = document.getElementById(chestModal.hidden ? 'bagInfo' : 'chestInfo'); showBagInfo(info, kind, i, it); if (kind === 'bag' && ['block', 'tool', 'food', 'use'].includes(kindOf(it.id)) && chestModal.hidden) takeUp(i); }
     renderBag(); if (!chestModal.hidden) renderChest(); renderHotbar(); save();
   };
   window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+}
+function sendOver(kind, i, it) { /* a tap in the chest window: over to the other side */
+  const C = chests[openChestKey]; if (!C) return; let j = -1;
+  if (kind === 'bag') { for (let q = 0; q < C.length; q++) if (C[q] && C[q].id === it.id) { j = q; break; } if (j < 0) for (let q = 0; q < C.length; q++) if (!C[q]) { j = q; break; } if (j < 0) { toast('裡面放滿了'); return; } }
+  else { j = hot.indexOf(it.id); if (j < 0) j = hot.indexOf(null); if (j < 0) { toast('背包滿了，放不下'); return; } }
+  moveSlot(kind, i, kind === 'bag' ? 'chest' : 'bag', j); sfx('place', PLANK);
+  document.getElementById('chestInfo').textContent = `${NAMES[it.id]} × ${it.n}，${kind === 'bag' ? '放進去了' : '拿到背包了'}`;
 }
 function takeUp(i) { let j = i; if (i >= QUICK) { j = hot.slice(0, QUICK).indexOf(null); if (j < 0) j = QUICK - 1; [hot[i], hot[j]] = [hot[j], hot[i]]; } select(j); }
 function equipFrom(a, slotIdx) {
@@ -8291,7 +8338,7 @@ function skyLit(x, y, r = 6) { // can daylight reach this cell? (open sky within
 function spawnCave(night = 1) {
   if (planet !== 'earth' || net.role === 'guest') return;
   const px = Math.floor(player.x + player.w / 2), py = Math.floor(player.y + player.h / 2);
-  for (const m of mobs) if (HOSTILE(m.kind) && !m.pet && !m.dying && safeHome(m.x + m.w / 2, m.y + m.h / 2)) m.dying = true; /* anything that wanders into the home cave fades away */
+  for (const m of mobs) if (HOSTILE(m.kind) && m.kind !== 'boss' && !m.pet && !m.dying && safeHome(m.x + m.w / 2, m.y + m.h / 2)) m.dying = true; /* anything that wanders into the home cave fades away */
   for (const m of mobs) if (m.cave && !m.pet && (Math.abs(m.x - player.x) > 40 || Math.abs(m.y - player.y) > 30)) m.dead = true; // left far behind
   if (px < 1 || px >= W - 1 || py < sky[px] + 5 || (under && inUnder(px, py))) return; // only once you're underground
   const nearUnder = !!under && px > under.x0 - 30 && px < under.x1 + 30 && py > under.y0 - 25 && py < under.y1 + 25; // the rock around the hidden world is the most dangerous
@@ -8751,7 +8798,7 @@ function update(dt) {
   regen += dt; if (regen > 8) { regen = 0; if (p.hp < maxHp() && p.food >= 4) { p.hp++; renderHearts(); } }
 
   netRec = true; const cd = ctxTick(dt); putTick(dt); tapTick(dt); netRec = false; /* the big button, the place button and a finger on the world */
-  if (ACT.click) { const [x, y] = ACT.click; ACT.click = null; const m = mobs.find(q => x >= q.x - .2 && x <= q.x + q.w + .2 && y >= q.y - .3 && y <= q.y + q.h + .2 && !HOSTILE(q.kind) && !q.remote), bx = Math.floor(x), by = Math.floor(y); if (m) { if (heldNow() !== I_NET && heldNow() !== I_TREAT && (m.kind === 'npc' || m.kind === 'keeper')) ACT.run.push({ k: 'mob', mob: m }); } else if (USE_BLOCKS().has(get(bx, by)) && inDigReach(bx, by)) ACT.run.push({ k: 'use', x: bx, y: by }); }
+  if (ACT.click) { const [x, y] = ACT.click; ACT.click = null; const m = mobs.find(q => x >= q.x - .2 && x <= q.x + q.w + .2 && y >= q.y - .3 && y <= q.y + q.h + .2 && !HOSTILE(q.kind) && !q.remote), bx = Math.floor(x), by = Math.floor(y); if (m) { if (heldNow() !== I_NET && heldNow() !== I_TREAT && (m.kind === 'npc' || m.kind === 'keeper')) ACT.run.push({ k: 'mob', mob: m }); } else if (USE_BLOCKS().has(get(bx, by)) && inDigReach(bx, by)) ACT.run.push({ k: 'use', x: bx, y: by }); else if (heldNow() === I_TORCHOFF && onOpenFire(x, y)) { const c = fireAct(); if (c) ACT.run.push(c); else farToast(); } }
   if (cd && !anyModal()) { mouse.x = (cd[0] + .5 - camX) * T; mouse.y = (cd[1] + .5 - camY) * T; mouse.l = ctxOn = true; hitDone = digStreak = false; placeCD = 0; if (!target) faceTo(cd[0] + .5); } else if (ctxOn) { ctxOn = false; keepDig(); mining = null; mouse.l = mouse.id !== null && mouse.b === 0; }
   // aim
   const wx = camX + mouse.x / T, wy = camY + mouse.y / T; let tx = Math.floor(wx), ty = Math.floor(wy); if (!ctxOn && !mouse.r) [tx, ty] = snapLoose(wx, wy, tx, ty);
@@ -8810,6 +8857,7 @@ function update(dt) {
     const gap = m => Math.hypot(Math.max(m.x - pcx, 0, pcx - (m.x + m.w)), Math.max(m.y - pcy, 0, pcy - (m.y + m.h)));
     if (under) { if (gap(under) <= 1.8) { interactMob(under, held); guide.flags.interacted = 1; stat('interacts'); } else farToast(); placeCD = .45; mouse.r = false; }
     else if (!inReach) { if (get(tx, ty) !== A) farToast(); placeCD = .6; }
+    else if (held === I_TORCHOFF && onOpenFire(wx, wy) && openFire()) { placeCD = .4; mouse.r = false; lightTorches(wx, wy); }
     else if (interactBlock(tx, ty)) { placeCD = .4; mouse.r = false; guide.flags.interacted = 1; stat('interacts'); }
     else placeHeld(held, tx, ty);
     }
@@ -9956,8 +10004,8 @@ function folkOf(m) { /* what one of the others wears; always the same for the sa
 function folkState(m, f, now, moving) { return { face: m.face, ph: m.walk * 3, a: moving ? Math.sin(m.walk * 3) : 0, go: moving, vx: m.vx, air: !m.onGround && !m.dance, swinging: m.swing > 0, swing: now * 16, squash: 0, inv: m.inv || 0, era: f.era, held: m.heldTex || f.held, now: now + (m.homeX || 0) % 3, stage: m.stage || 0, style: f.style, gear: f.gear, other: 1 }; }
 function npcBody(m, now) {
   const moving = Math.abs(m.vx) > .5 && m.onGround;
-  ctx.save(); ctx.translate((m.x + m.w / 2 - camX) * T, (m.y + m.h - camY) * T);
-  apart('before', () => footShadow(m, m.w, m.h, stepR(m, moving))); drawGearBack(m, now);
+  apart('before', () => footShadow(m, m.w, m.h, stepR(m, moving)));
+  ctx.save(); ctx.translate((m.x + m.w / 2 - camX) * T, (m.y + m.h - camY) * T); drawGearBack(m, now);
   if (m.art === 'alien') drawAlien(m, now); else if (m.art === 'under') drawUnderling(m, now); else if (!sprLeft) { const f = folkOf(m); drawSprout(ctx, folkState(m, f, now, moving), T / 36, f.lk); } else drawHero(ctx, m.era, { ph: m.walk * 3, face: m.face, a: moving ? Math.sin(m.walk * 3) : 0, bob: moving ? Math.abs(Math.sin(m.walk * 3)) * 1.2 : Math.sin(now * 2 + m.x) * .4, vx: m.vx,
     swinging: m.swing > 0, swing: now * 16, blink: 1, squash: 0, onGround: m.onGround, inv: m.inv || 0, held: m.heldTex || null, now, stage: m.stage }, T / 36, m.look);
   drawGear(m, now);

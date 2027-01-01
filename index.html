@@ -330,7 +330,7 @@ body.floaty #touch #stick.live{opacity:var(--ba,1)}
 #stopModal .card-panel{width:min(300px,100%);text-align:center;padding:20px}#stopModal h2{margin:0 0 14px}#stopModal .btn{width:100%;min-height:60px;font-size:20px}
 #gMenu{display:flex;gap:8px;padding:8px}#gMenu .btn{min-height:56px;padding:4px 14px}
 #guide.tapme #gMain,.want{animation:hintPulse 1.2s ease-out infinite;border-color:#ffb52e!important}
-.recipe.want{outline:3px solid #ffb52e}#guide.help #gMain{border-color:#e06a2a}#gHelp{min-height:56px;padding:0 14px;font-size:16px;font-weight:900;border-color:#e06a2a!important;animation:hintPulse 1s ease-out infinite}
+#bagCraft .later{grid-column:1/-1;min-height:56px;font-size:16px}.recipe.want{outline:3px solid #ffb52e}#guide.help #gMain{border-color:#e06a2a}#gHelp{min-height:56px;padding:0 14px;font-size:16px;font-weight:900;border-color:#e06a2a!important;animation:hintPulse 1s ease-out infinite}
 #guide.ok #gMain{animation:okPop .5s ease-out}@keyframes okPop{35%{transform:scale(1.14);filter:brightness(1.25)}}
 .slot.hint::after{content:'';position:absolute;left:50%;bottom:calc(100% + 3px);width:26px;height:22px;margin-left:-13px;background:#ffcf4d;clip-path:polygon(32% 0,68% 0,68% 48%,100% 48%,50% 100%,0 48%,32% 48%);filter:drop-shadow(0 0 1px #3c2410) drop-shadow(0 0 1px #3c2410) drop-shadow(0 0 1px #3c2410);animation:hintDrop .8s ease-in-out infinite alternate;pointer-events:none;z-index:3}@keyframes hintDrop{to{transform:translateY(-7px)}}
 .shake{animation:shake .4s!important}@keyframes shake{20%,60%{translate:-7px 0;filter:drop-shadow(0 0 7px #ff3b2a)}40%,80%{translate:7px 0;filter:drop-shadow(0 0 7px #ff3b2a)}}
@@ -1929,10 +1929,14 @@ function craftRowMulti(vs, after) { /* one row per item: each way of making it i
   };
   row.appendChild(b); return row;
 }
+let craftLater = false;
 function renderBagCraft() { // simple recipes right in the backpack
   const el = document.getElementById('bagCraft'); if (!el) return; el.innerHTML = '';
   const list = RECIPES.filter(rc => HAND.has(rc.out[0]) && (rc.era || 0) <= era && !rc.hidden && !rc.smelt); // smelting lives in the furnace's own window
-  for (const vs of groupRecipes(list)) el.appendChild(craftRowMulti(vs, () => { renderBag(); save(); })); /* one row per item */
+  const had = id => (inv[id] || 0) > 0 || !!(prog.had && prog.had[id]) || dex.crafted.includes(id), want = [findId, G.step && G.step.make ? wantId(G.step) : 0], near = vs => dex.crafted.includes(vs[0].out[0]) || want.includes(vs[0].out[0]) || vs.some(rc => rc.in.filter(([id]) => !had(id)).length <= 1);
+  const all = groupRecipes(list), far = all.filter(vs => !near(vs)), add = vs => el.appendChild(craftRowMulti(vs, () => { renderBag(); save(); })); /* one row per item; once shown it stays, so nothing jumps around */
+  all.filter(near).forEach(add);
+  if (far.length) { const b = document.createElement('button'); b.className = 'btn later'; b.textContent = craftLater ? '收起' : `之後解鎖 ${far.length}`; b.onclick = () => { craftLater = !craftLater; renderBag(); }; el.appendChild(b); if (craftLater) far.forEach(add); }
 }
 const nearBench = () => { const px = Math.floor(player.x + player.w / 2), py = Math.floor(player.y + player.h / 2); for (let y = py - 2; y <= py + 2; y++) for (let x = px - 2; x <= px + 2; x++) if (get(x, y) === WORKBENCH) return true; return false; };
 function openBench() { const f = findId; closeModals(); findId = f; openModal(craftModal); markWant(true); }
@@ -2526,6 +2530,7 @@ function get(x, y) { if (x < 0 || x >= W || y >= H) return CORE; if (y < YMIN) r
 // islands and towers high up never shade the ground
 function calcSky(x) { let y = SKY_TOP; while (y < H && (!isOpaque(world[idx(x, y)]) || world[idx(x, y)] === LOG)) y++; sky[x] = y; }
 
+let genV = 1; /* 0: islands made before the gentle start. Saves remember which, as they are rebuilt from the seed */
 function generate(sd) {
   seed = sd; const r = rng(sd);
   world = new Uint8Array(W * ROWS()); bg = new Uint8Array(W * ROWS()); sky = new Int16Array(W);
@@ -2546,11 +2551,16 @@ function generate(sd) {
   biome = new Uint8Array(W);
   // six zones across the island, always one desert, one snowfield and one swamp
   const zones = [0, 1, 0, 2, 3, 0]; for (let i = zones.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [zones[i], zones[j]] = [zones[j], zones[i]]; }
-  const zw = W / zones.length;
+  const zw = W / zones.length, mixed = new Uint8Array(W);
+  if (genV) { const f = r() < .5, L = [r() < .6 ? 1 : 3, 0], R = [r() < .6 ? 2 : 3, 0]; if (L[0] === 3) L[1] = 1; if (R[0] === 3) R[1] = L.includes(3) ? 0 : 2; if (L.includes(3) && R.includes(3)) R[0] = 2; if (!L.includes(3) && !R.includes(3)) L[1] = 3; L.reverse(); const a = f ? L : R, b = f ? R : L; zones.splice(0, 6, a[1], a[0], 0, 0, b[0], b[1]); } /* grassland in the middle, desert on one side, snow far away on the other */
   for (let x = 0; x < W; x++) {
     const zi = Math.min(zones.length - 1, Math.floor(x / zw)), z = x < 14 || x > W - 15 ? 0 : zones[zi];
     biome[x] = z;
     if (z === 3) { const sw = clamp(Math.min(x - zi * zw, (zi + 1) * zw - x) / 10, 0, 1); surf[x] = Math.round(lerp(surf[x], SEA - 2, .8 * sw)); } // swamps sink to the water line
+  }
+  if (genV) {
+    const B0 = biome.slice(); for (let x = 16; x < W - 16; x++) for (let k = 1; k <= 14; k++) { const o = B0[x - k] !== B0[x] ? B0[x - k] : B0[x + k] !== B0[x] ? B0[x + k] : -1; if (o < 0) continue; mixed[x] = 1; if (o !== 3 && B0[x] !== 3 && n1(x / 2.3 + 610) < .62 - k * .04) biome[x] = o; break; } /* a band of patches where two climates meet */
+    const m = W >> 1; surf[m] = Math.min(surf[m], SEA - 5); for (const d of [1, -1]) for (let i = 1; i <= 110; i++) { const x = m + d * i; surf[x] = clamp(i < 56 ? Math.min(surf[x], SEA - 3) : surf[x], surf[x - d] - 1, surf[x - d] + 1); } /* one step at a time near the start: no walls to get stuck at */
   }
   for (let x = 0; x < W; x++) {
     const s = surf[x], beach = s >= SEA - 1, dd = 3 + Math.floor(n1(x/7 + 50) * 3);
@@ -2584,7 +2594,7 @@ function generate(sd) {
     const s = surf[x];
     const top = world[idx(x, s)];
     if (!(top === GRASS || top === SNOWGRASS || top === SWAMPGRASS || (top === SAND && biome[x] === 1)) || world[idx(x, s - 1)] !== A) continue;
-    if (biome[x] === 1) { if (x - last > 3 && r() < .14) { last = x; const h = 1 + Math.floor(r() * 3); for (let k = 1; k <= h; k++) world[idx(x, s - k)] = CACTUS; } continue; }
+    if (biome[x] === 1) { if (!mixed[x] && x - last > 3 && r() < .14) { last = x; const h = 1 + Math.floor(r() * 3); for (let k = 1; k <= h; k++) world[idx(x, s - k)] = CACTUS; } continue; }
     const pine = biome[x] === 2 || (s < 37 ? r() < .75 : r() < .2);
     if (x - last > (pine ? 6 : 8) && r() < .24 && treeFits(x, s, pine)) {
       last = x; growTree(x, s, pine, r);
@@ -2626,7 +2636,7 @@ function generate(sd) {
     dungeons.push({ x0: cx - 7, x1: cx + 7, y0: cy - 3, y1: cy });
   }
   for (let n = 0; n < Math.round(W / 90); n++) {
-    const x0 = 20 + Math.floor(r2() * (W - 40)); if (surf[x0 + 3] >= SEA - 1) continue;
+    const x0 = 20 + Math.floor(r2() * (W - 40)); if (surf[x0 + 3] >= SEA - 1 || genV && Math.abs(x0 + 3 - W / 2) < 90) continue; /* no broken walls across the first paths */
     const mat = biome[x0] === 1 ? SANDSTONE : MOSSY;
     for (let i = 0; i < 7; i++) { const x = x0 + i, h = (i === 0 || i === 6) ? 2 + Math.floor(r2() * 3) : (r2() < .3 ? 1 : 0); for (let k = 1; k <= h; k++) if (world[idx(x, surf[x] - k)] === A) setF(x, surf[x] - k, mat); }
     for (let i = 1; i < 6; i++) if (r2() < .7) setF(x0 + i, surf[x0 + i], mat);
@@ -2776,6 +2786,7 @@ let mobs = [], parts = [];
 let camX = 0, camY = 0;
 
 function newGame(sd) {
+  genV = world && sd === seed ? genV : 1; /* starting this very island over keeps its shape */
   if (net.room) netLeave(true);
   planet = 'earth'; for (const k in planets) delete planets[k]; texCache.clear(); baseCache.clear();
   setSize(4); generate(sd);
@@ -2963,12 +2974,12 @@ function clearMouth(xa, xb) { /* old pillars left hanging where the tunnel comes
   for (let n = 0; n < 6; n++) for (let x = xa; x <= xb; x++) { let y = 2; while (y < H - 3 && !full(x, y)) y++; if (bg[idx(x, y)] && !isSolid(get(x, y)) && !full(x - 1, y) && !full(x + 1, y)) bg[idx(x, y)] = 0; }
   treeMemo.clear(); for (let x = xa; x <= xb; x++) calcSky(x);
 }
-function firstTree() { /* from the cave mouth: fourteen easy steps, never more than two blocks up or down at a time, and always a tree on the way */
+function firstTree() { /* from the cave mouth: fourteen easy steps, one block up or down at a time, and always a tree on the way */
   if (!homeCave || !homeCave.exit) return; const [ex, ey, d] = homeCave.exit, soil = [GRASS, DIRT, SNOWGRASS, SWAMPGRASS]; let h = ey + 1, tree = null; const spots = [];
   for (let i = 0, x = Math.floor(spawn.x) + 6 * d, f0 = homeCave.y1 - 3; i < 60 && (ex - x) * d > 0; i++, x += d) { const f = f0 - (i >> 1); for (let y = f - 3; y < f; y++) if (isSolid(get(x, y)) && !TREEISH(get(x, y))) world[idx(x, y)] = A; if (!isSolid(get(x, f))) { world[idx(x, f)] = STONE; wm[idx(x, f)] = 0; } calcSky(x); } /* the slope out is always open */
   for (let i = -2; i <= 0; i++) { const x = ex + d * i, f = ey + 1 + Math.ceil(-i / 2); for (let y = i < 0 ? f - 4 : Math.min(sky[x], f - 4); y < f; y++) if (isSolid(get(x, y)) && !TREEISH(get(x, y))) { world[idx(x, y)] = A; if (y < f - 3) bg[idx(x, y)] = A; } calcSky(x); } /* no stray stone in the mouth of the tunnel */
-  for (let i = 0; i <= 14; i++) { const x = ex + d * i; if (x < 8 || x > W - 9) break; let s = sky[x]; const kinds = [GRASS, SNOWGRASS, SWAMPGRASS], skin = kinds.includes(get(x, s)) ? get(x, s) : [SAND, SANDSTONE].includes(get(x, s)) ? SAND : kinds.find(k => k === get(x - d, sky[x - d])) || GRASS;
-    const t = clamp(s, h - (i > 1 ? 1 : 0) - 1, h + (i > 1 ? 1 : 0) + 1), wet = get(x, s) === WATER || get(x, t) === WATER || get(x, t - 1) === WATER;
+  for (let i = 0; i <= 40; i++) { const x = ex + d * i; if (x < 8 || x > W - 9) break; let s = sky[x]; if (i > 14 && Math.abs(s - h) < 2) break; /* on until it meets the land */ const kinds = [GRASS, SNOWGRASS, SWAMPGRASS], skin = kinds.includes(get(x, s)) ? get(x, s) : [SAND, SANDSTONE].includes(get(x, s)) ? SAND : kinds.find(k => k === get(x - d, sky[x - d])) || GRASS;
+    const t = clamp(s, h - 1, h + 1), wet = get(x, s) === WATER || get(x, t) === WATER || get(x, t - 1) === WATER;
     if (t !== s || wet) { for (let y = Math.min(s, t) - 1; y <= t; y++) if (get(x, y) === LOG) { removeTree(x, y); break; }
       for (let y = Math.min(s, t) - 3; y < t; y++) { const k = idx(x, y); if (y > 1 && ![LOG, LEAF, NEEDLE].includes(world[k])) { world[k] = bg[k] = A; wm[k] = 0; delete chests[x + ',' + y]; } } /* too high: cut down */
       for (let y = t; y < H - 3; y++) { const k = idx(x, y), id = world[k]; if (y > t && isSolid(id) && id !== SAND) break; if (y === t && s === t && !wet) continue; world[k] = y === t ? skin === SAND ? SANDSTONE : skin : skin === SAND ? SANDSTONE : DIRT; wm[k] = 0; } /* too low or wet: filled up */
@@ -3058,7 +3069,7 @@ function saveData() {
     const earthW = E ? E.world : world, moonW = planet === 'moon' ? world : M ? M.world : null;
     const ep = E ? [E.px, E.py] : [player.x, player.y + player.h - 1.3], mp = planet === 'moon' ? [player.x, player.y] : M ? [M.px, M.py] : null;
     const eMobs = E ? E.mobs : mobs;
-    return ({ v: 4, eraV: 2, dayLen: DAY, appleGift: true, toolsV: 1, treesV: 1, feetV: 8, benchV: 1, seed, era, look, xp, growth, found, skyMade, under, homeCave,
+    return ({ v: 4, eraV: 2, dayLen: DAY, appleGift: true, toolsV: 1, treesV: 1, feetV: 8, benchV: 1, seed, gv: genV, era, look, xp, growth, found, skyMade, under, homeCave,
       pets: allPets().map(m => ({ kind: m.kind, name: m.name, col: m.col, big: m.big, pxp: m.pxp, giftDay: m.giftDay, atHome: !!m.atHome, house: m.house || null })),
       npcs: eMobs.filter(m => m.kind === 'npc').map(m => ({ look: m.look, era: m.era, stage: m.stage, name: m.name, x: m.x, y: m.y, home: m.home, met: m.met, friend: m.friend, quest: m.quest, moveNear: m.moveNear, love: m.love, follow: m.follow, oldHome: m.oldHome, giftDay: m.giftDay, talkDay: m.talkDay })),
       w: E ? (E.w64 ??= b64(earthW)) : b64(earthW), bw: E ? (E.b64 ??= b64(E.bg)) : b64(bg), /* the walls behind, so a cave or a house looks the same after loading */ mw: moonW ? (M ? (M.w64 ??= b64(moonW)) : b64(moonW)) : null, /* a planet you're not on does not change: encode it once */ planet, ep, mp, bed: planets.bed || null,
@@ -3079,7 +3090,7 @@ function load(src) {
     const d = src || JSON.parse(localStorage.getItem(KEY)); if (!d || !d.w) return false;
     planet = 'earth'; for (const k in planets) delete planets[k];
     let w = unb64(d.w), si = sizeOfLen(w.length); if (si < 0) return false; const si0 = si;
-    setSize(si); generate(d.seed);
+    genV = d.gv ? 1 : 0; setSize(si); generate(d.seed);
     const v = d.v || 0;
     if (!v) for (let i = 0; i < w.length; i++) if (world[i] === COPPER && w[i] === STONE) w[i] = COPPER; // older saves get copper ore
     if (v < 3) for (let i = 0; i < w.length; i++) if ((world[i] === SILVER || world[i] === GOLD) && w[i] === STONE) w[i] = world[i]; // and silver and gold
@@ -3154,9 +3165,9 @@ const shopSpot = type => { const s = nearestShop(type); return s ? { x: s.x0 + 2
 const sideOf = a => a && a.x < player.x ? '左' : '右';
 const WPICK = toolId('pick', 1), SPICK = toolId('pick', 2);
 const inHand = id => heldNow() === id;
-function nearBlock(ids, rx = 45, ry = 24) { /* the nearest block of these kinds */
+function nearBlock(ids, rx = 45, ry = 24, ok = null) { /* the nearest block of these kinds */
   const px = Math.floor(player.x + .4), py = Math.floor(player.y + .7); let b = null, bd = 1e9;
-  for (let y = Math.max(YMIN, py - ry); y <= Math.min(H - 1, py + ry); y++) for (let x = Math.max(1, px - rx); x <= Math.min(W - 2, px + rx); x++) if (ids.includes(world[idx(x, y)])) { const d = Math.abs(x - px) + Math.abs(y - py) * 1.5; if (d < bd) { bd = d; b = { x, y }; } } return b;
+  for (let y = Math.max(YMIN, py - ry); y <= Math.min(H - 1, py + ry); y++) for (let x = Math.max(1, px - rx); x <= Math.min(W - 2, px + rx); x++) if (ids.includes(world[idx(x, y)]) && (!ok || ok(x, y))) { const d = Math.abs(x - px) + Math.abs(y - py) * 1.5; if (d < bd) { bd = d; b = { x, y }; } } return b;
 }
 let treeAt = null;
 function nearTree() { /* the foot of the nearest tree you can really walk to */
@@ -3210,9 +3221,10 @@ function handFix(key, s) { /* the guide needs the big button, but something else
   if (tool && h !== tool) { G.hand = tool; keepReady(tool); return 'slot:' + tool; } if (!tool && k !== 'bare' && k !== 'tool') { G.hand = 'w'; return 'hand'; } return key;
 }
 const wants = (id, key) => inHand(id) ? key : 'slot:' + id; /* first pick it in the quick bar, then press the button */
+const SOFT = new Set([DIRT, GRASS, SNOWGRASS, SWAMPGRASS, SAND]), gotEarth = () => !!guide.flags.dug && (!!guide.flags.put || !!putId()); /* bare hands get nothing out of rock: only real earth counts */
 const GUIDE = [
   { ic: () => !guide.flags.moved ? 'arrow' : !guide.flags.jumped ? 'pi-jump' : 'pi-attack', t: () => !guide.flags.moved ? ['推搖桿走走看', '按 A 或 D 走走看'] : !guide.flags.jumped ? ['按箭頭跳起來', '按空白鍵跳起來'] : ['按大按鈕揮一下', '按 J 揮一下'], n: () => [(guide.flags.moved ? 1 : 0) + (guide.flags.jumped ? 1 : 0) + (guide.flags.swung ? 1 : 0), 3], btn: () => !guide.flags.moved ? 'stick' : !guide.flags.jumped ? 'tJ' : 'tAct', only: c => c.k === 'foe', r: [I_SEED, 2] },
-  { ic: () => guide.flags.dug ? 'pi-place' : 'pi-dig', t: () => guide.flags.dug ? ['把土放回洞裡', '按 J 把土放回洞裡'] : ['按住大按鈕挖一格土', '按住 J 挖一格土'], n: () => [!guide.flags.dug ? 0 : guide.flags.put ? 3 : kindOf(heldNow()) === 'block' ? 2 : 1, 3], btn: () => guide.flags.dug ? wantsPut() : 'tAct', only: c => c.k === 'foe' || c.k === 'dig' && c.row !== 'easy', at: () => { if (guide.flags.dug) return guide.hole && get(...guide.hole) === A ? { x: guide.hole[0], y: guide.hole[1] } : null; const c = ACT.list.find(q => q.k === 'dig' && !q.hard); return c ? { x: c.x, y: c.y } : null; }, r: [LEAF, 2] },
+  { ic: () => gotEarth() ? 'pi-place' : 'pi-dig', t: () => gotEarth() ? ['把土放回洞裡', '按 J 把土放回洞裡'] : ['按住大按鈕挖一格土', '按住 J 挖一格土'], n: () => [!gotEarth() ? 0 : guide.flags.put ? 3 : kindOf(heldNow()) === 'block' ? 2 : 1, 3], btn: () => gotEarth() ? wantsPut() : 'tAct', only: c => c.k === 'foe' || c.k === 'dig' && c.row !== 'easy', at: () => { if (gotEarth()) return guide.hole && get(...guide.hole) === A && Math.hypot(guide.hole[0] - player.x, guide.hole[1] - player.y) < 5 ? { x: guide.hole[0], y: guide.hole[1] } : null; const E = ACT.list.filter(q => q.k === 'dig' && SOFT.has(get(q.x, q.y))), c = E.find(q => q.y >= Math.floor(player.y)) || E[0]; return c ? { x: c.x, y: c.y } : nearBlock([...SOFT], 20, 10, (x, y) => get(x, y - 1) === A && get(x, y - 2) === A); }, r: [LEAF, 2] },
   { ic: () => guide.flags.torch ? CAMPFIRE : TORCH, t: () => guide.flags.torch ? ['看看營火還能燒多久', '按 E 看看營火'] : ['拿起火把', '按 J 拿起火把'], n: () => [(guide.flags.torch ? 1 : 0) + (guide.flags.fire ? 1 : 0), 2], btn: () => 'tAct', use: 1, at: () => guide.flags.torch ? atFire() : nearBlock([TORCH], 60, 40), r: [LEAF, 4] },
   { ic: I_APPLE, t: () => bestBite() ? ['拿著蘋果，按大按鈕吃', '拿著蘋果，按 J 吃'] : ['撿起地上的蘋果', '撿起地上的蘋果'], ok: () => dex.foods.length > 0, btn: () => { const f = heldNow(); return f && FOOD[f] ? 'tAct' : 'slot:' + (inv[I_APPLE] > 0 ? I_APPLE : bestBite()); }, first: c => c.k === 'eat', r: [I_SEED, 2] },
   { ic: 'arrow', t: () => { const s = sideOf(G.at || guide.exit && { x: guide.exit[0] }); return [`往${s}走，上坡道出洞`, `往${s}走，上坡道出洞`]; }, ok: () => gGot(LOG) > 0 || !!guide.exit && !underHome() && Math.abs(player.x - guide.exit[0]) < 12 || !guide.exit, at: () => { if (!guide.exit) return null; const x = clamp(guide.exit[0] + guide.exit[2] * 2, 1, W - 2); return { x, y: sky[x] - 1 }; }, r: [DIRT, 4] },
@@ -3294,12 +3306,12 @@ function lesson() { /* two short picture lessons early on */
   const f = guide.flags; if (guide.i >= 2 && !f.l_save) { f.l_save = 1; setTimeout(() => saveMark(true), 900); } else if (guide.i >= 3 && !f.l_night) { f.l_night = 1; setTimeout(() => iconTip('moon', '天黑了就回到營火旁', CAMPFIRE), 1200); }
 }
 function giveStep(s) { const [id, n] = eraItem(s.r[0], s.r[1]); quietAdd = true; addItem(id, n); quietAdd = false; showGot(id, n, '獎勵 '); }
-let tryT = -9, sideT = 0, stuckN = 0;
+let tryT = -9, sideT = 0, stuckN = 0, stuckX = 0, stuckY = 0;
 function boxedIn() { /* nowhere to walk or jump to, left or right */
   const p = player, px = Math.floor(p.x + p.w / 2), y = Math.floor(p.y + p.h - .1); return [1, -1].every(d => { const R = findWay({ x: clamp(px + d * 9, 1, W - 2), y }); return !!R && !R.ok && R.path.every(q => Math.abs(q[0] - px) < 3); });
 }
 function sideWatch(dt) { /* once a second: are you stuck, and what does the next age still need */
-  if ((sideT -= dt) > 0) return; sideT = 1; const trying = clk - tryT < 1.5; if (mining || ufoRide || player.hp <= 0) stuckN = 0; else if (trying && !anyModal()) stuckN = boxedIn() ? stuckN + 1 : 0;
+  if ((sideT -= dt) > 0) return; sideT = 1; const trying = clk - tryT < 1.5; if (mining || ufoRide || player.hp <= 0) stuckN = 0; else if (stuckN && Math.hypot(player.x - stuckX, player.y - stuckY) > 2.5) stuckN = 0; /* got away */ else if (trying && !anyModal()) { if (boxedIn()) { if (!stuckN++) { stuckX = player.x; stuckY = player.y; } } else stuckN = 0; }
   const on = stuckN >= 5; if (on !== !!G.stuck) { G.stuck = on; guideLast = ''; renderGuide(); if (on) iconTip('pi-dig', '出不去？挖開旁邊，或按「脫困」'); } renderEraGoal();
 }
 const eraLeft = () => { const L = ERAS[era + 1].req.filter(([id, n]) => (inv[id] || 0) < n).map(([id, n]) => [picOf(id), `${inv[id] || 0}/${n}`, NAMES[id]]); if (!bossDone[era]) { const Q = ERA_GOALS[era]; L.push([picOf([ BED, I_PUMPKIN, 98, 'pi-attack', I_ROCKET ][era]), `${Math.min(Q.prog(), Q.need)}/${Q.need}`, goalName(era)]); } return L; };
@@ -3322,9 +3334,9 @@ function updateGuide(dt) {
   if (s !== G.step) { if (s === S_EAT && !bestBite() && !drops.some(l => l.id === I_APPLE && Math.hypot(l.x - player.x, l.y - player.y) < 6)) dropLoot(I_APPLE, 1, player.x + player.w / 2, player.y, false, .6); /* one apple to learn eating with */ if (s) stepStart(s); else { G.step = null; G.at = G.goal = G.way = null; } markWant(true); }
   if (s) {
     const [c] = guideProgress(s); if (c !== G.c) { G.c = c; G.idle = 0; G.help = false; G.show = 5; G.best = 1e9; G.t = 0; }
-    if ((G.t -= .25) <= 0) { G.t = .75; const a = s.at ? s.at() : null; const lk = s.make ? guideLack(s.make !== WORKBENCH && !HAND.has(s.make) && !nearBench() && !a && !(inv[WORKBENCH] > 0) ? WORKBENCH : s.make) : ''; if (lk !== G.lack) { G.lack = lk; G.show = 7; G.idle = 0; } G.goal = lk === 'wood' || lk === 'leaf' ? nearTree() : lk === 'stone' ? nearStone() : lk === 'plank' || s.make && nearBench() ? null : a; G.at = routed(G.goal); if (G.way && planet === 'earth') { const sn = seenArr(); for (const [wx, wy] of [...G.way, [G.goal.x, G.goal.y]]) for (let dy = -3; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { const mx = wx + dx, my = wy + dy; if (mx >= 0 && mx < W && my >= 0 && my < H) sn[my * W + mx] = 1; } } /* the way and its goal show on the map */ if (s.hold) keepReady(s.hold); const nb = !LACK[lk] && s.make && s.make !== WORKBENCH && !HAND.has(s.make) && !nearBench() && !G.at ? inv[WORKBENCH] > 0 ? 'put' : 'make' : ''; if (nb !== G.nb) { G.nb = nb; G.show = 7; } if (nb === 'put') keepReady(WORKBENCH); const want = nb === 'put' ? WORKBENCH : s.hold;  /* the bench was packed up: put it down first */ }
+    if ((G.t -= .25) <= 0) { G.t = .75; const bk = s.btn && !s.hold && (s !== S_DIG || gotEarth()) ? s.btn() : null, a = s.at && !(typeof bk === 'string' && bk.startsWith('slot:')) ? s.at() : null; const lk = s.make ? guideLack(s.make !== WORKBENCH && !HAND.has(s.make) && !nearBench() && !a && !(inv[WORKBENCH] > 0) ? WORKBENCH : s.make) : ''; if (lk !== G.lack) { G.lack = lk; G.show = 7; G.idle = 0; } G.goal = lk === 'wood' || lk === 'leaf' ? nearTree() : lk === 'stone' ? nearStone() : lk === 'plank' || s.make && nearBench() ? null : a; G.at = routed(G.goal); if (G.way && planet === 'earth') { const sn = seenArr(); for (const [wx, wy] of [...G.way, [G.goal.x, G.goal.y]]) for (let dy = -3; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { const mx = wx + dx, my = wy + dy; if (mx >= 0 && mx < W && my >= 0 && my < H) sn[my * W + mx] = 1; } } /* the way and its goal show on the map */ if (s.hold) keepReady(s.hold); const nb = !LACK[lk] && s.make && s.make !== WORKBENCH && !HAND.has(s.make) && !nearBench() && !G.at ? inv[WORKBENCH] > 0 ? 'put' : 'make' : ''; if (nb !== G.nb) { G.nb = nb; G.show = 7; } if (nb === 'put') keepReady(WORKBENCH); const want = nb === 'put' ? WORKBENCH : s.hold;  /* the bench was packed up: put it down first */ }
     if (s === S_EAT && G.pick !== s && bestBite()) { G.pick = s; keepReady(bestBite()); }
-    if ((s === S_DIG && guide.flags.dug || s === S_HOME) && putId()) keepReady(putId()); /* earth and stone first, wood is for crafting */
+    if ((s === S_DIG && gotEarth() || s === S_HOME) && putId()) keepReady(putId()); /* earth and stone first, wood is for crafting */
     if (G.at) { const d = G.way ? G.left : Math.abs(G.goal.x + .5 - player.x) + Math.abs(G.goal.y - player.y); if (d < G.best - 1.5) { G.best = d; G.idle = Math.min(G.idle, 5); } }
     if (G.idle > 30 && !anyModal()) { G.idle = 0; G.help = true; G.show = 12; if (G.at) iconTip('arrow', `往${sideOf(G.at)}，跟著黃點走`); else if (hintEl) iconTip('pi-interact', '按發亮的地方'); else iconTip(typeof s.ic === 'function' ? s.ic() : s.ic, stepText(s)); }
   }
@@ -3383,7 +3395,7 @@ function renderGuide() {
   const [c, m] = guideProgress(s), d = !G.at ? 0 : G.way ? G.left : Math.round(Math.hypot(G.at.x - player.x, G.at.y - player.y)), dir = d > 2 ? Math.abs(G.at.x - player.x) > Math.abs(G.at.y - player.y) * .6 ? G.at.x < player.x ? '←' : '→' : G.at.y < player.y ? '↑' : '↓' : '', open = G.show > 0 || !!G.pin || !!(s.make || s.shoe) && !G.at, txt = stepText(s), key = [guide.i, guide.path, c, m, dir, d, open, txt, G.help, G.stuck].join('|'); if (key === guideLast) return; guideLast = key;
   const ic = document.getElementById('gIc'), pic = picOf(LACK[G.lack] ? LACK[G.lack][0] : G.lack === 'plank' ? PLANK : typeof s.ic === 'function' ? s.ic() : s.ic); if (ic._p !== pic) { ic._p = pic; ic.innerHTML = pic; }
   document.getElementById('gNum').textContent = m > 1 ? `${c}/${m}` : ''; document.getElementById('gDir').textContent = dir ? `${dir} ${d}` : ''; document.getElementById('gText').textContent = txt;
-  document.getElementById('gStep').textContent = guide.i < GUIDE.length ? `${guide.i + 1}/${GUIDE.length}` : GOALS[guide.path].name; if (el.classList.contains('open') !== open) { el.classList.toggle('open', open); placeNotes(); } el.classList.toggle('help', G.help); document.getElementById('gHelp').hidden = !(G.help && G.at || G.stuck); el.classList.toggle('tapme', !!(s.make || s.open || s.shoe) && !(s.at && G.at));
+  document.getElementById('gStep').textContent = guide.i < GUIDE.length ? `${guide.i + 1}/${GUIDE.length}` : GOALS[guide.path].name; if (el.classList.contains('open') !== open) { el.classList.toggle('open', open); placeNotes(); } el.classList.toggle('help', G.help); document.getElementById('gHelp').hidden = !G.stuck; el.classList.toggle('tapme', !!(s.make || s.open || s.shoe) && !(s.at && G.at));
 }
 function openStep(s) { /* a step about making something: the capsule takes you straight there */
   if (s.shoe && bestShoe()) { openBag('裝備'); return true; } if (s.open) { openDex(s.open); return true; } if (!s.make) return false; if (HAND.has(wantId(s))) { openBag('隨手合成'); markWant(true); return true; }
@@ -3416,6 +3428,7 @@ function showGot(id, n, tag = '') { // "+3 蘋果" at the top centre; the same t
   r.t = setTimeout(() => { r.el.classList.add('out'); setTimeout(() => { r.el.remove(); if (gotRows[key] === r) delete gotRows[key]; }, 450); }, 2200);
 }
 function addItem(id, n) {
+  (prog.had || (prog.had = {}))[id] = 1;
   if (id === I_BIGBAG) { prog.bag = 1; setBag(); dexAdd('crafted', id); toast('換上大背包！背包多了 9 格'); renderHotbar(); return; }
   if (id === 212 && !(stats.coreGem > 0)) setTimeout(() => stat('coreGem'), 0); /* the core treasure achievement */
   showGot(id, n);
@@ -3755,7 +3768,7 @@ function syncNav() { /* the same row on top of every main panel: one tap to any 
   for (const b of nav.children) { b.classList.toggle('primary', b.dataset.nav === on); b.setAttribute('aria-pressed', b.dataset.nav === on); }
 }
 function syncPanels() { syncNav(); /* while a panel is open nothing underneath can be pressed, and every panel says whether time is standing still */
-  stopSync(); const on = anyModal(); if (on !== panelOpen) { panelOpen = on; for (const id of ['top', 'hotbar', 'touch']) document.getElementById(id).inert = on; if (on) { for (const k in keys) keys[k] = false; stopActs(); mouse.l = mouse.r = false; mining = null; } placeNotes(); }
+  stopSync(); const on = anyModal(); if (on !== panelOpen) { panelOpen = on; if (on) for (const el of [...toastEl.children]) if (el.textContent.includes('跟著黃點走')) dropToast(el); /* the way to walk is no use over an open panel */ for (const id of ['top', 'hotbar', 'touch']) document.getElementById(id).inert = on; if (on) { for (const k in keys) keys[k] = false; stopActs(); mouse.l = mouse.r = false; mining = null; } placeNotes(); }
   if (on) { const t = timeStops() ? '時間暫停中' : '時間還在走'; for (const el of document.querySelectorAll('.modal:not([hidden]) .time-tag')) if (el.textContent !== t) el.textContent = t; }
 }
 for (const h of document.querySelectorAll('.panel-head')) { const el = document.createElement('span'); el.className = 'time-tag'; h.querySelector('h2').after(el); }
@@ -4394,7 +4407,7 @@ async function unpackStr(t) {
   return await new Response(st).text();
 }
 function netWorldData() {
-  return { seed, w: b64(world), shops, shopsMade, townMade, petHouses, skyMade, time, weather: weather.kind, festDay, marks: prog.marks || {},
+  return { seed, gv: genV, w: b64(world), shops, shopsMade, townMade, petHouses, skyMade, time, weather: weather.kind, festDay, marks: prog.marks || {},
     npcs: mobs.filter(m => m.kind === 'npc').map(m => ({ look: m.look, era: m.era, stage: m.stage, name: m.name, x: m.x, y: m.y, home: m.home, met: m.met, friend: m.friend, quest: m.quest, moveNear: m.moveNear, love: m.love, follow: m.follow, oldHome: m.oldHome, giftDay: m.giftDay, talkDay: m.talkDay })),
     px: prog.ant && prog.ant[2] === planet && get(prog.ant[0], prog.ant[1]) === ANTENNA ? prog.ant[0] : player.x, py: prog.ant && prog.ant[2] === planet && get(prog.ant[0], prog.ant[1]) === ANTENNA ? prog.ant[1] - .5 : player.y, applied: Object.assign({}, net.last, { [net.me]: net.seq }) };
 }
@@ -4421,7 +4434,7 @@ async function onWorldChunk(msg) {
 function enterHostWorld(o) {
   const w = unb64(o.w), si = sizeOfLen(w.length); if (si < 0) throw 0; setSize(si);
   for (const k in planets) delete planets[k]; planet = 'earth';
-  generate(netInt(o.seed, 0, 2 ** 31, 1)); world = w; for (let x = 0; x < W; x++) calcSky(x); initWater();
+  genV = o.gv ? 1 : 0; generate(netInt(o.seed, 0, 2 ** 31, 1)); world = w; for (let x = 0; x < W; x++) calcSky(x); initWater();
   shops = Array.isArray(o.shops) ? o.shops.filter(s => s && SHOPS[s.type] && Number.isInteger(s.x0) && Number.isInteger(s.b)) : [];
   net.marks = {}; for (const e in o.marks || {}) { const q = o.marks[e]; if (GREATS[e] && q && Number.isInteger(q.x) && Number.isInteger(q.b)) net.marks[e] = { x: q.x, b: q.b, need: GREATS[e].need }; }
   shopsMade = true; townMade = !!o.townMade; skyMade = !!o.skyMade; petHouses = []; chests = {}; falling = [];
@@ -5247,7 +5260,7 @@ function drawWeather(now) {
   ctx.save(); ctx.strokeStyle = 'rgba(190,210,235,.55)'; ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 1.2;
   // only where the sky is open: never inside caves, tunnels or under roofs
   const clip = new Path2D(), cx0 = Math.max(0, Math.floor(camX)), cx1 = Math.min(W - 1, Math.ceil(camX + VW / T));
-  for (let x = cx0; x <= cx1; x++) { const hgt = (rainStop(x) - camY) * T; if (hgt > 0) clip.rect((x - camX) * T, 0, T + 1, hgt); }
+  for (let x = cx0; x <= cx1; x++) { let e = rainStop(x); for (let y = Math.max(YMIN, Math.floor(camY)); y < e; y++) if (bg[idx(x, y)]) { e = y; break; } const hgt = (e - camY) * T; if (hgt > 0) clip.rect((x - camX) * T, 0, T + 1, hgt); }
   ctx.clip(clip);
   for (let i = 0; i < n; i++) {
     const h1 = hash2(i, 1, 77), h2 = hash2(i, 2, 77);
@@ -5748,9 +5761,9 @@ function updateWorldSystems(dt, night, dl) {
   if (planet === 'earth') updateWeather(dt, dl);
   updateFire(dt); updateDouse(dt); updateCrops(dt); compostGlow(dt); updatePower(dt); updateShots(dt);
   const p = player;
-  foodT += dt * ((prog.fullT || 0) > time ? 0 : vanity.head === 'straw' && ownOutfit('straw') && night < .5 ? .65 : 1);
+  foodT += dt * ((prog.fullT || 0) > time || time < DAY * .55 || learning() && time < DAY * 1.5 ? 0 : vanity.head === 'straw' && ownOutfit('straw') && night < .5 ? .65 : 1);
   // hunger: about 1⅓ days from full to empty, whatever the day length
-  if (foodT > DAY / 14 * (learning() ? 1.5 : 1)) { /* from full to hungry (4) in about ten hours; a little slower while learning the basics */ foodT = 0; p.food = Math.max(0, p.food - 1); renderFood(); if (p.food === 2) toast('肚子好餓，找點東西吃吧'); }
+  if (foodT > DAY / 14) { /* from full to hungry (4) in about ten hours; not at all in the first half day or while learning the basics */ foodT = 0; p.food = Math.max(0, p.food - 1); renderFood(); if (p.food === 2) toast('肚子好餓，找點東西吃吧'); }
   if (p.food <= 0) { starveT += dt; if (starveT > 30) { starveT = 0; p.hp--; renderHearts(); toast('太餓了，生命在減少！'); if (p.hp <= 0) { toast('餓昏了…回到重生點'); respawn(); p.food = 6; renderFood(); renderHearts(); } } } else starveT = 0;
   // hazards: lava, fire, cactus spines
   const cx = Math.floor(p.x + p.w / 2), here = get(cx, Math.floor(p.y + p.h * .6));
@@ -7283,6 +7296,7 @@ const ANIMAL_NAMES = { bunny: '兔子', chick: '小雞', slime: '史萊姆', wol
 const HOSTILE = k => k === 'spider' || k === 'badalien' || k === 'zombie' || k === 'slime' || k === 'wolf' || k === 'boar' || k === 'bear' || k === 'boss' || k === 'raider' || k === 'shade';
 const PASSIVE = new Set(['bunny', 'chick', 'camel', 'frog']), BEASTS = new Set(['wolf', 'boar', 'bear', 'camel', 'zombie', 'badalien', 'spider']);
 const SURF_OK = { bunny: [GRASS, SNOWGRASS, SWAMPGRASS], chick: [GRASS], camel: [SAND], frog: [SWAMPGRASS, GRASS], wolf: [GRASS, SNOWGRASS, SWAMPGRASS], boar: [GRASS, SWAMPGRASS], bear: [SNOWGRASS] };
+const openSpot = x => { const s = sky[x]; if (s >= H - 2 || sky[x - 1] < s && sky[x + 1] < s || sky[x - 1] < s - 1 || sky[x + 1] < s - 1) return false; for (let q = x - 1; q <= x + 1; q++) for (let y = s - 2; y <= s; y++) if (get(q, y) === LOG) return false; return !mobs.some(m => PASSIVE.has(m.kind) && !m.pet && Math.abs(m.x - x) < 2.5); }; /* not in a dip, not among roots, not on top of another animal */
 function dayAnimal() {
   const b = biome[clamp(Math.floor(player.x), 0, W - 1)], s = season();
   if (b === 1) return 'camel'; if (b === 3) return s !== 3 && Math.random() < .7 ? 'frog' : 'bunny'; if (b === 2 || s === 3) return 'bunny';
@@ -7294,6 +7308,7 @@ function spawnMob(kind) {
   const x = Math.floor(player.x + side * (VW / T / 2 + 3 + Math.random() * 8));
   if (x < 2 || x >= W - 2) return;
   const sy = sky[x]; if (sy >= H || get(x, sy - 1) !== A) return;
+  if (PASSIVE.has(kind) && !openSpot(x)) return;
   const okSurf = SURF_OK[kind]; if (okSurf && !okSurf.includes(get(x, sy))) return;
   let m;
   if (kind === 'slime') { const big = false; /* no more big slimes */ m = { kind, big, x: x + .05, w: big ? 1.4 : .9, h: big ? 1.05 : .7, hp: big ? 6 : 2, col: ['#ff8fc4', '#9fd8ff', '#b7f0a0'][Math.floor(Math.random() * 3)] }; }
@@ -8441,10 +8456,12 @@ function updateMobs(dt, night) {
         if (flameNear(m.x + m.w / 2 + m.face * (chase ? 1.8 : .7), m.y + m.h / 2) !== null) { m.vx = 0; m.vy = -4.5; } // waits at the edge of the light
       } else {
         const hot = m.hotL !== m.hotR; m.t = hot ? .5 + Math.random() * .4 : 1 + Math.random() * 2.5;
-        if (hot || Math.random() < .6) { m.face = hot ? m.hotL ? 1 : -1 : Math.random() < .5 ? -1 : 1; m.vx = m.face * (m.kind === 'chick' ? 2 : 2.6); m.vy = m.kind === 'chick' ? -4.5 : -6.5; }
+        const by = hot ? null : mobs.find(o => o !== m && !o.pet && PASSIVE.has(o.kind) && Math.abs(o.x - m.x) < 1.2 && Math.abs(o.y - m.y) < 1); /* too close together: move apart */ if (hot || by || Math.random() < .6) { m.face = hot ? m.hotL ? 1 : -1 : by && Math.abs(by.x - m.x) > .1 ? Math.sign(m.x - by.x) : Math.random() < .5 ? -1 : 1; m.vx = m.face * (m.kind === 'chick' ? 2 : 2.6); m.vy = m.kind === 'chick' ? -4.5 : -6.5; }
       }
     }
+    if (m.climb > 0) { m.climb -= dt; m.vx = m.face * 2.4; }
     move(m, dt);
+    if (m.hitWall && m.onGround && !m.pet && !m.dying && !(m.climb > 0) && PASSIVE.has(m.kind)) { m.walls = (m.walls || 0) + 1; if (m.walls % 3) { m.climb = .55; m.vy = m.walls % 3 > 1 ? -12 : -9; } else m.face = -m.face; } /* hops up a step; too high: turns round */
     if (m.onGround && m.landOn === BOUNCE) m.vy = -15;
     if (m.pet && m.hitWall && m.onGround) m.vy = -9;
     if (m.pet && !m.atHome && m.kind === 'slime') glueCheck(m, dt);
@@ -8545,7 +8562,7 @@ function updateBeast(m, dt, pcx) {
 let spawnTimer = 2, nearT = 0;
 function guideAnimals(dt) { /* the first days: a bunny or a chick is always somewhere on the grass near the cave, so new players meet one */
   nearT -= dt; if (nearT > 0) return; nearT = 2; if (planet !== 'earth' || time > DAY * 2 || netOn() || under && player.y > under.y0) return;
-  const px = Math.floor(player.x), tame = mobs.filter(m => (m.kind === 'bunny' || m.kind === 'chick') && !m.pet && !m.dead), ok = x => x > 3 && x < W - 3 && get(x, sky[x]) === GRASS && get(x, sky[x] - 1) === A && Math.abs(x + .5 - player.x) > 4;
+  const px = Math.floor(player.x), tame = mobs.filter(m => (m.kind === 'bunny' || m.kind === 'chick') && !m.pet && !m.dead), ok = x => x > 3 && x < W - 3 && get(x, sky[x]) === GRASS && get(x, sky[x] - 1) === A && Math.abs(x + .5 - player.x) > 4 && openSpot(x);
   const near = tame.filter(m => Math.abs(m.x - player.x) < 13).length; if (near >= 2 || mobs.length > 40 || tame.length >= 7) return;
   const spots = []; for (let x = px - 32; x <= px + 32; x++) if (ok(x)) { const off = x < camX - 1 || x > camX + VW / T + 1, hid = player.y > sky[clamp(px, 0, W - 1)] + 1; if (off || hid) spots.push(x); }
   spots.sort((a, b) => Math.abs(a - px) - Math.abs(b - px)); const x = spots[Math.floor(Math.random() * Math.min(6, spots.length))]; if (x == null) return;
@@ -8619,7 +8636,7 @@ function autoStep(p, dt, dir, speed, off, rung) {
     if (!barsWay(p, fx, fy) || isDoor(id) || isDoor(up) || id === CACTUS || up === CACTUS) return;
     const two = barsWay(p, fx, fy - 1), rise = two ? 2 : 1, own = [Math.floor(p.x + .02), Math.floor(p.x + p.w - .02)];
     for (let k = rise; k <= rise + 1; k++) if (barsWay(p, fx, fy - k) || own.some(x => barsWay(p, x, fy - k))) return;
-    if (rung && !two) { if (p.pushT < .1) return; } else if (two && !rung && !THINGS().has(up)) { if (p.pushT > .5) { if (hopMax() > 1) p.tall = true; else shoeTip('穿鞋才跳得上兩格高'); } return; } /* a real wall two high: that one you jump */
+    if (rung && !two) { if (p.pushT < .1) return; } else if (two && !rung && !THINGS().has(up)) { if (p.pushT > .5) { if (hopMax() > 1) p.tall = true; else shoeTip('太高了，挖掉一格就能過；穿鞋才跳得上兩格高'); } return; } /* a real wall two high: that one you jump */
     if ((two || THINGS().has(id)) && p.pushT < .35) return; /* a chest or a box in the way: keep walking and you climb over it */
     p.step = fy - rise + 1;
   }

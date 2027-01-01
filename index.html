@@ -1684,7 +1684,7 @@ function swapItem(from, to) { // turn a whole stack into another item, keeping i
 }
 const QUICK = 5; /* squares in the quick bar; the rest of the 45 is the bag */
 function campfireUse(x, y) { // right-click a campfire: add wood, light torches, or check how long it will burn
-  const id = get(x, y), held = G.step === S_LIGHT && id === CAMPFIRE && inv[I_TORCHOFF] > 0 ? I_TORCHOFF : G.step === S_LIGHT && id === CAMPFIRE_OFF && (inv[PLANK] > 0 || inv[LOG] > 0) ? (inv[PLANK] > 0 ? PLANK : LOG) : hot[sel] && inv[hot[sel]] > 0 ? hot[sel] : null, k = x + ',' + y; guide.flags.fire = 1;
+  const id = get(x, y), held = G.step === S_LIGHT && id === CAMPFIRE_OFF && (inv[PLANK] > 0 || inv[LOG] > 0) ? (inv[PLANK] > 0 ? PLANK : LOG) : hot[sel] && inv[hot[sel]] > 0 ? hot[sel] : null, k = x + ',' + y; guide.flags.fire = 1;
   if (id === CAMPFIRE_OFF && dampH(x, y)) { toast('營火還泡在水裡，把水擋住或排掉才點得起來'); return true; }
   if (held === LOG || held === PLANK) {
     const base = id === CAMPFIRE ? Math.max(time, flames[k] ?? time) : time;
@@ -2021,13 +2021,14 @@ function cactusCell(top, armL, armR, v) {
   for (const [on, s] of [[armL, -1], [armR, 1]]) if (on) cactusFlower(g, cx + s * (half + S * .34), cy - S * .3, S * .14);
   cacCache.set(key, c); return c;
 }
-function drawCactusCell(x, y, px, py) {
+function cactusLook(x, y) { /* the picture of one block of a cactus: its top and its arms */
   const top = get(x, y - 1) !== CACTUS ? 1 : 0;
   let h = 0, ty = y; while (get(x, ty - 1) === CACTUS) ty--; while (get(x, ty + h) === CACTUS) h++; // height of this column and where its top is
   const armRow = h >= 2 && y === ty + 1, k = hash2(x, ty, 9);
   const armL = armRow && k < .75 && get(x - 1, y) === A && get(x - 1, y - 1) === A ? 1 : 0, armR = armRow && k > .25 && get(x + 1, y) === A && get(x + 1, y - 1) === A ? 1 : 0;
-  ctx.drawImage(cactusCell(top, armL, armR, x % 3), px - T, py - T, T * 3 + .5, T * 2 + .5);
+  return cactusCell(top, armL, armR, x % 3);
 }
+function drawCactusCell(x, y, px, py) { ctx.drawImage(cactusLook(x, y), px - T, py - T, T * 3 + .5, T * 2 + .5); }
 itemTex[CACTUS] = special(g => { // the whole cactus, like a little portrait
   const sc = 64 / 120; g.save(); g.scale(sc, sc);
   const shape = gg => {
@@ -3154,9 +3155,11 @@ function treeList() {
   return L.sort((a, b) => a.d - b.d);
 }
 function nearStone(ids = [STONE]) { /* the first one you come to when you walk through open air; else the nearest one with a bare side */
-  const px = Math.floor(player.x + .4), py = Math.floor(player.y + .7), RX = 44, RY = 20, w = RX * 2 + 1, seen = new Uint8Array(w * (RY * 2 + 1)), q = [[px, py]]; seen[RY * w + RX] = 1;
+  const px = Math.floor(player.x + .4), py = Math.floor(player.y + .7), RX = 44, RY = 20, w = RX * 2 + 1, seen = new Uint8Array(w * (RY * 2 + 1)), q = [[px, py]]; seen[RY * w + RX] = 1; let first = null, tries = 0; const no = [];
   const stand = (x, y) => walkSolid(x, y + 1) || walkSolid(x, y + 2);
-  for (let i = 0; i < q.length; i++) { const [x, y] = q[i], ok = stand(x, y); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy, ix = nx - px + RX, iy = ny - py + RY; if (ix < 0 || iy < 0 || ix >= w || iy > RY * 2 || nx < 1 || nx > W - 2 || ny < YMIN + 1 || ny > H - 2 || seen[iy * w + ix]) continue; seen[iy * w + ix] = 1; const id = get(nx, ny); if (ids.includes(id)) { if (ok) return { x: nx, y: ny }; } else if (!walkSolid(nx, ny) && (ny >= sky[nx] - 7)) q.push([nx, ny]); } }
+  for (let i = 0; i < q.length; i++) { const [x, y] = q[i], ok = stand(x, y); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy, ix = nx - px + RX, iy = ny - py + RY; if (ix < 0 || iy < 0 || ix >= w || iy > RY * 2 || nx < 1 || nx > W - 2 || ny < YMIN + 1 || ny > H - 2 || seen[iy * w + ix]) continue; seen[iy * w + ix] = 1; const id = get(nx, ny); if (ids.includes(id)) { if (!ok || tries > 7 || no.some(n => Math.abs(n.x - nx) + Math.abs(n.y - ny) < 3)) continue; const c = { x: nx, y: ny }, R = findWay(c); if (R && R.ok) return c; tries++; no.push(c); first = first || c; } else if (!walkSolid(nx, ny) && (ny >= sky[nx] - 7)) q.push([nx, ny]); } }
+  if (ids[0] === STONE) for (let d = 2; d < 14; d++) for (const x of [px + d, px - d]) { let y = py - 1; while (y < py + 5 && !walkSolid(x, y)) y++; if (y < py || y > py + 2 || get(x, y - 1) !== A) continue; for (let n = 0; n < 6 && (SOIL.has(get(x, y)) || get(x, y) === SAND); n++) y++; if (get(x, y) === STONE) { const R = findWay({ x, y: y - 1 }, 2); if (R && (R.ok || R.left < 6)) return { x, y }; } } /* none to walk to: under the earth close by */
+  if (first) return first;
   let b = null, bd = 1e9; for (let y = Math.max(YMIN + 1, py - 16); y <= Math.min(H - 2, py + 16); y++) for (let x = Math.max(2, px - 40); x <= Math.min(W - 3, px + 40); x++) if (ids.includes(world[idx(x, y)]) && (get(x - 1, y) === A || get(x + 1, y) === A || get(x, y - 1) === A)) { const d = Math.abs(x - px) + Math.abs(y - py) * 1.4; if (d < bd) { bd = d; b = { x, y }; } }
   return b;
 }
@@ -3211,7 +3214,7 @@ const GUIDE = [
   { ic: I_WSWORD, t: ['點這裡，做木棒', '點這裡，做木棒'], ok: () => dex.crafted.includes(I_WSWORD) || !!equip.weapon, make: I_WSWORD, r: [LEAF, 2] },
   { ic: I_WSWORD, t: ['點兩下木棒，裝上它', '點兩下木棒，裝上它'], ok: () => !!equip.weapon, btn: () => 'slot:' + I_WSWORD, hold: I_WSWORD, r: [LOG, 2] },
   { ic: I_TORCHOFF, t: ['點這裡，做火把', '點這裡，做火把'], ok: () => dex.crafted.includes(I_TORCHOFF), make: I_TORCHOFF, r: [DIRT, 4] },
-  { ic: TORCH, t: ['回營火旁，按大按鈕點火把', '回營火旁，按 E 點火把'], ok: () => !!guide.flags.lit, btn: () => 'tAct', hold: I_TORCHOFF, at: atFire, use: 1, r: [DIRT, 12] },
+  { ic: TORCH, t: () => inHand(I_TORCHOFF) ? ['回營火旁，按大按鈕點火把', '回營火旁，按 E 點火把'] : ['先點一下火把，拿在手上', '先點一下火把，拿在手上'], ok: () => !!guide.flags.lit, btn: () => wants(I_TORCHOFF, 'tAct'), hold: I_TORCHOFF, at: atFire, use: 1, r: [DIRT, 12] },
   { ic: STONE, t: ['挖石頭', '按住 J 挖石頭'], n: () => [gGot(STONE), 5], btn: () => 'tAct', at: () => nearStone(), r: [LOG, 4] },
   { ic: SPICK, t: ['在工作台做石鎬', '在工作台做石鎬'], ok: () => bestTool('pick') >= 2, make: SPICK, at: () => nearBlock([WORKBENCH], 14, 10) || (inv[WORKBENCH] > 0 || (inv[LOG] || 0) >= 2 && (inv[LOG] - 2) * 2 + (inv[PLANK] || 0) >= 4 ? null : atBench()), r: [I_TREAT, 1] }, /* a second bench right here beats a long walk */
   { ic: BED, t: () => guide.placed[BED] ? ['躺一下，床邊就是重生點', '按 E 躺一下，床邊就是重生點'] : ['按大按鈕，放下床', '按 J 放下床'], ok: () => !!guide.flags.bed, btn: () => guide.placed[BED] ? 'tAct' : wants(BED, 'tPut'), hold: BED, use: 1, at: () => guide.placed[BED] ? nearBlock([BED], 60, 40) : null, r: [I_COAL, 2] },
@@ -3793,9 +3796,9 @@ function drawLookPreview(now) {
   if (sig !== lookSig && !sprLeft) { /* the big picture: painted again only when you change something */
     lookSig = sig; lookCv.width = cw; lookCv.height = ch; const s = cw / 760, g = lookG; g.setTransform(s, 0, 0, s, 380 * s, ch - 74 * s);
     g.save(); g.scale(1, .16); const q = g.createRadialGradient(0, 0, 40, 0, 0, 300); q.addColorStop(0, 'rgba(44,32,92,.62)'); q.addColorStop(.62, 'rgba(48,36,100,.4)'); q.addColorStop(1, 'rgba(48,36,100,0)'); g.fillStyle = q; g.beginPath(); g.arc(0, 0, 300, 0, 7); g.fill(); g.restore();
-    drawSprout(g, { face: 1, a: 0, squash: 0, inv: 0, held: null, now: 0 }, 2.12 * 269 / 36, look); g.setTransform(1, 0, 0, 1, 0, 0); }
-  const q = 4.5, g = lookMini.getContext('2d'); if (lookMini.width !== 54 * q) { lookMini.width = 54 * q; lookMini.height = 74 * q; } g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 54 * q, 74 * q); g.translate(27 * q, 70 * q); /* the same one as it walks about in the game, walking on the spot */
-  drawSprout(g, { face: 1, a: 1, go: 1, ph: now * 9, vx: 0, squash: 0, inv: 0, held: null, now }, 42 * q / 36, look);
+    drawSprout(g, { stage: 0, face: 1, a: 0, squash: 0, inv: 0, held: null, now: 0 }, 2.12 * 269 / 36, look); g.setTransform(1, 0, 0, 1, 0, 0); }
+  const q = 4.5, g = lookMini.getContext('2d'); if (lookMini.width !== 54 * q) { lookMini.width = 54 * q; lookMini.height = 74 * q; } const mu = Math.min(42 * q / 36, 67 * q / (36 / 269 * FIG_K[3] * (FY - 34))); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 54 * q, 74 * q); g.translate(27 * q, 70 * q); /* the same one as it walks about in the game, walking on the spot */
+  drawSprout(g, { stage: 0, face: 1, a: 1, go: 1, ph: now * 9, vx: 0, squash: 0, inv: 0, held: null, now }, mu, look);
 }
 /* ---------- the welcome screen: your island behind it, a new game or the saved one ---------- */
 let startSave = false;
@@ -4346,7 +4349,7 @@ function applyRemoteEdit(x, y, id) {
   if (!Number.isInteger(x) || !Number.isInteger(y) || x < 1 || x >= W - 1 || y < YMIN + 1 || y >= H - 1 || !Number.isInteger(id) || !BL[id]) return;
   const old = get(x, y); if (old === id) return;
   if (id === A && old === LOG && get(x, y - 1) === LOG) { setBlock(x, y, A); fellTree(x, y, true); }
-  else setBlock(x, y, id);
+  else { setBlock(x, y, id); if (id === A && get(x, y - 1) === CACTUS) fellCactus(x, y - 1, true); }
   if (id === A) { if (BL[old]) burst(x + .5, y + .5, BL[old].color, 6); } else burst(x + .5, y + .5, BL[id].color, 3, 'sparkle');
 }
 async function packStr(s) {
@@ -4793,11 +4796,18 @@ function breakBlock(x, y, crumbled) { /* crumbled: rock beaten to bits by hand, 
   onBreak(id, x, y);
   if (id === LOG && get(x, y - 1) === LOG) fellTree(x, y);
   else if (id !== LOG && get(x, y - 1) === LOG && treeLog(x, y - 1)) fellTree(x, y); // dug the ground out from under a trunk: down it comes
+  if (get(x, y - 1) === CACTUS && !cactusHeld(x, y - 1)) fellCactus(x, y - 1);
   if ((get(x, y - 1) === FLOWER && id !== FLOWER) || get(x, y - 1) === FESTEGG) breakBlock(x, y - 1);
   if (get(x, y - 1) === SAPLING) breakBlock(x, y - 1);
 }
 // cutting a trunk makes everything above it topple over as one piece
 let falling = [];
+const cactusHeld = (x, y) => { const b = get(x, y + 1); return b === CACTUS || isSolid(b) && !TREEISH(b); };
+function fellCactus(x, y, remote) { /* x, y: the lowest block that is left */
+  const blocks = []; for (let yy = y; get(x, yy) === CACTUS; yy--) { blocks.push({ x, y: yy, id: CACTUS, pic: cactusLook(x, yy) }); } if (!blocks.length) return;
+  for (const b of blocks) { world[idx(x, b.y)] = A; wm[idx(x, b.y)] = 0; } calcSky(x); let fy = y + 1; while (fy < y + 7 && (!isSolid(get(x, fy)) || TREEISH(get(x, fy)))) fy++; if (fy === y + 7) fy = y + 1; /* it turns on the ground, not in the air */
+  falling.push({ px: x + .5, py: fy, blocks, a: .02, av: 0, dir: player.x + player.w / 2 < x + .5 ? 1 : -1, cactus: blocks.length, remote: !!remote });
+}
 function fellTree(cx, cy, remote, fallDir) {
   const logs = new Map(), stack = [[cx, cy - 1]];
   for (const dx of [-1, 1]) if (get(cx + dx, cy) === LOG) stack.push([cx + dx, cy]);
@@ -4852,6 +4862,7 @@ function updateFalling(dt) {
       f.done = true; shake = .35;
       const th = f.dir * Math.PI / 2, c = Math.cos(th), sn = Math.sin(th);
       for (const b of f.blocks) if (Math.random() < .5) { const rx = b.x + .5 - f.px, ry = b.y + .5 - f.py; burst(f.px + rx * c - ry * sn, f.py + rx * sn + ry * c, BL[b.id].color, 2); }
+      if (f.cactus) { shake = .12; sfx('break', CACTUS); if (!f.remote) { const l = dropLoot(CACTUS, f.cactus, f.px + f.dir * f.cactus / 2, f.py - .5, false, .3); if (Math.hypot(l.x - player.x, l.y - player.y) < 8) l.mine = true; addXp(f.cactus); } continue; }
       treeCrush(f, c, sn);
       if (f.remote) continue; // someone else cut this one: they get the wood
       const got = [[SAPLING, 1 + (Math.random() < .5 ? 1 : 0)], [LOG, f.logN], [I_TWIG, 2], [LEAF, f.leafN ? Math.ceil(f.leafN / 2) : 0], [NEEDLE, f.needleN ? Math.ceil(f.needleN / 2) : 0], [I_APPLE, f.leafN >= 6 ? 1 + Math.floor(Math.random() * 2) : 0]]; // about half the canopy comes down as leaves, plus an apple or two
@@ -4865,6 +4876,7 @@ function updateFalling(dt) {
 function drawFalling() {
   for (const f of falling) {
     ctx.save(); ctx.translate((f.px - camX) * T, (f.py - camY) * T); ctx.rotate(f.dir * f.a);
+    if (f.cactus) { for (const b of f.blocks) ctx.drawImage(b.pic, (b.x - f.px - 1) * T, (b.y - f.py - 1) * T, T * 3 + .5, T * 2 + .5); ctx.restore(); continue; }
     if (D3.level) { const dx = T * D3X / S, dy = T * D3Y / S; for (const b of f.blocks) { const bx = (b.x - f.px) * T, by = (b.y - f.py) * T; ctx.drawImage(faceTex(b.id, 0, true, false), bx + T - .3, by - dy, dx + .3, T + dy + .5); ctx.drawImage(faceTex(b.id, 0, false, false), bx, by - dy, T * (S + D3X + 1) / S, dy + .6); } }
     for (const b of f.blocks) ctx.drawImage(blockTex(b.id, b.mask, b.v), (b.x - f.px) * T, (b.y - f.py) * T, T + .5, T + .5);
     ctx.restore();
@@ -4876,6 +4888,7 @@ function canPlace(id, x, y) {
   const cur = get(x, y); if (cur !== A && cur !== WATER) return false;
   if (isSolid(id) && (overlaps(player, x, y) || mobs.some(m => overlaps(m, x, y)))) return false;
   if (id === FLOWER) { const below = get(x, y + 1); return below === GRASS || below === DIRT; }
+  if (id === CACTUS) { const ok = cactusHeld(x, y); if (!ok && toolWarnT <= 0) { toolWarnT = 1.5; toast('仙人掌要放在地上'); } return ok; }
   if (id === LADDER) { const ok = isSolid(get(x, y + 1)) || get(x, y + 1) === LADDER || get(x, y - 1) === LADDER || isSolid(get(x - 1, y)) || isSolid(get(x + 1, y)) || bg[idx(x, y)] > 0; if (!ok && toolWarnT <= 0) { toolWarnT = 1.5; toast('梯子要靠著牆、站在地上，或接在別的梯子上，不能懸空'); } return ok; } // ladders need something to lean on
   const n = [get(x-1,y), get(x+1,y), get(x,y-1), get(x,y+1)];
   return era === SPACE || n.some(v => v !== A && v !== WATER) || bg[idx(x, y)] > 0;
@@ -5263,6 +5276,7 @@ function settleObjects(xa, xb, ya, yb) { /* nothing sits on thin air: chests and
       if (id === CHEST && chests[x + ',' + y]) { chests[x + ',' + ny] = chests[x + ',' + y]; delete chests[x + ',' + y]; }
       calcSky(x);
     }
+    else if (id === CACTUS && !cactusHeld(x, y)) fellCactus(x, y);
     else if ((id === FLOWER || id === SAPLING || (id === MUSHROOM && !capOfGiant(x, y))) && (!isSolid(b) || TREEISH(b))) world[k] = A;
     else if (isCrop(id) && !SOIL.has(b)) world[k] = A;
   }
@@ -5781,7 +5795,7 @@ function drawWardPrev(over) { // the whole look on a little figure; hovering a c
   g.save(); g.translate(70, 162);
   drawSprout(g, { face: 1, a: 0, squash: 0, inv: 0, now: performance.now() / 1000, held: null,
     gear: { head: v.head === 'gear' && equip.head && GEAR[equip.head].col, body: v.body === 'gear' && equip.body && GEAR[equip.body].col }, rocket: equip.back === I_ROCKET, shield: equip.shield,
-    style: { head: st(v.head), body: st(v.body), feet: st(v.feet) } }, 92 / 36, look);
+    style: { head: st(v.head), body: st(v.body), feet: st(v.feet) } }, figFit(92 / 36, 162), look);
   g.restore();
 }
 function renderVanity() { // the wardrobe: only what you own, small cards, and a figure showing the whole look
@@ -6538,42 +6552,41 @@ function eventLights() { // fires and party lights that are drawn as decorations
 // clothes and things the special people wear, in the hero's own coordinates
 function drawGearBack(m, now) { // the king's cape and the chief's feather crown go behind the body
   if (m.lead === 'chief' || m.lead === 'tribe' || m.lead === 'elder') {
-    const B = BODIES[m.look.body], u = T / 36, bob = Math.sin(now * 2 + m.x) * .4, hr = B.hr, hy = -B.leg - B.th - hr * .78 - bob, n = m.lead === 'tribe' ? 2 : 9;
+    const A = folkOf(m).at, u = T / 36, hr = A.hr, hy = A.hy, n = m.lead === 'tribe' ? 2 : 9;
     ctx.save(); ctx.scale(m.face * u, u);
     for (let i = 0; i < n; i++) {
       const a = n === 2 ? -.5 + i * .35 : -1.25 + i * 2.5 / (n - 1), len = hr * (m.lead === 'chief' ? 1.95 : 1.6);
-      ctx.save(); ctx.translate(1.2, hy + 1); ctx.rotate(a);
+      ctx.save(); ctx.translate(A.hx, hy + 1); ctx.rotate(a);
       ctx.fillStyle = '#f4ecd2'; ctx.strokeStyle = 'rgba(80,60,40,.45)'; ctx.lineWidth = .6; ctx.beginPath(); ctx.ellipse(0, -len * .55, 2.6, len * .45, 0, 0, 7); ctx.fill(); ctx.stroke();
       ctx.fillStyle = i % 2 ? '#3a2614' : '#d9483e'; ctx.beginPath(); ctx.ellipse(0, -len * .9, 2.4, len * .13, 0, 0, 7); ctx.fill();
       ctx.restore();
     }
     ctx.restore(); return;
   }
-  if (m.gear === 'raiderChief') { const B = BODIES[m.look.body], u = T / 36, tTop = -B.leg - B.th; ctx.save(); ctx.scale(m.face * u, u); ctx.fillStyle = '#6e2a20'; ctx.beginPath(); ctx.moveTo(-B.tw * .9, tTop + 1); ctx.lineTo(B.tw * .9, tTop + 1); ctx.lineTo(B.tw * 1.1, -.5); ctx.lineTo(-B.tw * 1.9 - Math.sin(now * 2) * .8, -.5); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#9a8a72'; ctx.beginPath(); ctx.ellipse(0, tTop + 1.5, B.tw * 1.05, 2.6, 0, 0, 7); ctx.fill(); ctx.restore(); return; } // a dark fur cloak
+  if (m.gear === 'raiderChief') { const B = folkOf(m).at, u = T / 36, tTop = B.top; ctx.save(); ctx.scale(m.face * u, u); ctx.fillStyle = '#6e2a20'; ctx.beginPath(); ctx.moveTo(-B.tw * .6, tTop + 1); ctx.lineTo(B.tw * .5, tTop + 1); ctx.lineTo(B.tw * .5, -3); ctx.quadraticCurveTo(-B.tw * .4, -.5, -B.tw * 1.25 - Math.sin(now * 2) * .8, -1.5); ctx.quadraticCurveTo(-B.tw * .95, tTop * .5, -B.tw * .6, tTop + 1); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#9a8a72'; ctx.beginPath(); ctx.ellipse(0, tTop + 1.5, B.tw * .7, 2.6, 0, 0, 7); ctx.fill(); ctx.restore(); return; } // a dark fur cloak
   if (m.lead !== 'king') return;
-  const B = BODIES[m.look.body], u = T / 36, tTop = -B.leg - B.th;
+  const B = folkOf(m).at, u = T / 36, tTop = B.top;
   ctx.save(); ctx.scale(m.face * u, u);
-  ctx.fillStyle = '#b02a2a'; ctx.beginPath(); ctx.moveTo(-B.tw * .95, tTop + 1); ctx.lineTo(B.tw * .95, tTop + 1); ctx.lineTo(B.tw * 1.25, -.5); ctx.lineTo(-B.tw * 2 - Math.sin(now * 2) * .8, -.5); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = '#e8b33a'; ctx.fillRect(-B.tw * 2, -2, B.tw * 3.25, 1.5);
-  ctx.fillStyle = '#fff6e6'; ctx.beginPath(); ctx.ellipse(0, tTop + 1.5, B.tw * 1.05, 2.4, 0, 0, 7); ctx.fill(); ctx.fillStyle = '#2a2a33'; for (const dx of [-.6, 0, .6]) ell(ctx, dx * B.tw, tTop + 1.5, .5, .7); // ermine collar
+  ctx.fillStyle = '#b02a2a'; ctx.beginPath(); { const bx = -B.tw * 1.3 - Math.sin(now * 2) * .8; ctx.moveTo(-B.tw * .6, tTop + 1); ctx.lineTo(B.tw * .5, tTop + 1); ctx.lineTo(B.tw * .5, -1); ctx.lineTo(bx, -1); ctx.quadraticCurveTo(-B.tw * .95, tTop * .5, -B.tw * .6, tTop + 1); ctx.fill(); ctx.strokeStyle = '#5C2420'; ctx.lineWidth = .9; ctx.stroke(); ctx.fillStyle = '#e8b33a'; ctx.fillRect(bx, -2.6, B.tw * .5 - bx, 1.6); }
+  ctx.fillStyle = '#fff6e6'; ctx.beginPath(); ctx.ellipse(0, tTop + 1.5, B.tw * .7, 2.4, 0, 0, 7); ctx.fill();
   ctx.restore();
 }
 function drawGear(m, now) {
   const g = m.lead || m.gear; if (!g) return;
-  const B = BODIES[m.look.body], u = T / 36, bob = Math.sin(now * 2 + m.x) * .4, hr = B.hr, hx = 1.2, hy = -B.leg - B.th - hr * .78 - bob, tMid = -B.leg - B.th / 2 - bob;
+  const B = folkOf(m).at, u = T / 36, hr = B.hr, hx = B.hx, hy = B.hy, tMid = B.mid;
   ctx.save(); ctx.scale(m.face * u, u); ctx.lineJoin = 'round';
   if (g === 'king') {
     const y = hy - hr * .78, w = hr * .85;
     ctx.fillStyle = '#f2c230'; ctx.strokeStyle = '#a07a12'; ctx.lineWidth = .8;
     ctx.beginPath(); ctx.moveTo(hx - w, y + 3); ctx.lineTo(hx - w, y - 3); ctx.lineTo(hx - w * .5, y); ctx.lineTo(hx, y - 5); ctx.lineTo(hx + w * .5, y); ctx.lineTo(hx + w, y - 3); ctx.lineTo(hx + w, y + 3); ctx.closePath(); ctx.fill(); ctx.stroke();
     ctx.fillStyle = '#d9483e'; ell(ctx, hx, y + .8, 1.3, 1.3); ctx.fillStyle = '#3f74c8'; ell(ctx, hx - w * .6, y + 1, .9, .9); ell(ctx, hx + w * .6, y + 1, .9, .9);
-    ctx.fillStyle = '#fff6e6'; ctx.fillRect(-B.tw * .6, -B.leg - B.th - bob, B.tw * 1.2, 2); // ermine collar
+    ctx.fillStyle = '#fff6e6'; ctx.fillRect(hx - B.tw * .5, B.top, B.tw, 2); // ermine collar
     ctx.fillStyle = '#c99a2a'; ctx.fillRect(B.tw * .7, tMid - 12, 1.4, 15); ctx.fillStyle = '#f2c230'; ell(ctx, B.tw * .7 + .7, tMid - 13, 2.2, 2.2); // scepter
   } else if (g === 'chief' || g === 'tribe' || g === 'elder') {
     const y = hy - hr * .5; // a beaded headband across the forehead
     ctx.strokeStyle = '#8a5a32'; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.ellipse(hx, y, hr * .97, hr * .3, 0, Math.PI * .08, Math.PI * .92); ctx.stroke();
     ctx.fillStyle = '#e8b33a'; for (let i = -2; i <= 2; i++) ell(ctx, hx + i * hr * .35, y + hr * .3 - Math.abs(i) * .6, 1, 1);
-    if (g === 'chief' || g === 'elder') { ctx.fillStyle = '#f4ecd2'; for (let i = -2; i <= 2; i++) { ctx.beginPath(); ctx.ellipse(hx - .5 + i * 1.8, -B.leg - B.th + 1.5 - bob + Math.abs(i) * -.4, .7, 1.4, 0, 0, 7); ctx.fill(); } // bone necklace
+    if (g === 'chief' || g === 'elder') { ctx.fillStyle = '#f4ecd2'; for (let i = -2; i <= 2; i++) { ctx.beginPath(); ctx.ellipse(hx + .5 + i * 1.8, B.top + 2.4 + Math.abs(i) * -.4, .7, 1.4, 0, 0, 7); ctx.fill(); } // bone necklace
       ctx.fillStyle = '#7a5634'; ctx.fillRect(B.tw * .8, tMid - 16, 1.6, 22); ctx.fillStyle = '#d9483e'; ctx.beginPath(); ctx.ellipse(B.tw * .8 + .8, tMid - 17, 1.6, 3, 0, 0, 7); ctx.fill(); } // staff
   } else if (g === 'raider' || g === 'raiderChief') { // a horned helmet and a round shield
     const chief = g === 'raiderChief';
@@ -9429,21 +9442,22 @@ const SPR_DECO = { /* drawn on the cloth only; 0 is the middle of the chest */
   floral: h => { for (let i = 0; i < 30; i++) { const x = -125 + hash2(i, 3, 7) * 250, y = 265 + hash2(i, 5, 7) * 170; h.fillStyle = i % 2 ? '#e88aa8' : '#8fb8e8'; for (let p = 0; p < 5; p++) ell(h, x + Math.cos(p * 1.257) * 7, y + Math.sin(p * 1.257) * 7, 5.5, 5.5); h.fillStyle = '#ffd34d'; ell(h, x, y, 4, 4); } },
   plate: h => { const q = h.createLinearGradient(-60, 0, 70, 0); q.addColorStop(0, 'rgba(255,255,255,.5)'); q.addColorStop(.45, 'rgba(255,255,255,.1)'); q.addColorStop(1, 'rgba(20,14,40,.34)'); h.fillStyle = q; h.fillRect(-120, 240, 240, 200); h.strokeStyle = 'rgba(40,24,40,.6)'; h.lineWidth = 5; h.beginPath(); h.moveTo(34, 262); h.lineTo(40, 334); h.stroke(); for (let x = -95; x < 110; x += 26) { h.beginPath(); h.moveTo(x, 372); h.lineTo(x - 4, 430); h.stroke(); } },
   fur: h => { h.strokeStyle = 'rgba(60,34,16,.5)'; h.lineWidth = 4; for (let i = 0; i < 80; i++) { const x = -125 + hash2(i, 1, 9) * 250, y = 255 + hash2(i, 2, 9) * 180; h.beginPath(); h.moveTo(x, y); h.lineTo(x + 3, y + 13); h.stroke(); } } };
+let sprMade = -99, ctxLive = false;
 function sprSet(s, lk) { /* the four parts in your own colours: skin and leaves, and clothes, are found by colour; the painted light and shade stays */
-  const gb = s.gear && s.gear.body, st = s.style || {}, key = [lk.color, lk.cloth, lk.g, lk.body, gb ? gb.join() : '', st.body, st.feet].join('|'); let S = sprSets.get(key); if (S) return S;
-  if (sprSets.size > 7) sprSets.delete(sprSets.keys().next().value);
-  const OUTC = { hoodie: '#f6b3c4', sailor: '#ffffff', floral: '#fff1c9' }, fur = gb && gb === GEAR[I_FURCOAT].col, sh = st.feet && SHOES[st.feet], F = figOf(lk), im = F.im, w = im.width, h = im.height;
+  const gb = s.gear && s.gear.body, st = s.style || {}, key = [lk.color, lk.cloth, lk.g, lk.body, gb ? gb.join() : '', st.body, st.feet].join('|') + (s.other ? 'o' : ''); let S = sprSets.get(key); if (S) { if (s.other && S.seen !== clk) { S.seen = clk; sprSets.delete(key); sprSets.set(key, S); } return S; }
+  if (s.other && ctxLive) { const t = performance.now(); if (t - sprMade < 14) return null; sprMade = t; } if (sprSets.size > 31) sprSets.delete(sprSets.keys().next().value);
+  const OUTC = { hoodie: '#f6b3c4', sailor: '#ffffff', floral: '#fff1c9' }, fur = gb && gb === GEAR[I_FURCOAT].col, sh = st.feet && SHOES[st.feet], F = figOf(lk), im = F.im, z = s.other ? .5 : 1, w = Math.ceil(im.width * z), h = Math.ceil(im.height * z);
   const skin = lk.color ? rgbOf(LOOK_OPTS.color[lk.color][1]) : null, cloth = st.body ? rgbOf(OUTC[st.body]) : gb ? rgbOf(gb[0]) : lk.cloth ? rgbOf(HERO_OPTS.cloth[lk.cloth][1]) : null, deco = st.body ? SPR_DECO[st.body] : gb ? fur ? SPR_DECO.fur : SPR_DECO.plate : null;
-  const c = sprCanvas(w, h), g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0);
+  const c = sprCanvas(w, h), g = c.getContext('2d', { willReadFrequently: true }); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, im.width * z, im.height * z);
   if (skin || cloth || deco) { const D = g.getImageData(0, 0, w, h), d = D.data, mask = deco ? g.createImageData(w, h) : null; let kk = 1; const put = (i, t, v) => { for (let j = 0; j < 3; j++) d[i + j] += ((v > 1 ? t[j] + (255 - t[j]) * Math.min(1, (v - 1) * 1.1) : t[j] * v) - d[i + j]) * kk; };
     for (let i = 0; i < d.length; i += 4) { if (d[i + 3] < 8) continue; const r = d[i], G = d[i + 1], b = d[i + 2], L = .3 * r + .59 * G + .11 * b; if (L < 42) continue; kk = Math.min(1, (L - 42) / 32);
       if (G >= r * .96 && G > b * .98) { if (skin) put(i, skin, L / 158); } else if (r > G && G > b * .9) { if ((r - b) / r > .56 && r < 200) continue; /* belt and bow */ if (cloth) put(i, cloth, L / 200); if (mask) mask.data[i + 3] = d[i + 3]; } }
     g.putImageData(D, 0, 0);
-    if (mask) { const m = sprCanvas(w, h); m.getContext('2d').putImageData(mask, 0, 0); const top = F.p.body[5], k = (F.hem - top) / 160; for (const part of ['body', 'arm']) { const P = F.p[part], q = sprCanvas(w, h), e = q.getContext('2d'); e.save(); e.beginPath(); e.rect(P[0], P[1], P[2], P[3]); e.clip(); e.translate(P[0] - P[4] + FX + (part === 'body' ? 8 : 0), P[1] - P[5] + top - 262 * k); e.scale(lk.body === 2 ? 1.15 : .95, k); deco(e); e.restore(); e.globalCompositeOperation = 'destination-in'; e.drawImage(m, 0, 0); g.drawImage(q, 0, 0); } } }
-  S = { F, part: {}, raw: {}, leg: skin || [132, 172, 66], shoe: sh ? rgbOf(sh.col[1]) : null };
+    if (mask) { const m = sprCanvas(w, h); m.getContext('2d').putImageData(mask, 0, 0); const top = F.p.body[5], k = (F.hem - top) / 160; for (const part of ['body', 'arm']) { const P = F.p[part], q = sprCanvas(w, h), e = q.getContext('2d'); e.save(); e.scale(z, z); e.beginPath(); e.rect(P[0], P[1], P[2], P[3]); e.clip(); e.translate(P[0] - P[4] + FX + (part === 'body' ? 8 : 0), P[1] - P[5] + top - 262 * k); e.scale(lk.body === 2 ? 1.15 : .95, k); deco(e); e.restore(); e.globalCompositeOperation = 'destination-in'; e.drawImage(m, 0, 0); g.drawImage(q, 0, 0); } } }
+  S = { F, z, part: {}, raw: {}, leg: skin || [132, 172, 66], shoe: sh ? rgbOf(sh.col[1]) : null };
   for (const k in F.p) { /* each part once, with a firm brown line round it, so you stand out from anything behind you */
-    const P = F.p[k], w2 = P[2] + 12, h2 = P[3] + 12, m = sprCanvas(w2, h2), a = m.getContext('2d'), q = S.part[k] = sprCanvas(w2, h2), b = q.getContext('2d'), r = 4.6, e = 3.3; S.raw[k] = m; a.drawImage(c, P[0], P[1], P[2], P[3], 6, 6, P[2], P[3]);
-    if (k === 'arm') { b.beginPath(); b.rect(0, F.sh[1] - P[5] + 8, w2, h2); b.save(); b.clip(); } for (const [x, y] of [[r, 0], [-r, 0], [0, r], [0, -r], [e, e], [-e, e], [e, -e], [-e, -e]]) b.drawImage(m, x, y); b.globalCompositeOperation = 'source-in'; b.fillStyle = '#5C3D24'; b.fillRect(0, 0, w2, h2); b.globalCompositeOperation = 'source-over'; if (k === 'arm') b.restore(); b.drawImage(m, 0, 0); }
+    const P = F.p[k], w2 = P[2] + 12, h2 = P[3] + 12, wz = Math.ceil(w2 * z), hz = Math.ceil(h2 * z), m = sprCanvas(wz, hz), a = m.getContext('2d'), q = S.part[k] = sprCanvas(wz, hz), b = q.getContext('2d'), r = 4.6, e = 3.3; a.scale(z, z); b.scale(z, z); if (!s.other) S.raw[k] = m; a.drawImage(c, P[0] * z, P[1] * z, P[2] * z, P[3] * z, 6, 6, P[2], P[3]);
+    if (k === 'arm') { b.beginPath(); b.rect(0, F.sh[1] - P[5] + 8, w2, h2); b.save(); b.clip(); } for (const [x, y] of [[r, 0], [-r, 0], [0, r], [0, -r], [e, e], [-e, e], [e, -e], [-e, -e]]) b.drawImage(m, x, y, wz / z, hz / z); b.globalCompositeOperation = 'source-in'; b.fillStyle = '#5C3D24'; b.fillRect(0, 0, w2, h2); b.globalCompositeOperation = 'source-over'; if (k === 'arm') b.restore(); b.drawImage(m, 0, 0, wz / z, hz / z); }
   sprSets.set(key, S); return S;
 }
 function sprAt(c, f) { /* made once for each size on the screen, so it stays crisp */
@@ -9469,11 +9483,23 @@ function headWear(g, s, hx, hy, hr) {
     else { g.fillStyle = 'rgba(255,255,255,.55)'; ell(g, hx - hr * .35, hy - hr * .65, 2.4, .9); }
   }
 }
+function growArt(S, kind) { /* 160 wide; the stem starts at 80, 190 */
+  const L = S.grow || (S.grow = {}); if (L[kind]) return L[kind]; const c = sprCanvas(160, 200), g = c.getContext('2d'), OL = '#5C3D24', lf = S.leg, sh = k => `rgb(${lf.map(v => Math.round(Math.min(255, v * k))).join()})`;
+  g.translate(80, 190); g.lineJoin = g.lineCap = 'round';
+  const both = f => { f(); g.strokeStyle = OL; g.lineWidth = 9; g.stroke(); }, stem = h => { for (const [w, col] of [[18, OL], [9, sh(.9)]]) { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(0, 4); g.quadraticCurveTo(-5, -h / 2, 0, -h); g.stroke(); } };
+  const leaf = (x, y, a, len) => { g.save(); g.translate(x, y); g.rotate(a); const q = g.createLinearGradient(-len * .25, 0, len * .25, 0); q.addColorStop(0, sh(1.3)); q.addColorStop(1, sh(.8)); g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(len * .42, -len * .25, len * .3, -len * .75, 0, -len); g.bezierCurveTo(-len * .3, -len * .75, -len * .42, -len * .25, 0, 0); g.closePath(); g.strokeStyle = OL; g.lineWidth = 9; g.stroke(); g.fillStyle = q; g.fill(); g.strokeStyle = sh(.6); g.lineWidth = 3; g.beginPath(); g.moveTo(0, -4); g.lineTo(0, -len * .8); g.stroke(); g.restore(); };
+  if (kind === 3) { stem(46); leaf(0, -42, -.55, 46); leaf(0, -42, .6, 46); }
+  else if (kind === 1) { stem(52); const q = g.createLinearGradient(-26, 0, 28, 0); q.addColorStop(0, '#ffd3e0'); q.addColorStop(.5, '#ff9dbb'); q.addColorStop(1, '#d9648c'); const bud = () => { g.beginPath(); g.moveTo(0, -46); g.bezierCurveTo(40, -58, 34, -104, 0, -128); g.bezierCurveTo(-34, -104, -40, -58, 0, -46); g.closePath(); }; both(bud); g.fillStyle = q; g.fill(); g.strokeStyle = 'rgba(160,50,90,.55)'; g.lineWidth = 4; g.beginPath(); g.moveTo(0, -126); g.quadraticCurveTo(20, -96, 4, -58); g.stroke(); leaf(0, -44, -.75, 34); leaf(0, -44, .75, 34); }
+  else { stem(44); g.translate(0, -80); const PC = [['#ff7fa6', '#ffd0de'], ['#ffa94d', '#ffe0b8'], ['#ffd84d', '#fff3b8'], ['#6fd39b', '#cdf3dc'], ['#7fa8ff', '#d6e3ff']], pet = (i, grow) => { const a = i * Math.PI * 2 / 5; g.save(); g.rotate(a); g.beginPath(); g.ellipse(0, -36, 25 + grow, 31 + grow, 0, 0, 7); g.restore(); };
+    for (let i = 0; i < 5; i++) { pet(i, 5); g.fillStyle = OL; g.fill(); } for (let i = 0; i < 5; i++) { const a = i * Math.PI * 2 / 5, q = g.createRadialGradient(0, 0, 24, 0, 0, 92); q.addColorStop(0, PC[i][0]); q.addColorStop(1, PC[i][1]); pet(i, 0); g.fillStyle = q; g.fill(); g.strokeStyle = 'rgba(90,50,40,.35)'; g.lineWidth = 2.5; g.stroke(); g.strokeStyle = 'rgba(255,255,255,.6)'; g.lineWidth = 4; g.beginPath(); g.arc(Math.sin(a) * 36, -Math.cos(a) * 36, 17, -2.6, -1.5); g.stroke(); }
+    const q = g.createRadialGradient(-5, -6, 2, 0, 0, 20); q.addColorStop(0, '#fff3a8'); q.addColorStop(.6, '#ffc93a'); q.addColorStop(1, '#d98a1e'); g.beginPath(); g.arc(0, 0, 18, 0, 7); g.strokeStyle = OL; g.lineWidth = 6; g.stroke(); g.fillStyle = q; g.fill(); }
+  return L[kind] = c;
+}
 function drawSprout(g, s, u, lk) { /* u: 36 to a tile, as for the other people */
-  lk = lk || look; if (sprLeft) return false; const S = sprSet(s, lk), F = S.F, M = g.getTransform(), K = 36 * u / 269 * FIG_K[lk.body >= 0 && lk.body < 4 ? lk.body : 1], f = K * Math.hypot(M.a, M.b), now = s.now || 0, moving = Math.abs(s.a) > 0 || !!s.go, fat = lk.body === 2, tall = lk.body === 3;
+  lk = lk || look; if (sprLeft) return false; ctxLive = g === ctx; const S = sprSet(s, lk); if (!S) return true; const F = S.F, M = g.getTransform(), K = 36 * u / 269 * FIG_K[lk.body >= 0 && lk.body < 4 ? lk.body : 1], f = K * Math.hypot(M.a, M.b), now = s.now || 0, moving = Math.abs(s.a) > 0 || !!s.go, fat = lk.body === 2, tall = lk.body === 3;
   const hit = s.swinging && !s.crawl ? swingArm(s.swing) : null, H = s.climb ? null : s.held, blade = H && isBladeTex(H), tool = H && isToolTex(H), torchy = H && (H === torchTex || H === itemTex[I_TORCHOFF]);
   const big = f > .6, ph = (s.ph || 0) / 2, /* shown large, the painted line is enough */ step = moving ? Math.sin(ph) : 0, air = s.air && !s.climb && !s.sit && !s.crawl, q = clamp(s.squash || 0, -1, 1);
-  const part = (k, x = 0, y = 0) => { const P = F.p[k]; g.drawImage(sprAt((big ? S.raw : S.part)[k], f), P[4] - FX - 6 + x, P[5] - FY - 6 + y, P[2] + 12, P[3] + 12); };
+  const part = (k, x = 0, y = 0) => { const P = F.p[k]; g.drawImage(sprAt((big && S.raw[k] || S.part[k]), f / S.z), P[4] - FX - 6 + x, P[5] - FY - 6 + y, P[2] + 12, P[3] + 12); };
   const rest = Math.atan2(F.hand[0] - F.sh[0], F.hand[1] - F.sh[1]), SX = F.sh[0] - FX, SY = F.sh[1] - FY, AL = Math.hypot(F.hand[0] - F.sh[0], F.hand[1] - F.sh[1]);
   const arm = (a, dx, dy) => { g.save(); g.translate(SX + dx, SY + dy); g.rotate(rest - a); g.translate(-SX, -SY); part('arm'); g.restore(); }, handAt = (a, dx, dy) => [SX + dx + Math.sin(a) * AL, SY + dy + Math.cos(a) * AL]; /* a: 0 hangs down, 1.57 points ahead, 3 straight up */
   const leg = (hx, x, y, r, far) => { /* a short leg under the robe and a round foot */
@@ -9484,7 +9510,7 @@ function drawSprout(g, s, u, lk) { /* u: 36 to a tile, as for the other people *
   const breath = !moving && !air && !hit ? Math.sin(now * 2.2) * 1.6 : 0, bob = moving && !air ? -Math.abs(Math.cos(ph)) * 7 : breath; /* the whole upper body rises and falls */
   g.scale((s.face || 1) * K * (1 + q * .12), K * (1 - q * .12));
   const sway = Math.sin(now * 2.2) * .05 + clamp(-(s.vx || 0) * .018, -.16, .16) * (s.face || 1) + (moving ? Math.sin(ph * 2 + .6) * .05 : 0);
-  const head = (x, y, r) => { g.save(); g.translate(x, y); g.save(); g.translate(F.stem[0] - FX, F.stem[1] - FY + 4); g.rotate(r); g.translate(-(F.stem[0] - FX), -(F.stem[1] - FY + 4)); part('leaf'); g.restore(); part('head'); headWear0(g, s, F.cx - FX, F.cy - FY, F.rx); g.restore(); };
+  const head = (x, y, r) => { g.save(); g.translate(x, y); g.save(); g.translate(F.stem[0] - FX, F.stem[1] - FY + 4); g.rotate(r); g.translate(-(F.stem[0] - FX), -(F.stem[1] - FY + 4)); part('leaf'); const gk = GROW[s.stage ?? growth].kind; if (gk) g.drawImage(sprAt(growArt(S, gk), f), F.stem[0] - FX - 80, F.stem[1] - FY - 182, 160, 200); g.restore(); part('head'); headWear0(g, s, F.cx - FX, F.cy - FY, F.rx); g.restore(); };
   if (s.crawl) { /* on hands and knees: the body lies level, the head up in front */
     const c = Math.sin(s.crawlPh || 0), mid = [0, (F.p.body[5] + F.hem) / 2 - FY], k = .8, bx = -44, by = -86 - Math.abs(c) * 4, R = 1.28; g.scale(k, k);
     for (const [o, far] of [[-1, 1], [1, 0]]) leg(bx - 62, bx - 62 + o * c * 16, -Math.max(0, o * c) * 8, .1, far);
@@ -9761,10 +9787,11 @@ function playerBody(now) {
 }
 const mix2 = (a, b, k) => /^#/.test(a) ? mix(a, b, k) : a;
 const portraits = [];
+const figFit = (u, room, lk = look, st = growth) => { const F = figOf(lk), K = 36 / 269 * FIG_K[lk.body >= 0 && lk.body < 4 ? lk.body : 1], k = GROW[st].kind; return Math.min(u, (room - 3) / (K * (FY - Math.min(F.p.leaf[5], F.stem[1] - [0, 128, 152, 95][k])))); }; /* as large as fits */
 function portrait(e) {
   if (portraits[e]) return portraits[e];
   const c = document.createElement('canvas'); c.width = 192; c.height = 240; const g = c.getContext('2d'); g.translate(88, 226);
-  const ok = drawSprout(g, { face: 1, a: 0, squash: 0, inv: 0, held: texFor([I_CRAXE, I_HOE, toolId('pick', 3), I_SWORD, toolId('axe', 4), I_LASERDRILL][e]), now: 0 }, 123 / 36, look); if (!ok) { g.scale(2, 2); drawHero(g, e, { face: 1, a: 0, bob: 0, swinging: false, swing: 0, blink: 1, squash: 0, onGround: true, inv: 0, held: null, now: .3 }, 1.75); return c.toDataURL(); }
+  const ok = drawSprout(g, { face: 1, a: 0, squash: 0, inv: 0, held: texFor([I_CRAXE, I_HOE, toolId('pick', 3), I_SWORD, toolId('axe', 4), I_LASERDRILL][e]), now: 0 }, figFit(123 / 36, 226), look); if (!ok) { g.scale(2, 2); drawHero(g, e, { face: 1, a: 0, bob: 0, swinging: false, swing: 0, blink: 1, squash: 0, onGround: true, inv: 0, held: null, now: .3 }, 1.75); return c.toDataURL(); }
   return portraits[e] = c.toDataURL();
 }
 const npcPics = new Map();
@@ -9772,6 +9799,7 @@ function npcPortrait(m) {
   const key = JSON.stringify([m.era, m.stage, m.look, m.art]); const hit = npcPics.get(m); if (hit && hit.key === key) return hit.url;
   const c = document.createElement('canvas'); c.width = 128; c.height = 160; const g = c.getContext('2d');
   g.translate(64, 156);
+  if (!sprLeft && !m.art) { const f = folkOf(m); drawSprout(g, { ...folkState(m, f, .3, false), face: 1, air: 0, swinging: false, inv: 0, held: null }, figFit(3.3, 152, f.lk, m.stage || 0), f.lk); const url = c.toDataURL(); npcPics.set(m, { key, url }); return url; }
   try { drawHero(g, m.era, { face: 1, a: 0, bob: 0, swinging: false, swing: 0, blink: 1, squash: 0, onGround: true, inv: 0, held: null, now: .3, stage: m.stage }, 3.3, m.look); figPicture(c, 2.6); } catch (e) {}
   const url = c.toDataURL(); npcPics.set(m, { key, url }); return url;
 }
@@ -9781,18 +9809,33 @@ function drawTag(m, text, dy, col) {
   ctx.font = `800 ${Math.round(Math.max(11, T * .32))}px "Baloo 2","Microsoft JhengHei",sans-serif`; ctx.textAlign = 'center';
   ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(25,20,35,.6)'; ctx.strokeText(text, x, y); ctx.fillStyle = col; ctx.fillText(text, x, y); ctx.textAlign = 'start';
 }
+const folkMemo = new WeakMap();
+function folkOf(m) { /* what one of the others wears; always the same for the same person */
+  const key = m.era + '|' + (m.look.g || 0) + m.look.body + m.look.color + (m.lead || m.gear || m.shop || ''), old = folkMemo.get(m); if (old && old.key === key) return old;
+  let h = 7; for (const c of (m.name || '') + m.look.color + m.look.body) h = (h * 31 + c.charCodeAt(0)) >>> 0; const e = m.era, r = m.kind === 'raider', girl = m.look.g === 1, lead = m.lead, f = { key, style: {}, gear: {} };
+  f.lk = { g: m.look.g === 1 ? 1 : 0, body: m.look.body >= 0 && m.look.body < 4 ? m.look.body : 1, color: m.look.color || 0, cloth: lead === 'king' ? 4 : r ? [1, 4, 5][h % 3] : h % 6, face: 0 };
+  const hat = lead || m.gear; /* a crown, feathers or a horned helmet already */
+  if (!hat) { if (e === 1) f.style.head = 'straw'; else if (e === 3) f.gear.head = GEAR[I_AGHELM].col; else if (e === 4) f.style.head = girl ? 'beret' : 'cap'; else if (e === 5) f.gear.head = GEAR[I_SPHELM].col; else if (e === 2 && girl) f.style.head = 'flower'; }
+  if (!r && lead !== 'king') { if (lead === 'guard' || e === 3 && !girl && !m.shop) f.gear.body = GEAR[I_AGARMOR].col; else if (e === 2 && !girl && !m.shop && !lead) f.gear.body = GEAR[I_CUARMOR].col; else if (e === 4 && girl) f.style.body = h % 2 ? 'floral' : 'sailor'; else if (e === 5) f.gear.body = GEAR[I_SPARMOR].col; }
+  if (e === 4) f.style.feet = 'sneaker'; else if (e === 2 || e === 3 || r) f.style.feet = 'boots';
+  f.held = r ? texFor(m.gear === 'raiderChief' ? I_AUSWORD : I_CUSWORD) : hat || m.shop || m.kind === 'keeper' ? null : texFor([I_CRAXE, I_HOE, toolId('pick', 3), toolId('pick', 4), toolId('axe', 4), I_LASERDRILL][e]);
+  const F = figOf(f.lk), c = 36 / 269 * FIG_K[f.lk.body]; /* where things sit on this figure, 36 to a tile */
+  f.at = { hr: F.rx * c, hx: (F.cx - FX) * c, hy: (F.cy - FY) * c, top: (F.sh[1] - 34 - FY) * c, mid: ((F.sh[1] + F.hem) / 2 - FY) * c, tw: [88, 84, 128, 76][f.lk.body] * c };
+  folkMemo.set(m, f); return f;
+}
+function folkState(m, f, now, moving) { return { face: m.face, ph: m.walk * 3, a: moving ? Math.sin(m.walk * 3) : 0, go: moving, vx: m.vx, air: !m.onGround && !m.dance, swinging: m.swing > 0, swing: now * 16, squash: 0, inv: m.inv || 0, held: m.heldTex || f.held, now: now + (m.homeX || 0) % 3, stage: m.stage || 0, style: f.style, gear: f.gear, other: 1 }; }
 function npcBody(m, now) {
   const moving = Math.abs(m.vx) > .5 && m.onGround;
   ctx.save(); ctx.translate((m.x + m.w / 2 - camX) * T, (m.y + m.h - camY) * T);
   apart('before', () => footShadow(m, m.w, m.h, stepR(m, moving))); drawGearBack(m, now);
-  if (m.art === 'alien') drawAlien(m, now); else if (m.art === 'under') drawUnderling(m, now); else drawHero(ctx, m.era, { ph: m.walk * 3, face: m.face, a: moving ? Math.sin(m.walk * 3) : 0, bob: moving ? Math.abs(Math.sin(m.walk * 3)) * 1.2 : Math.sin(now * 2 + m.x) * .4, vx: m.vx,
+  if (m.art === 'alien') drawAlien(m, now); else if (m.art === 'under') drawUnderling(m, now); else if (!sprLeft) { const f = folkOf(m); drawSprout(ctx, folkState(m, f, now, moving), T / 36, f.lk); } else drawHero(ctx, m.era, { ph: m.walk * 3, face: m.face, a: moving ? Math.sin(m.walk * 3) : 0, bob: moving ? Math.abs(Math.sin(m.walk * 3)) * 1.2 : Math.sin(now * 2 + m.x) * .4, vx: m.vx,
     swinging: m.swing > 0, swing: now * 16, blink: 1, squash: 0, onGround: m.onGround, inv: m.inv || 0, held: m.heldTex || null, now, stage: m.stage }, T / 36, m.look);
   drawGear(m, now);
   ctx.restore();
 }
 function drawNpc(m, now) {
-  if (isSolidMob(m)) drawSolid(m, now); else figure(m, () => npcBody(m, now));
-  if (m.nameT > 0) drawTag(m, m.name, T * .5, '#fff8e8');
+  if (isSolidMob(m)) drawSolid(m, now); else if (m.art || sprLeft) figure(m, () => npcBody(m, now)); else npcBody(m, now);
+  if (m.nameT > 0) drawTag(m, m.name, T * (m.art ? .5 : .85), '#fff8e8');
   if (m.sayT > 0) {
     const x = (m.x + m.w / 2 - camX) * T, y = (m.y - camY) * T - T * 1.05;
     ctx.font = `700 ${Math.round(Math.max(12, T * .36))}px "Baloo 2","Microsoft JhengHei",sans-serif`;
@@ -9967,6 +10010,7 @@ const footX = (o, w) => (o.x + w / 2 - camX) * T, footY = (o, h) => (o.y + h - c
 function prepFigures(now) {
   FIG.cells.clear(); if (D3.level < 2) return; FIG.todo = []; FIG.k = Math.min(DPR, 2);
   SOL.tick++; SOL.left = workAvg > 9 && SOL.tick % 3 ? 0 : 1; /* at most one new pose in a frame, fewer on a slow phone */ for (const m of mobs) { if (isSolidMob(m)) continue; const w = m.w * T, h = m.h * T, boss = m.kind === 'boss';
+    if (FOLK.has(m.kind) && !m.art && !sprLeft) continue;
     if (FOLK.has(m.kind)) figAdd(m, footX(m, m.w), footY(m, m.h), w * .5 + T * 1.1, h + T * 1.2, T * .8, () => npcBody(m, now));
     else figAdd(m, footX(m, m.w), footY(m, m.h), w * (boss ? 1.1 : .8) + T * .3, h * (boss ? 1.5 : 1.25) + T * .4, Math.min(w, h), () => drawMobFlat(m, now)); }
   if (planet === 'earth') { /* the big scenery: only the part you can see */
@@ -10137,7 +10181,7 @@ const SOLID = {
     ball(0, .15, 0, [.375, .06, .305], '#e2cf98', { k: .01 }); ball(0, .17, 0, [.345, .27, .28], S, { k: .01, paint: (u, v, w) => { const a = u * 2.1, b = w * 2.1, i = Math.round(b / .87), sh = (i & 1) * .5, fx = Math.abs(((a + sh + 9) % 1) - .5), fz = Math.abs(((b / .87 + 9.5) % 1) - .5); return Math.max(fx * 1.02 + fz * .35, fz * 1.08) > .43 ? rgb3(D) : mixC(S, '#8cc36c', ramp3(.45, .1, Math.max(fx, fz)) * .8); } }); return P; } },
 };
 function crown3(ball, tube, x, y, r) { for (let i = 0; i < 16; i++) { const a = i / 16 * 6.283; tube(x + Math.cos(a) * r, y, Math.sin(a) * r, x + Math.cos(a) * r, y + r * .45, Math.sin(a) * r, r * .2, r * .18, '#ffcf45', { k: .004, gloss: .6 }); } for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283 + .3, c = Math.cos(a), s = Math.sin(a); tube(x + c * r, y + r * .4, s * r, x + c * r * 1.12, y + r * 1.15, s * r * 1.12, r * .24, r * .06, '#ffcf45', { k: .004, gloss: .6 }); ball(x + c * r * 1.13, y + r * 1.2, s * r * 1.13, r * .13, '#fff0b0', { k: 0, gloss: 1 }); ball(x + c * r * 1.16, y + r * .28, s * r * 1.16, r * .17, i % 2 ? '#ff4f72' : '#4f9fff', { k: 0, gloss: 1 }); } }
-const STEPS3 = 8, solidKind = m => m.kind === 'boss' ? m.type === 0 ? 'boss' : m.type === 1 ? 'wolf' : m.type === 4 ? 'boar' : null : SOLID[m.kind] ? m.kind : null;
+const STEPS3 = 8, solidKind = m => m.kind === 'boss' ? m.type === 0 ? 'boss' : m.type === 1 ? 'wolf' : m.type === 4 ? 'boar' : null : m.kind !== 'raider' && SOLID[m.kind] ? m.kind : null;
 function solidPose(m, now) { /* what the creature is doing right now, in a few words: every different answer is one stored picture */
   const kind = solidKind(m), o = { s: (m.face || 1) < 0 ? -1 : 1, col: m.col }; let ph = 0, still = !m.walk && Math.abs(m.vx || 0) < .1;
   if (kind === 'bunny' || kind === 'frog') { o.air = !m.onGround; o.joy = kind === 'bunny' && (m.happy > 0 || Math.sin(now * 1.1 + m.x * 2) > .975); still = true; }

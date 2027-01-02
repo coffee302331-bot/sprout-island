@@ -653,6 +653,7 @@ body.night :is(.ab,.topb){filter:brightness(.8) saturate(.92)}body.night .ab.on{
       <b>耐久</b><span>工具和武器用久了會壞，在物品的「修理」頁用材料修理</span>
       <b>弓</b><span>在裝備的武器欄裝上，點左鍵朝滑鼠方向射箭</span>
       <b>捕捉網</b><span>點兔子、小雞或史萊姆，抓來當寵物</span>
+      <b>背景牆</b><span>做出背景牆，點空的地方就能貼在後面。要拆掉得拿槌子敲</span>
       <b>烤東西</b><span>拿著生肉或生魚，對營火互動就會烤熟</span>
       <b>魚和螃蟹</b><span>用武器打，會得到生魚和生肉，烤過再吃。捕捉網也能抓魚</span>
       <b>馴服和騎乘</b><span>拿寵物點心餵野狼或山豬，餵兩次就變成寵物。帶著馬鞍對牠互動就能騎，按住下就會下來</span>
@@ -3141,7 +3142,7 @@ function saveData() {
     return ({ v: 4, eraV: 2, dayLen: DAY, appleGift: true, toolsV: 1, treesV: 1, feetV: 8, benchV: 1, seed, gv: genV, era, look, xp, growth, found, skyMade, under, homeCave,
       pets: allPets().map(m => ({ kind: m.kind, name: m.name, col: m.col, big: m.big, pxp: m.pxp, giftDay: m.giftDay, petDay: m.petDay, atHome: !!m.atHome, house: m.house || null })),
       npcs: eMobs.filter(m => m.kind === 'npc').map(m => ({ look: m.look, era: m.era, stage: m.stage, name: m.name, x: m.x, y: m.y, home: m.home, met: m.met, friend: m.friend, quest: m.quest, moveNear: m.moveNear, love: m.love, follow: m.follow, oldHome: m.oldHome, giftDay: m.giftDay, talkDay: m.talkDay })),
-      w: E ? (E.w64 ??= b64(earthW)) : b64(earthW), bw: E ? (E.b64 ??= b64(E.bg)) : b64(bg), /* the walls behind, so a cave or a house looks the same after loading */ mw: moonW ? (M ? (M.w64 ??= b64(moonW)) : b64(moonW)) : null, /* a planet you're not on does not change: encode it once */ planet, ep, mp, bed: planets.bed || null,
+      w: E ? (E.w64 ??= b64(earthW)) : b64(earthW), bw: E ? (E.b64 ??= b64(E.bg)) : b64(bg), /* the walls behind, so a cave or a house looks the same after loading */ mw: moonW ? (M ? (M.w64 ??= b64(moonW)) : b64(moonW)) : null, /* a planet you're not on does not change: encode it once */ mb: prog.moonWalls && moonW ? (M ? (M.b64 ??= b64(M.bg)) : b64(bg)) : undefined, planet, ep, mp, bed: planets.bed || null,
       inv, hot, sel, time, hp: player.hp, food: player.food, chests, drops, petHouses, weather, festDay, festEggs, bossDone, cultDone: cult.done, raidDay, prog, lead, dex, stats, achDone, equip, vanity, shops, shopsMade, townMade, guide, wear, flames, torchLeft, wet: [...wetUntil], locks: [...doorLocks], flips: [...furnFlip], seen: packSeen(seenMaps.earth), seenMoon: packSeen(seenMaps.moon) });
   }
 }
@@ -3221,8 +3222,8 @@ function load(src) {
     if (!shopsMade) buildAllShops(); else if (era >= 2 && !townMade && planet === 'earth') buildTownShops(); else spawnKeepers(); // older saves get shops built into their world
     if (era === SPACE && !skyMade) addSkyIslands();
     if (W >= 600 && !prog.seaEdges) carveSeaEdges(); // older islands get their seas
-    if (d.bw) { const back = unb64(d.bw); if (back.length === bg.length) bg.set(back); }
-    if (d.mw) { const Mo = generateMoon(d.seed); { const mw = unb64(d.mw); const mi = sizeOfLen(mw.length); Mo.world = mi === curSize() ? mw : mi >= 0 && !SIZES[mi][2] ? graftOld(mw, SIZES[mi][0], SIZES[mi][1], Mo.world) : Mo.world; } if (d.mp) { Mo.px = d.mp[0]; Mo.py = d.mp[1]; } planets.moon = Mo; }
+    if (d.bw) { const back = unb64(d.bw); if (back.length === bg.length) bg.set(back); else if (sizeOfLen(back.length) === si0) { const [oW, oH, oY] = SIZES[si0]; for (let j = 0; j < oH - 5; j++) { const y = j - oY; if (y < YMIN || y >= H) continue; for (let x = 0; x < Math.min(oW, W); x++) bg[idx(x, y)] = back[j * oW + x]; } } }
+    if (d.mw) { const Mo = generateMoon(d.seed); { const mw = unb64(d.mw); const mi = sizeOfLen(mw.length); Mo.world = mi === curSize() ? mw : mi >= 0 && !SIZES[mi][2] ? graftOld(mw, SIZES[mi][0], SIZES[mi][1], Mo.world) : Mo.world; } if (d.mp) { Mo.px = d.mp[0]; Mo.py = d.mp[1]; } if (d.mb) { const mb = unb64(d.mb); if (mb.length === Mo.bg.length) Mo.bg.set(mb); } planets.moon = Mo; }
     if (d.planet === 'moon' && planets.moon) switchPlanet('moon');
     return true;
   } catch (e) { setSize(4); return false; }
@@ -4156,6 +4157,7 @@ function allActs(by) {
       else if (held === SAPLING) { const y = soilAt(x, v => SOIL.has(v) || v === SAND); if (y != null && free(y)) cell('held', x, y, 1, i, '種下樹苗'); }
       else if (held === I_FERT) { for (let y = feet - 1; y <= feet + 2; y++) { const v = get(x, y); if (isCrop(v) && !isRipe(v)) { cell('held', x, y, 1, i, '施肥'); break; } } }
       else if (held === I_CAN) { for (let y = feet - 1; y <= feet + 2; y++) { const v = get(x, y); if (v === WATER && canWater < 12) { cell('held', x, y, canWater > 0 ? 1.2 : 1, i, '裝水'); break; } if (isCrop(v) && canWater > 0 && !((wetUntil.get(idx(x, y)) || 0) > time)) { cell('held', x, y, 1, i, '澆水'); break; } } } });
+    if (held === I_HAMMER) { let b = null, bd = 99; for (let y = Math.floor(pcy - R) - 1; y <= pcy + R + 1; y++) for (let x = Math.floor(cx - R) - 1; x <= cx + R + 1; x++) { if (Math.hypot(x + .5 - cx, y + .5 - pcy) > R || !canKnock(x, y)) continue; const s = Math.hypot(x + .5 - cx - f * .5, (y + .5 - pcy) * 1.05) + (up && y > head - 1 || down && y < feet ? 6 : 0); if (s < bd) { bd = s; b = [x, y]; } } if (b) { cell('held', b[0], b[1], 1, 0, '敲下背景牆'); L[L.length - 1].knock = 1; } }
     if (held === I_TORCHOFF) { const c = fireAct(); if (c) L.push(c); }
     if (held === I_BOAT) { const q = boatSpot(); if (q) L.push({ k: 'boat', pri: 1, s: 0, key: 'boat', name: '坐上小木船', x: q.x, y: Math.floor(q.s) }); }
     if (KIT[held]) L.push({ k: 'kit', pri: 1.8, s: 0, id: held, key: 'kit', name: KIT[held] });
@@ -4164,10 +4166,10 @@ function allActs(by) {
   }
   return L.sort((a, b) => a.pri - b.pri || a.s - b.s);
 }
-const actPic = c => c && c.k === 'put' ? 'place' : !c && handKind() === 'tool' ? 'dig' : !c || c.k === 'foe' || c.k === 'bomb' ? 'attack' : c.k === 'dig' ? c.row === 'easy' ? 'interact' : 'dig' : c.k === 'eat' || c.k === 'drink' ? 'eat' : 'interact';
+const actPic = c => c && c.k === 'put' ? 'place' : c && c.knock ? 'dig' : !c && handKind() === 'tool' ? 'dig' : !c || c.k === 'foe' || c.k === 'bomb' ? 'attack' : c.k === 'dig' ? c.row === 'easy' ? 'interact' : 'dig' : c.k === 'eat' || c.k === 'drink' ? 'eat' : 'interact';
 function showAct(c) { /* the picture on the big button follows what it would do */
-  const pic = actPic(c), held = heldNow(), tool = !c ? held && kindOf(held) === 'tool' ? held : wpnOut() : c.k === 'eat' || c.k === 'put' || c.k === 'drink' || c.k === 'kit' ? c.id : pic === 'dig' && c.x != null ? toolFor(get(c.x, c.y), held) : c.k === 'foe' ? held && kindOf(held) === 'tool' ? held : equip.weapon : c.cook || (c.k === 'held' ? held : 0), b = pic === 'dig' && !(TOOLS[tool] || tool === I_LASERDRILL) ? 0 : tool || 0, sig = pic + b + (c ? c.name : ''); if (sig === ACT.sig) return; ACT.sig = sig; const el = document.getElementById('tAct');
-  for (const q of [el, document.getElementById('deskAct')]) { q.dataset.k = pic; const im = q.querySelector('.act-b'); im.hidden = !b; if (b) im.src = icon(b); } el.setAttribute('aria-label', (pic === 'dig' ? '挖' : '') + (c ? c.name : '揮一下'));
+  const pic = actPic(c), held = heldNow(), tool = c && c.knock ? held : !c ? held && kindOf(held) === 'tool' ? held : wpnOut() : c.k === 'eat' || c.k === 'put' || c.k === 'drink' || c.k === 'kit' ? c.id : pic === 'dig' && c.x != null ? toolFor(get(c.x, c.y), held) : c.k === 'foe' ? held && kindOf(held) === 'tool' ? held : equip.weapon : c.cook || (c.k === 'held' ? held : 0), b = pic === 'dig' && !(TOOLS[tool] || tool === I_HAMMER || tool === I_LASERDRILL) ? 0 : tool || 0, sig = pic + b + (c ? c.name : ''); if (sig === ACT.sig) return; ACT.sig = sig; const el = document.getElementById('tAct');
+  for (const q of [el, document.getElementById('deskAct')]) { q.dataset.k = pic; const im = q.querySelector('.act-b'); im.hidden = !b; if (b) im.src = icon(b); } el.setAttribute('aria-label', (pic === 'dig' && !(c && c.knock) ? '挖' : '') + (c ? c.name : '揮一下'));
 }
 function refreshActs(by) {
   let L = calm(findActs(by)); const gs = G.step; if (gs) { if (gs.only) L = L.filter(c => c.k === 'put' || gs.only(c)); const a = G.at, hit = c => gs.first && gs.first(c) || a && !a.via && c.x === a.x && c.y === a.y && c.pri < 7.3; if (gs.first || a) { const q = L.find(hit); if (q && L[0].k !== 'foe') { q.pri = .5; L.sort((a, b) => a.pri - b.pri || a.s - b.s); } } } /* the thing the guide points at comes first */ const old = ACT.cur, best = L[0] || null, keep = old && L.find(c => c.key === old.key); ACT.list = L;
@@ -4225,7 +4227,7 @@ function ctxTick(dt) { clk += dt; G.flash = Math.max(0, G.flash - dt); /* once a
   ACT.t -= dt; const P = ACT.press; if (ACT.t <= 0) { ACT.t = .1; refreshActs(P && P.by || (touchNow() ? null : 'key')); if (!P || P.mode !== 'pick') showAct(P && P.dig || P && P.k === 'swing' ? P.dig : ACT.cur); putGhost(); eatButton(); foeHint(); }
   while (ACT.run.length) doAct(ACT.run.shift());
   if (P && P.mode === 'hold') {
-    if (P.k === 'foe' || P.k === 'swing') { if (clk >= P.next) { P.next = clk + .42; const c = ACT.list.find(q => q.k === 'foe'); if (c || P.k === 'swing') { const d = P.k === 'swing' && !P.only && !c && kindOf(heldNow()) !== 'weapon' && ACT.list.find(q => q.k === 'dig' && !q.hard && q.pri < 6.05); if (d) { P.k = 'dig'; P.c = P.dig = d; P.row = d.row; P.y = d.y; player.atkT = 0; } else touchAttack(c); } } }
+    if (P.k === 'foe' || P.k === 'swing') { if (clk >= P.next) { P.next = clk + .42; const c = ACT.list.find(q => q.k === 'foe'); if (c || P.k === 'swing') { const d = P.k === 'swing' && !P.only && !c && heldNow() !== I_HAMMER && kindOf(heldNow()) !== 'weapon' && ACT.list.find(q => q.k === 'dig' && !q.hard && q.pri < 6.05); if (d) { P.k = 'dig'; P.c = P.dig = d; P.row = d.row; P.y = d.y; player.atkT = 0; } else touchAttack(c); } } }
     else if (P.k === 'use' && clk - P.t > .45 && !P.tried) { P.tried = true; const d = takeCell(P.c); if (d) { P.k = 'dig'; P.c = P.dig = d; P.row = 'frail'; P.y = d.y; } }
     else if (P.k === 'held' && clk >= P.next) { P.next = clk + .32; const c = ACT.list.find(q => q.k === 'held'); if (c) { P.n++; doAct(c); } }
     else if (P.k === 'dig') {
@@ -4253,7 +4255,8 @@ function putCell() {
   if (c) return { x: c[0], y: c[1], ok: inDigReach(...c) && free(...c), set: true };
   if (G.step === S_HOME && isSolid(id)) { const q = shelterCells().find(q => !shut(...q) && inDigReach(...q) && canPlaceQuiet(id, ...q)); if (q) return { x: q[0], y: q[1], ok: true }; } /* the next gap in your shelter */
   if (G.step === S_DIG && guide.hole && inDigReach(...guide.hole) && canPlaceQuiet(id, ...guide.hole)) return { x: guide.hole[0], y: guide.hole[1], ok: true }; /* back into the hole you dug, never in your way */
-  const L = []; if (isSolid(id) && free(fx, feet + 1) && free(fx, feet)) for (let i = 0; i < 4; i++) L.push([fx + f * i, feet + 1]); /* a gap in the floor: bridge it */
+  const L = []; if (WALLS[id]) for (let i = 0; i < 4; i++) for (let j = 0; j < 5; j++) L.push([ux + f * i, feet - j]); /* a wall behind: from where you stand, up and then on */
+  if (isSolid(id) && free(fx, feet + 1) && free(fx, feet)) for (let i = 0; i < 4; i++) L.push([fx + f * i, feet + 1]); /* a gap in the floor: bridge it */
   if (id === LADDER && !free(fx, feet) && get(fx, feet) !== LADDER) for (let j = 0; j < 5; j++) if (isSolid(get(ux - 1, feet - j)) || isSolid(get(ux + 1, feet - j))) L.push([ux, feet - j]); /* against a wall, or down in a hole: right where you are, and on up to the rim */
   for (let i = 0; i < 3; i++) for (let j = 0; j < 5; j++) L.push([fx + f * i, feet - j]);
   if (!isSolid(id) || STANDS().has(id)) for (let i = 0; i < 2; i++) for (let j = 1; j < 3; j++) if (free(fx + f * i, feet + j - 1)) L.push([fx + f * i, feet + j]); /* at the edge of a step: down on the lower ground in front */
@@ -4291,6 +4294,7 @@ function tapDown(id, x, y) {
   else if (roastOf(held) && fireAtPoint(wx, wy)) c = { k: 'held', cook: roastOf(held).out[0], key: 'cook', name: '烤' + NAMES[held], x: Math.floor(wx), y: Math.floor(wy) };
   else if (held && (FOOD[held] || POTIONS[held]) && wx > p.x - .55 && wx < p.x + p.w + .55 && wy > p.y - 1.1 && wy < p.y + p.h + .25) c = { k: POTIONS[held] ? 'drink' : 'eat', id: held, key: 'eat', name: (POTIONS[held] ? POTIONS[held].wrap ? '用' : '喝' : '吃') + NAMES[held], x: Math.floor(wx), y: Math.floor(wy) };
   else if (held === I_TORCHOFF && fireAct() && onOpenFire(wx, wy)) c = fireAct();
+  else if (held === I_HAMMER && canKnock(Math.floor(wx), Math.floor(wy))) c = { k: 'held', knock: 1, key: 'knock', x: Math.floor(wx), y: Math.floor(wy), name: '敲下背景牆' };
   else { c = tapPick(wx, wy); if (held && placeable(held) && held !== SAPLING && (at === A || at === WATER) && !(c && (c.mob || c.k === 'use' || isEasy(get(c.x, c.y))))) { c = null; lay = true; }
     else if (held && placeable(held) && held !== SAPLING && c && c.k === 'dig' && isSolid(at) && wy - Math.floor(wy) < .3 && inDigReach(Math.floor(wx), Math.floor(wy) - 1) && (q => q === A || q === WATER)(get(Math.floor(wx), Math.floor(wy) - 1)) && canPlaceQuiet(held, Math.floor(wx), Math.floor(wy) - 1)) { c = null; lay = true; }
     if (held && !lay && c && c.k === 'dig' && (held === I_HOE || held === I_CAN || held === I_FERT || SEED_CROP[held] || held === SAPLING)) c.k = 'held'; else if (held === I_CAN && at === WATER) c = { k: 'held', x: Math.floor(wx), y: Math.floor(wy), key: 'w', name: '裝水' }; }
@@ -4301,11 +4305,12 @@ function layCell() { const wx = camX + TAP.x / T, wy = camY + TAP.y / T, x = Mat
   const ok = (a, b) => inDigReach(a, b) && canPlaceQuiet(id, a, b); if (ok(x, y)) return { x, y, ok: true }; if (!inDigReach(x, y)) return { x, y, ok: false, far: true };
   let best = null, bd = .8; if (get(x, y) === A || get(x, y) === WATER) for (let b = y - 1; b <= y + 1; b++) for (let a = x - 1; a <= x + 1; a++) { const d = Math.hypot(a + .5 - wx, b + .5 - wy); if (d < bd && ok(a, b)) { bd = d; best = { x: a, y: b, ok: true }; } } return best || { x, y, ok: false }; }
 function tapMove(x, y) { if (!TAP) return; TAP.x = x; TAP.y = y; const d = Math.hypot(x - TAP.x0, y - TAP.y0); TAP.off = d > T * 1.2; if (TAP.lay && d > T * .7) TAP.go = true; }
-function tapUp(cancel) { const q = TAP; if (!q) return; if (!cancel) { if (q.lay) { if (!q.n) ACT.lay1 = layCell(); } else if (!q.off) { if (q.c) { if (q.far) farToast(); else ACT.run.push(q.c); } else ACT.air = [camX + q.x / T, camY + q.y / T]; } } TAP = null; }
+function tapUp(cancel) { const q = TAP; if (!q) return; if (q.n && q.c && q.c.knock) { TAP = null; return; } if (!cancel) { if (q.lay) { if (!q.n) ACT.lay1 = layCell(); } else if (!q.off) { if (q.c) { if (q.far) farToast(); else ACT.run.push(q.c); } else ACT.air = [camX + q.x / T, camY + q.y / T]; } } TAP = null; }
 function tapTick(dt) {
   if (ACT.lay1) { const c = ACT.lay1, id = heldNow(); ACT.lay1 = null; if (c.ok && id) { faceTo(c.x + .5); placeHeld(id, c.x, c.y); } else if (c.far) farToast(); else if (id && STANDS().has(I2W[id] || id)) touchHint(NAMES[id] + '要放在地上'); }
   if (ACT.air) { const [x, y] = ACT.air; ACT.air = null; guide.flags.swung = 1; faceTo(x); if (isBow(equip.weapon)) shootArrow(x, y, equip.weapon); else touchAttack(null); }
   if (TAP && TAP.c && TAP.c.k === 'use' && !TAP.off && !TAP.far && clk - TAP.t > .45 && !TAP.tried) { TAP.tried = true; const d = takeCell(TAP.c); if (d) { TAP = null; ACT.run.push(d); } }
+  if (TAP && TAP.c && TAP.c.knock) { TAP.cd = (TAP.cd || 0) - dt; if ((clk - TAP.t > .35 || Math.hypot(TAP.x - TAP.x0, TAP.y - TAP.y0) > T * .7) && TAP.cd <= 0 && heldNow() === I_HAMMER) { const x = Math.floor(camX + TAP.x / T), y = Math.floor(camY + TAP.y / T); if (inDigReach(x, y) && knockWall(x, y)) { TAP.n++; TAP.cd = .2; } } }
   if (TAP && TAP.lay) { TAP.cd = (TAP.cd || 0) - dt; if (clk - TAP.t > .35) TAP.go = true; if (TAP.go && TAP.cd <= 0) { const c = layCell(), id = heldNow(); if (c && c.ok && id) { const had = inv[id]; placeHeld(id, c.x, c.y); if (inv[id] !== had) { TAP.n++; TAP.cd = .1; } } } }
 }
 /* two fingers: make the picture bigger or smaller */
@@ -4515,7 +4520,8 @@ function netEdit(x, y, id) {
   net.presT = 0; // send soon
 }
 function applyRemoteEdit(x, y, id) {
-  if (!Number.isInteger(x) || !Number.isInteger(y) || x < 1 || x >= W - 1 || y < YMIN + 1 || y >= H - 1 || !Number.isInteger(id) || !BL[id]) return;
+  if (!Number.isInteger(x) || !Number.isInteger(y) || x < 1 || x >= W - 1 || y < YMIN + 1 || y >= H - 1 || !Number.isInteger(id)) return;
+  if (id >= 1000 && id <= 1255 && (id === 1000 || bgTex[id - 1000])) { bg[idx(x, y)] = id - 1000; return; } if (!BL[id]) return;
   const old = get(x, y); if (old === id) return;
   if (id === A && old === LOG && get(x, y - 1) === LOG) { setBlock(x, y, A); fellTree(x, y, true); }
   else { setBlock(x, y, id); if (id === A && get(x, y - 1) === CACTUS) fellCactus(x, y - 1, true); }
@@ -4968,6 +4974,7 @@ function breakBlock(x, y, crumbled) { /* crumbled: rock beaten to bits by hand, 
   if (get(x, y - 1) === CACTUS && !cactusHeld(x, y - 1)) fellCactus(x, y - 1);
   if ((get(x, y - 1) === FLOWER && id !== FLOWER) || get(x, y - 1) === FESTEGG) breakBlock(x, y - 1);
   if (get(x, y - 1) === SAPLING) breakBlock(x, y - 1);
+  looseWalls(x, y);
 }
 // cutting a trunk makes everything above it topple over as one piece
 let falling = [];
@@ -5071,14 +5078,15 @@ const givesWay = (id, v, y) => isSolid(id) && (v === FLOWER || v === MUSHROOM &&
 function canPlace(id, x, y) {
   if (x < 0 || x >= W || y < YMIN || y >= H) return false;
   if (planet === 'trade') { if (toolWarnT <= 0) { toolWarnT = 1.5; toast('這是商人的島，不能在這裡蓋東西'); } return false; }
+  if (WALLS[id]) { const has = wallId(x, y); if (has && !isOpaque(get(x, y)) && toolWarnT <= 0) { toolWarnT = 1.5; toast('這裡已經有背景牆，先用槌子敲掉'); } return !has && !isOpaque(get(x, y)) && wallHolds(x, y); }
   const cur = get(x, y); if (cur !== A && cur !== WATER && !givesWay(id, cur, y)) return false;
   if (isSolid(id) && (overlaps(player, x, y) || mobs.some(m => overlaps(m, x, y)))) return false;
   if (id === FLOWER) { const below = get(x, y + 1); return below === GRASS || below === DIRT; }
   if (id === CACTUS) { const ok = cactusHeld(x, y); if (!ok && toolWarnT <= 0) { toolWarnT = 1.5; toast('仙人掌要放在地上'); } return ok; }
-  if (id === LADDER) { const ok = isSolid(get(x, y + 1)) || get(x, y + 1) === LADDER || get(x, y - 1) === LADDER || isSolid(get(x - 1, y)) || isSolid(get(x + 1, y)) || bg[idx(x, y)] > 0 || era < 2 && isSolid(get(x, y - 1)); if (!ok && toolWarnT <= 0) { toolWarnT = 1.5; toast(NAMES[LADDER] + '要靠著牆、站在地上，或接在別的' + NAMES[LADDER] + '上，不能懸空'); } return ok; } // ladders need something to lean on
+  if (id === LADDER) { const ok = isSolid(get(x, y + 1)) || get(x, y + 1) === LADDER || get(x, y - 1) === LADDER || isSolid(get(x - 1, y)) || isSolid(get(x + 1, y)) || wallId(x, y) > 0 || era < 2 && isSolid(get(x, y - 1)); if (!ok && toolWarnT <= 0) { toolWarnT = 1.5; toast(NAMES[LADDER] + '要靠著牆、站在地上，或接在別的' + NAMES[LADDER] + '上，不能懸空'); } return ok; } // ladders need something to lean on
   if (STANDS().has(I2W[id] || id)) { const ok = holdsUp(get(x, y + 1)); if (!ok && toolWarnT <= 0) { toolWarnT = 1.5; toast(NAMES[id] + '要放在地上'); } return ok; }
   const n = [get(x-1,y), get(x+1,y), get(x,y-1), get(x,y+1)];
-  return era === SPACE || n.some(v => v !== A && v !== WATER) || bg[idx(x, y)] > 0;
+  return era === SPACE || n.some(v => v !== A && v !== WATER) || wallId(x, y) > 0;
 }
 
 // ---------- falling sand and flowing water ----------
@@ -7869,6 +7877,7 @@ function useHeld(id, tx, ty, inReach) { // left click with something in hand: 1 
   if (id === I_ROCKET) { toast('火箭要穿在背上：打開裝備 U 放進背部格，或在快捷欄點兩下，之後按住跳就能飛'); mouse.l = false; return 1; }
   if (id === I_TORCHOFF) return 0; /* torches are lit with the interact button (right click on a computer) */
   if (!inReach) return 0;
+  if (id === I_HAMMER) { if (isSolid(get(tx, ty)) && !canKnock(tx, ty)) return 0; knockWall(tx, ty); placeCD = .25; return 2; }
   if (id === I_HOE) return hoeAt(tx, ty) ? (placeCD = .25, 1) : 0;
   if (id === I_CAN) { useCan(tx, ty); placeCD = .3; return 1; }
   if (id === I_FERT) { useFert(tx, ty); placeCD = .4; return 1; }
@@ -7878,6 +7887,7 @@ function useHeld(id, tx, ty, inReach) { // left click with something in hand: 1 
 }
 function placeHeld(id, tx, ty) { // right click with a block in hand on an empty spot: put it there (hold to place a row)
   if (!id || !(inv[id] > 0) || !placeable(id)) return false;
+  if (WALLS[id]) { placeCD = .2; hangWall(id, tx, ty); return true; }
   const was = get(tx, ty); if (!(was === A || was === WATER || givesWay(id, was, ty))) return false;
   if ((id === TORCH || id === LANTERN || id === CAMPFIRE) && get(tx, ty) === WATER) { toast(`${NAMES[id]}碰到水會熄滅，不能放在水裡，星星燈可以`); placeCD = .8; return 1; }
   placeCD = .2;
@@ -9781,7 +9791,7 @@ let look = { g: 0, hair: 0, face: 0, body: 1, color: 0, name: '' };
 const HERO_NAMES = ['阿芽', '小苗', '豆豆', '嫩嫩', '芽寶', '小葉', '綠綠', '苗苗', '小種子', '芽仔', '小嫩芽', '圓圓'];
 const heroName = () => look.name || '小芽';
 const SHOW_FACE = false; // face features (eyes, nose, blush, mouth) are hidden for now
-let toolTexSet = null; const isToolTex = t => { if (!toolTexSet) toolTexSet = new Set([...Object.keys(TOOLS).map(Number), I_HOE].map(texFor)); return toolTexSet.has(t); };
+let toolTexSet = null; const isToolTex = t => { if (!toolTexSet) toolTexSet = new Set([...Object.keys(TOOLS).map(Number), I_HOE, I_HAMMER].map(texFor)); return toolTexSet.has(t); };
 function swingArm(sw) { /* one stroke: draw back slowly, bring it down fast, ease back; the angle of the arm, and how far the body leans */
   const k = ((sw / 6.2832) % 1 + 1) % 1, e = t => t * t * (3 - 2 * t);
   if (k < .42) { const t = e(k / .42); return [lerp(-1, -2.75, t), -.1 * t]; } if (k < .6) { const t = (k - .42) / .18; return [lerp(-2.75, -.3, t * t), lerp(-.1, .16, t)]; } const t = e((k - .6) / .4); return [lerp(-.3, -1, t), .16 * (1 - t)];
@@ -11978,6 +11988,38 @@ const PLATE = 134, TIMER = 136, NOTEBOX = 133, GREENHOUSE = 143, TRAP = 111, SPI
   R(314, 1, 5, [[ALLOY, 4], [ELAMP, 2], [WIRE, 4]]); R(315, 2, 5, [[GLASS, 6], [ALLOY, 2]]); R(I_OXY, 1, 5, [[ALLOY, 2], [GLASS, 2]]); R(I_RATION, 1, 5, [[I_BREAD, 1], [I_STEAK, 1], [GLASS, 1]]); R(316, 1, 5, [[GLASS, 2], [I_SILVER, 1], [PLANK, 2]]); R(I_ROVER, 1, 5, [[ALLOY, 6], [I_ENERGY, 1]]); R(I_COMPASS, 1, 5, [[I_STARDUST, 1], [I_COPPER, 1]]); R(317, 1, 5, [[I_MOONGEM, 1], [GLASS, 1]]);
   for (const id of [290, I_BOWL, I_STRAW, I_BAND]) HAND.add(id); for (const w of [110, 112, WELL, FGATE, 116, MILL, JAR, POT, 122, 123, BOARD, BELL, PORTCUL, 129, NOTEBOX, FOUNTAIN, FRAME, BLUETAB, SCOPE]) USE_BLOCKS().add(w); for (const id of [I_HOOK, I_HORN, I_RAM, I_CAM, I_FWORK, I_ROVER, I_COMPASS]) USE_KIND().add(id);
 }
+/* back walls: thin panels for the layer behind. Only the hammer takes a wall down, whatever put it there */
+const I_HAMMER = 340, WALLS = { 341: [PLANK, '木板背景牆', 0], 342: [STONE, '石頭背景牆', 0], 343: [DIRT, '泥土背景牆', 0], 344: [SAND, '沙子背景牆', 0], 345: [BRICK, '磚塊背景牆', 2] }, DARKWALL = 255; /* DARKWALL: bare darkness where a wall deep down was knocked out */
+const WALL_ITEM = { [MOSSY]: 342, [SANDSTONE]: 344 };
+bgTex[BRICK] = special(g => { g.drawImage(texFor(BRICK), 0, 0, S, S); g.fillStyle = 'rgba(20,10,14,.5)'; g.fillRect(0, 0, S, S); });
+bgTex[DARKWALL] = special(g => { g.fillStyle = '#0b0812'; g.fillRect(0, 0, S, S); });
+NAMES[I_HAMMER] = '槌子'; CAT_OF[I_HAMMER] = '工具與武器'; ITEM_ERA[I_HAMMER] = 0; ORDER.push(I_HAMMER); USE_KIND().add(I_HAMMER);
+itemTex[I_HAMMER] = special(g => { /* a stone head across a round wooden handle */
+  g.lineCap = 'round'; g.strokeStyle = '#5a3a20'; g.lineWidth = 7.5; g.beginPath(); g.moveTo(19, 19); g.lineTo(54, 54); g.stroke(); g.strokeStyle = '#a8743f'; g.lineWidth = 5; g.stroke(); g.strokeStyle = 'rgba(240,200,150,.6)'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(21, 18.6); g.lineTo(54, 51.6); g.stroke();
+  g.save(); g.translate(20, 20); g.rotate(-Math.PI / 4); const c = g.createLinearGradient(0, -9, 0, 9); c.addColorStop(0, '#d3d8e0'); c.addColorStop(.45, '#9aa1ad'); c.addColorStop(1, '#5d6470'); g.fillStyle = c; g.strokeStyle = 'rgba(40,44,56,.75)'; g.lineWidth = 1.3; g.beginPath(); g.roundRect(-18, -9, 36, 18, 3.5); g.fill(); g.stroke(); g.fillStyle = 'rgba(40,44,56,.28)'; g.fillRect(-12, -8.4, 2, 16.8); g.fillRect(10, -8.4, 2, 16.8); g.strokeStyle = '#d9b878'; g.lineWidth = 2; g.beginPath(); g.moveTo(-5, -9); g.lineTo(5, 9); g.moveTo(5, -9); g.lineTo(-5, 9); g.stroke(); g.restore(); });
+for (const k in WALLS) { const id = +k, [m, name, e] = WALLS[k]; NAMES[id] = name; CAT_OF[id] = '建築'; ITEM_ERA[id] = e; ORDER.push(id); PUTTABLE.add(id); WALL_ITEM[m] = id;
+  itemTex[id] = special(g => { g.drawImage(texFor(m), 0, 0, S, S); g.fillStyle = 'rgba(20,12,20,.32)'; g.fillRect(0, 0, S, S); });
+  ICON3.set(id, g => { const f = 62, d = 5, x = 4, y = 14, t = itemTex[id]; /* one thin panel */
+    g.drawImage(t, x, y, f, f); g.fillStyle = 'rgba(255,240,214,.5)'; g.strokeStyle = 'rgba(40,24,20,.55)'; g.lineWidth = 1.2;
+    const top = new Path2D(`M${x} ${y}l${d} ${-d}h${f}l${-d} ${d}z`), side = new Path2D(`M${x + f} ${y}l${d} ${-d}v${f}l${-d} ${d}z`); g.save(); g.clip(top); g.drawImage(texFor(m), x, y - d, f + d, f); g.fillRect(x, y - d, f + d, d); g.restore(); g.save(); g.clip(side); g.drawImage(texFor(m), x + f - 20, y - d, f, f + d); g.fillStyle = 'rgba(16,9,22,.45)'; g.fillRect(x + f, y - d, d, f + d); g.restore(); g.stroke(top); g.stroke(side); g.strokeRect(x, y, f, f); }); }
+const wallId = (x, y) => { if (x < 0 || x >= W || y < YMIN || y >= H) return 0; const v = bg[idx(x, y)]; return v === DARKWALL ? 0 : v; };
+const wallShown = (x, y) => { const v = wallId(x, y); return v && bgTex[v] && !isOpaque(get(x, y)) ? v : 0; };
+const canKnock = (x, y) => { const v = wallShown(x, y); return !!v && v !== ALLOY && planet !== 'trade'; };
+function setWall(x, y, m) { if (!m && planet === 'earth' && y > SEA + 1) m = DARKWALL; bg[idx(x, y)] = m; if (planet === 'moon') prog.moonWalls = 1; if (netRec && net.ready) netEdit(x, y, 1000 + m); }
+function wallHolds(x, y) { const N = [[1, 0], [-1, 0], [0, 1], [0, -1]]; return N.some(([a, b]) => { const v = get(x + a, y + b); return isSolid(v) && !TREEISH(v) || wallId(x + a, y + b) > 0; }); }
+function looseWalls(x, y) { /* walls that nothing holds any more come down */
+  const done = new Set(), N = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  for (const [sx, sy] of [[x, y], ...N.map(([a, b]) => [x + a, y + b])]) { if (!wallId(sx, sy) || done.has(idx(sx, sy))) continue; const q = [[sx, sy]], mine = new Set([idx(sx, sy)]); let held = false;
+    for (let i = 0; i < q.length && !held; i++) { const [cx, cy] = q[i]; if (q.length > 500) held = true; const own = get(cx, cy); if (isSolid(own) && !TREEISH(own)) held = true;
+      for (const [a, b] of N) { const nx = cx + a, ny = cy + b, v = get(nx, ny); if (isSolid(v) && !TREEISH(v)) { held = true; break; } if (!wallId(nx, ny) || mine.has(idx(nx, ny))) continue; if (done.has(idx(nx, ny))) { held = true; break; } /* joined to a part that is held */ mine.add(idx(nx, ny)); q.push([nx, ny]); } }
+    for (const k of mine) done.add(k);
+    if (!held) for (const [cx, cy] of q) { const it = WALL_ITEM[wallId(cx, cy)]; setWall(cx, cy, 0); if (it) dropLoot(it, 1, cx + .5, cy + .45); burst(cx + .5, cy + .5, '#8a7a6a', 3); } }
+}
+function hangWall(id, x, y) { const m = WALLS[id][0]; if (!canPlace(id, x, y)) { placeCD = .3; return; } setWall(x, y, m); takeItem(id, 1); sfx('place', m); burst(x + .5, y + .5, BL[m].color, 4, 'sparkle'); }
+function knockWall(x, y) {
+  if (!canKnock(x, y)) return false; const m = wallId(x, y); faceTo(x + .5); player.atkT = .3; setWall(x, y, 0); sfxAt(x + .5, y + .5, 'break', m); burst(x + .5, y + .5, (BL[m] || BL[STONE]).color, 8);
+  const l = dropLoot(WALL_ITEM[m] || 342, 1, x + .5, y + .45, false, .3); if (l) l.mine = true; looseWalls(x, y); return true;
+}
 const LANDSCAPE = new Set([GRASS, DIRT, SAND, STONE, COAL, COPPER, SILVER, GOLD, GEM, SWAMPGRASS, SNOWGRASS, SANDSTONE, MOONROCK, STARORE, MOONGEMORE, LEAF, NEEDLE, ICE]); /* the land itself: the ram only breaks what somebody built */
 const KIT = { [I_HOOK]: '甩出抓鉤', [I_HORN]: '吹號角', [I_RAM]: '撞牆', [I_CAM]: '拍照', [I_FWORK]: '放煙火', [I_ROVER]: '坐上月球車', [I_COMPASS]: '看羅盤' };
 /* ----- what they look like: wood, stone and clay parts with real thickness ----- */
@@ -12180,6 +12222,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) save(
 window.addEventListener('pagehide', save);
 document.getElementById('b3d').onclick = () => setDepth(!D3.level); showDepthBtn();
 RECIPES.push({ in: [[LEAF, 3]], out: [LADDER, 3], to: 1 }); /* vines to climb, until there are wooden ladders; new recipes go at the very end */
+RECIPES.push({ in: [[STONE, 3], [PLANK, 1]], out: [I_HAMMER, 1] }, ...Object.keys(WALLS).map(k => ({ in: [[WALLS[k][0], 1]], out: [+k, 4], ...(WALLS[k][2] ? { era: WALLS[k][2] } : {}) })));
 requestAnimationFrame(frame);
 })();
 </script>

@@ -1606,7 +1606,7 @@ const PICK_NEED = { [STONE]: 1, [COAL]: 1, [MOONROCK]: 1, [SANDSTONE]: 1, [MOSSY
 const TOOL_SPEED = [1, 1.6, 2.2, 3, 3.8, 4.6], DRILL = () => null; // no automatic drill: only the laser drill digs faster than your tools
 const bestTool = kind => { let t = 0; for (let i = 5; i >= 1; i--) if (inv[toolId(kind, i)] > 0) { t = i; break; } return t; };
 const tierName = t => t >= 1 && t <= 5 ? TOOL_TIERS[t - 1].name + '鎬' : t === 6 ? '電鑽' : '雷射鑽';
-const BARE_DIG = { shovel: .525, axe: .576, pick: .55 }, BARE_ROCK = new Set([STONE, SANDSTONE, MOSSY]), /* seconds by hand and with a wooden tool: earth 1.2 / 0.4, a log 2.5 / 0.9, stone 3.5 / 1.2; ore always wants a pickaxe */ TOOL_CALL = { pick: '鎬', axe: '斧頭', shovel: '鏟子' };
+const BARE_DIG = { shovel: .35, axe: .576, pick: .55 }, WRONG_DIG = { shovel: .2, axe: .3, pick: .3 }, BARE_ROCK = new Set([STONE, SANDSTONE, MOSSY]), /* seconds by hand, with the wrong tool or a weapon, and with the right wooden tool: earth 1.8 / 3.2 / 0.4, a log 2.5 / 4.8 / 0.9, stone 3.5 / 6.4 / 1.2; ore always wants a pickaxe */ TOOL_CALL = { pick: '鎬', axe: '斧頭', shovel: '鏟子' };
 function mineInfo(id, held) {
   if (planet === 'trade') return { ok: false, need: 0, theirs: true };
   if (id === 97) { const ht = TOOLS[held]; return ht && ht.kind === 'pick' && ht.tier >= 5 && inv[held] > 0 ? { ok: true, speed: TOOL_SPEED[ht.tier], tex: texFor(held), tool: held } : { ok: false, need: 5 }; } /* crystal clusters: only a gold pickaxe cuts them */
@@ -1616,7 +1616,7 @@ function mineInfo(id, held) {
   const tier = kind && ht && ht.kind === kind && inv[held] > 0 ? ht.tier : 0, need = PICK_NEED[id] || 0;
   const pickTier = Math.max(kind === 'pick' ? tier : 0, drill ? drill.tier : 0);
   if (need > pickTier && !BARE_ROCK.has(id)) return { ok: false, need };
-  let speed = !kind ? 1 : tier ? ht.sp || TOOL_SPEED[tier] : BARE_DIG[kind], tex = tier ? texFor(held) : null;
+  let speed = !kind ? 1 : tier ? ht.sp || TOOL_SPEED[tier] : (held && DUR[held] && inv[held] > 0 ? WRONG_DIG : BARE_DIG)[kind], tex = tier ? texFor(held) : null;
   if (drill && drill.speed > speed) { speed = drill.speed; tex = null; }
   return { ok: true, speed, tex, tool: tex ? held : 0, slow: kind && !tier && !(drill && speed === drill.speed) ? kind : null }; // drills never wear out
 }
@@ -4180,7 +4180,7 @@ function doAct(c) { /* carry out one choice */
   else if (c.k === 'kit') useKit(c.id);
   else if (c.k === 'bomb') { mouse.x = (player.x + player.w / 2 + player.face * 5 - camX) * T; mouse.y = (player.y - camY) * T; throwBomb(); }
   else if (c.k === 'drink') { if (inv[c.id] > 0) drink(c.id); } else if (c.k === 'eat') { if (inv[c.id] > 0) eat(c.id); }
-  else if (c.k === 'dig') { faceTo(c.x + .5); ACT.auto = { x: c.x, y: c.y, id: get(c.x, c.y), end: clk + 14 }; tapDig = .12; hitDone = false; mining = null; }
+  else if (c.k === 'dig') { faceTo(c.x + .5); ACT.auto = { x: c.x, y: c.y, id: get(c.x, c.y), end: clk + 40 }; tapDig = .12; hitDone = false; mining = null; }
 }
 const inDigReach = (x, y) => Math.hypot(x + .5 - player.x - player.w / 2, y + .5 - player.y - player.h * .4) <= ERAS[era].reach + kindArm();
 let clk = 0;

@@ -29,7 +29,7 @@
   color-scheme:light;
 }
 [hidden]{display:none!important}
-html,body{height:100%}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}body:not(:has(#start:not(.loading))){background:#e9f6ee!important}html,body{height:100%}
 html{height:calc(100% + var(--tall,0px))}#game,#start,.modal,#evoFlash{bottom:calc(-1*var(--gap,0px))!important}
 body{background:#1a1630;color:var(--ink);font-family:var(--font);overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none;-webkit-tap-highlight-color:transparent}
 #game{position:fixed;inset:0}
@@ -154,8 +154,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .give-ask{position:fixed;left:50%;bottom:170px;transform:translateX(-50%);z-index:60;padding:12px 14px;border-radius:16px;border:2px solid rgba(140,105,60,.55);background:var(--kraft-light,#f4e6c8);box-shadow:0 6px 18px rgba(0,0,0,.25);font-size:14px;font-weight:700;max-width:min(92vw,420px);display:grid;gap:10px}
 .give-ask img{width:22px;height:22px;vertical-align:middle}.give-btns{display:flex;gap:8px;justify-content:flex-end}
 .ward{display:grid;grid-template-columns:140px minmax(0,1fr);gap:12px;align-items:start}
-#wardPrev{width:140px;height:170px;position:sticky;top:0}
-@media (max-width:560px){.ward{grid-template-columns:1fr}#wardPrev{margin:0 auto}}
+.gear-two{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 14px;align-items:start}.gear-me{--h:clamp(150px,calc(100dvh - 160px),260px);position:sticky;top:68px;border-radius:12px;border:2px solid rgba(140,105,60,.55);background:radial-gradient(ellipse 62% 50% at 50% 56%,rgba(255,250,226,.95),rgba(255,250,226,.25))}#wardPrev{display:block;height:var(--h);width:calc(var(--h)*14/17)}.gear-side{min-width:0}.gear-side .equip-row{margin-top:0;flex-wrap:nowrap;align-items:flex-start;gap:12px}.gear-side .eq-grid{grid-template-columns:repeat(3,56px);flex:none}.gear-side h3:first-of-type{margin-top:0}
+@media (max-width:560px){.gear-two{gap:0 10px}.gear-me{--h:150px}.gear-side .equip-row{flex-wrap:wrap}}
 .ward-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:6px;margin-bottom:6px}
 .ward-card{display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 3px;font-size:12px;line-height:1.2}
 .ward-card img{width:22px;height:22px}.ward-card small{font-size:10px;font-weight:600;opacity:.8}
@@ -256,7 +256,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .step .mystery{width:100%;max-width:64px;aspect-ratio:96/120;margin:0 auto;display:grid;place-items:center;font-size:30px;font-weight:800;color:rgba(110,80,45,.45);border:2px dashed rgba(140,105,60,.45);border-radius:12px;box-sizing:border-box}
 .step.locked b,.step.locked small{opacity:.5}
 .next-era{margin-top:8px;background:#fff;border:2px dashed #ffc2dc;border-radius:16px;padding:10px 12px}
-.next-era p{margin:0 0 8px;color:var(--ink)}
+.next-era p{margin:0 0 6px;color:var(--ink);font-size:13px;line-height:1.5}.next-era p>b:first-child{font-size:15px}
 #lookModal .card-panel{width:min(980px,100%)}.look-grid{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 18px;align-items:start}
 .look-stage{position:sticky;top:0;--w:min(27vw,calc((100dvh - 64px) * .66),340px);width:var(--w)}#lookPrev{display:block;width:var(--w);height:calc(var(--w) / .66);background:radial-gradient(ellipse 60% 48% at 50% 56%,rgba(255,250,226,.85),rgba(255,250,226,0))}
 .look-mini{position:absolute;left:calc(100% + 26px);bottom:8px;text-align:center;line-height:1.1}.look-mini canvas{display:block;width:81px;height:111px}.look-mini small{font-size:12px;color:var(--ink-soft)}
@@ -702,13 +702,15 @@ body.night :is(.ab,.topb){filter:brightness(.8) saturate(.92)}body.night .ab.on{
       <div id="repairBox"></div>
     </div>
     <div data-bagpane="裝備" hidden>
+      <div class="gear-two"><div class="gear-me"><canvas id="wardPrev" width="140" height="170" aria-label="穿搭預覽"></canvas></div><div class="gear-side">
       <div class="equip-row"><div class="eq-grid" id="equipSlots"></div><div class="eq-stats" id="equipStats"></div></div>
       <h3>箭矢</h3>
       <div id="arrowBox" class="vanity"></div>
       <h3>可以穿的裝備</h3>
       <div id="gearList" class="gear-list"></div>
       <h3>外觀</h3>
-      <div class="ward"><canvas id="wardPrev" width="140" height="170" aria-label="穿搭預覽"></canvas><div id="vanityBox"></div></div>
+      <div id="vanityBox"></div>
+      </div></div>
     </div>
   </div>
 </div>
@@ -6178,14 +6180,14 @@ function renderArrows() {
   box.appendChild(row);
 }
 function drawWardPrev(over) { // the whole look on a little figure; hovering a card tries it on
-  const cv2 = document.getElementById('wardPrev'); if (!cv2) return; const k = Math.max(2, Math.min(4, Math.ceil((window.devicePixelRatio || 1) * 1.5))); if (cv2.width !== 140 * k) { cv2.width = 140 * k; cv2.height = 170 * k; } // drawn sharp on any screen
+  const cv2 = document.getElementById('wardPrev'); if (!cv2) return; const k = Math.max(2, Math.min(5, Math.ceil((window.devicePixelRatio || 1) * (cv2.clientHeight || 170) / 170))); if (cv2.width !== 140 * k) { cv2.width = 140 * k; cv2.height = 170 * k; } // drawn sharp on any screen
   const g = cv2.getContext('2d'); g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, 140, 170); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
   const v = Object.assign({}, vanity); if (over) v[over.slot] = over.k;
   const st = k => OUTFIT_ID[k] && ownOutfit(k) ? k : null;
-  g.save(); g.translate(70, 162);
-  drawSprout(g, { era, face: 1, a: 0, squash: 0, inv: 0, now: performance.now() / 1000, held: null,
+  g.save(); g.translate(68, 160);
+  drawSprout(g, { era, face: 1, a: 0, squash: 0, inv: 0, now: performance.now() / 1000, held: equip.weapon ? texFor(equip.weapon) : null,
     gear: { head: v.head === 'gear' && equip.head && GEAR[equip.head].col, body: v.body === 'gear' && equip.body && GEAR[equip.body].col }, rocket: equip.back === I_ROCKET, shield: equip.shield,
-    style: { head: st(v.head), body: st(v.body), feet: st(v.feet) } }, figFit(92 / 36, 162), look);
+    style: { head: st(v.head), body: st(v.body), feet: st(v.feet) } }, figFit(3.9, 140), look);
   g.restore();
 }
 function renderVanity() { // the wardrobe: only what you own, small cards, and a figure showing the whole look
@@ -6219,7 +6221,7 @@ function renderBag() {
   renderGearList(); renderVanity(); renderArrows();
   { const box = document.getElementById('equipSlots'); fillGrid(box, 'equip', 0, 5); box.insertBefore(shoeSlot(), box.children[2] || null); }
   const def = playerDef();
-  document.getElementById('equipStats').innerHTML = `攻擊力 ${playerAtk(null)}　防禦力 ${def}<small>${def ? `有 ${Math.round(Math.min(.6, def * .06) * 100)}% 機率擋下攻擊${def >= 6 ? '，重擊少扣 1 顆心' : ''}` : '穿上防具可以減少受到的傷害'}</small>${equip.shield ? `<small>${NAMES[equip.shield]}：面對敵人時擋下攻擊，每 ${GEAR[equip.shield].wait} 秒一次</small>` : ''}<small>${shoeOn() ? `走 ${shoeOn().walk}　跑 ${shoeOn().run}　跳 ${shoeOn().jump} 格` : `走 ${BARE.walk}　跳 ${BARE.jump} 格　穿鞋才能跑`}</small><small>把裝備拖到格子上就能穿，點一下格子裡的裝備可以脫下。</small>`;
+  document.getElementById('equipStats').innerHTML = `攻擊力 ${playerAtk(null)}　防禦力 ${def}<small>${def ? `有 ${Math.round(Math.min(.6, def * .06) * 100)}% 機率擋下攻擊${def >= 6 ? '，重擊少扣 1 顆心' : ''}` : '穿上防具可以減少受到的傷害'}</small>${equip.shield ? `<small>${NAMES[equip.shield]}：面對敵人時擋下攻擊，每 ${GEAR[equip.shield].wait} 秒一次</small>` : ''}<small>${shoeOn() ? `走 ${shoeOn().walk}　跑 ${shoeOn().run}　跳 ${shoeOn().jump} 格` : `走 ${BARE.walk}　跳 ${BARE.jump} 格　穿鞋才能跑`}</small><small>把裝備拖到格子上就能穿，點一下格子裡的裝備可以脫下。</small>`;
   fillGrid(document.getElementById('bagHot'), 'bag', 0, QUICK); fillGrid(document.getElementById('bagMain'), 'bag', QUICK, bagShown());
   renderBagCraft(); renderRepair(); renderBagCap(); keepBagInfo(); markWant();
   if (!bagModal.hidden && bagTab === '背包') { const q = document.getElementById('bagTop'), h = bagModal.querySelector('.panel-head'), fix = getComputedStyle(h); q.classList.toggle('aim', pickAt() >= QUICK); q.style.top = fix.position === 'sticky' ? h.offsetHeight + (parseFloat(fix.top) || 0) - 1 + 'px' : ''; }

@@ -141,7 +141,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .bslot .n{position:absolute;right:3px;bottom:0;font-size:11px;font-weight:800;font-variant-numeric:tabular-nums;pointer-events:none}
 .hot-row .bslot{background:#fff4f9}
 .bslot.sel{border-color:var(--pink)}
-.drag-ghost{position:fixed;width:44px;height:44px;pointer-events:none;transform:translate(-50%,-50%);z-index:100;filter:drop-shadow(0 4px 6px rgba(0,0,0,.25))}
+.drag-ghost{position:fixed;width:44px;height:44px;pointer-events:none;transform:translate(-50%,-50%);z-index:100;filter:drop-shadow(0 4px 6px rgba(0,0,0,.25))}.drag-ghost.big{width:58px;height:58px}
 .vanity{display:grid;gap:8px;margin-bottom:12px}.vanity .vrow{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.vanity .vrow b{min-width:3em;font-size:14px}.vanity .opt{padding:4px 10px;font-size:13px}
 .recipe .ing.out{font-weight:900;font-size:14px;min-width:7.5em}
 .recipe .mats{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-left:12px;border-left:2px dashed rgba(140,105,60,.4)}
@@ -176,6 +176,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .pet-state.home{background:#f3e8fb;color:#7a4fa8}
 .bag-info{min-height:22px;font-size:13px;color:var(--ink-soft);font-weight:700;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .bag-info .btn{padding:3px 10px;font-size:12px}
+.bag-top{position:sticky;top:0;z-index:2;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:5px;margin:0 -6px 8px;padding:4px 6px 6px;background:#d3b886;border-radius:8px}.bag-top .bag-grid{display:contents}
+.bag-top .bag-info{grid-column:6/-1;flex-wrap:nowrap;gap:5px;min-width:0;padding-left:5px}.bag-top .bag-info span{flex:1 1 0;min-width:0;line-height:1.25;color:var(--ink);word-break:break-all}.bag-top .bag-info small{display:block;font-size:11px;color:var(--ink-soft)}.bag-top .bag-info .btn{flex:none;padding:3px 6px;font-size:13px;line-height:1.2}
+.bag-top.aim .bslot{border:3px solid #e07a2e;box-shadow:0 0 0 3px rgba(224,122,46,.28)}.bslot.over{border:3px solid #e07a2e!important;box-shadow:0 0 0 4px rgba(224,122,46,.45);transform:scale(1.06);z-index:1}.bslot.empty{touch-action:pan-y;cursor:default}
+@media (max-width:620px){.bag-top .bag-info{grid-column:1/-1;min-height:56px}}
 .bag-cap{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px;font-size:13px;font-weight:700}
 .bag-cap .bar{flex:1;min-width:120px;height:10px;border-radius:6px;background:rgba(90,60,30,.18);overflow:hidden}
 .bag-cap .bar i{display:block;height:100%;background:#7fae4a}
@@ -634,14 +638,14 @@ body.night :is(.ab,.topb){filter:brightness(.8) saturate(.92)}body.night .ab.on{
       <b>大按鈕</b><span>看手上拿什麼：拿武器是攻擊，拿工具是挖，拿方塊是放在半透明的位置，拿食物是吃，靠近人和箱子是互動。按住會一直做；放方塊時手指滑動可以換位置，搖桿往下推會墊在腳下</span>
       <b>箭頭</b><span>跳</span>
       <b>咬一口的蘋果</b><span>肚子很餓時才出現，按一下就吃</span>
-      <b>快捷欄</b><span>點一下拿在手上，再點一下換回武器；最前面的武器格也能換回武器，再點一下收起來。食物和武器快點兩下就能用。背包裡的方塊、工具和食物，點一下也會拿在手上</span>
+      <b>快捷欄</b><span>點一下拿在手上，再點一下換回武器；最前面的武器格也能換回武器，再點一下收起來。食物和武器快點兩下就能用。背包裡的東西，先點它，再點上面快捷欄的一格就放進去，也可以用拖的</span>
       <b>直接點畫面</b><span>也可以，點東西附近就會對準。滑開就取消；紅框表示太遠</span>
       <b>兩指開合</b><span>把畫面放大或縮小，按右上角的「還原大小」就變回來。按鈕大小、左右手等都在選單的「操作」</span>
     </div>
     <h3>更多小知識</h3>
     <div class="keys">
       <b>掉進坑裡</b><span>按住跳和左右方向爬上去，或按住下再放方塊，墊在腳下。還是出不來，就到選單按「脫困」</span>
-      <b>背包</b><span>有 45 格，每格放一種東西，最多 99 個。滿了以後東西會掉在地上，做「置物箱」就能多放 27 格，做「大背包」背包多 9 格</span>
+      <b>背包</b><span>有 45 格，每格放一種東西，最多 99 個，再多會自動放到下一個空格。全部滿了以後東西會掉在地上，做「置物箱」就能多放 27 格，做「大背包」背包多 9 格</span>
       <b>熔煉</b><span>在工作台用石頭 8 + 煤炭 1 做熔爐，用礦石 + 煤炭熔煉成金屬錠；粉晶原石要在工作台用沙子磨亮</span>
       <b>種田</b><span>種子種在草地或泥土上；種下後大約一天會成熟；用澆水壺澆水或下雨，會快兩倍多，翻成耕地也會快一點。堆肥箱放樹葉和泥土，一天後變成肥料，撒在作物上馬上長一階</span>
       <b>火</b><span>拿著火把對營火互動就會點燃，碰到水會熄。史萊姆、夜影、野狼、山豬和北極熊怕火把、燈籠和營火，其他動物也會避開火。營火會燒完，拿原木或木板加柴</span>
@@ -649,6 +653,7 @@ body.night :is(.ab,.topb){filter:brightness(.8) saturate(.92)}body.night .ab.on{
       <b>耐久</b><span>工具和武器用久了會壞，在物品的「修理」頁用材料修理</span>
       <b>弓</b><span>在裝備的武器欄裝上，點左鍵朝滑鼠方向射箭</span>
       <b>捕捉網</b><span>點兔子、小雞或史萊姆，抓來當寵物</span>
+      <b>烤東西</b><span>拿著生肉或生魚，對營火互動就會烤熟</span>
       <b>魚和螃蟹</b><span>用武器打，會得到生魚和生肉，烤過再吃。捕捉網也能抓魚</span>
       <b>馴服和騎乘</b><span>拿寵物點心餵野狼或山豬，餵兩次就變成寵物。帶著馬鞍對牠互動就能騎，按住下就會下來</span>
       <b data-era="3">盾牌</b><span data-era="3">裝在裝備的盾牌格，面對敵人就會自動擋。擋過一次要等一下才能再擋</span>
@@ -685,10 +690,9 @@ body.night :is(.ab,.topb){filter:brightness(.8) saturate(.92)}body.night .ab.on{
   <div class="card-panel">
     <div class="panel-head"><h2>物品</h2><button class="btn" data-close>關閉</button></div>
     <div data-bagpane="背包">
-      <div class="bag-cap" id="bagCap"></div>
-      <div class="bag-grid hot-row" id="bagHot"></div>
+      <div class="bag-top" id="bagTop"><div class="bag-grid hot-row" id="bagHot"></div><div class="bag-info" id="bagInfo"></div></div>
       <div class="bag-grid" id="bagMain"></div>
-      <div class="bag-info" id="bagInfo"></div>
+      <div class="bag-cap" id="bagCap"></div>
     </div>
     <div data-bagpane="隨手合成" hidden>
       <div id="bagCraft"></div>
@@ -1717,6 +1721,19 @@ function openFires() { /* fires that are drawn, not blocks: [middle, ground] */
   const k = leaderNow(), c = k === 'chief' && lead[LEADERS[k].camp]; if (c) out.push([c.x + 7.6, c.b]); return out;
 }
 const openFire = () => openFires().find(([x, b]) => Math.hypot(x - player.x - player.w / 2, b - .5 - player.y - player.h * .4) < 2.7), fireAct = () => { const f = openFire(); return f ? { k: 'fire', key: 'fire', name: '營火', x: f[0] - .5, y: f[1] - 1, pri: 1, s: 0 } : null; };
+/* roasting: hold something raw and use a burning fire. Only what needs nothing else: meat, fish, corn, an apple */
+const roastOf = id => id ? RECIPES.find(rc => rc.fire && !rc.hidden && rc.in.length === 1 && rc.in[0][0] === id && recipeNow(rc)) : null;
+function roastSpot() { /* the nearest burning fire within arm's reach */
+  const cx = player.x + player.w / 2, cy = player.y + player.h * .4; let best = null, bd = 2.7;
+  for (let y = Math.floor(cy - 3); y <= cy + 3; y++) for (let x = Math.floor(cx - 3); x <= cx + 3; x++) if (get(x, y) === CAMPFIRE) { const d = Math.hypot(x + .5 - cx, y + .5 - cy); if (d < bd) { bd = d; best = [x, y]; } }
+  if (!best) { const f = openFire(); if (f) best = [Math.floor(f[0]), f[1] - 1]; } return best;
+}
+function roastAct(held) { const rc = held !== I_APPLE && !learning() && roastOf(held), q = rc && inv[held] >= rc.in[0][1] && roastSpot(); return q ? { k: 'held', cook: rc.out[0], pri: 1, s: 0, key: 'cook', name: '烤' + NAMES[held], x: q[0], y: q[1] } : null; } /* an apple is fine raw, so the button keeps eating it */
+function roast(held, x, y) {
+  const rc = roastOf(held); if (!rc || !(inv[held] >= rc.in[0][1])) return false; faceTo(x + .5);
+  takeItem(held, rc.in[0][1]); showGot(held, -rc.in[0][1]); addItem(rc.out[0], rc.out[1]); addXp(2); dexAdd('crafted', rc.out[0]); sfx('craft'); burst(x + .5, y + .4, '#ffb347', 8, 'sparkle'); toast('烤好了 ' + rc.out[1] + ' 個' + NAMES[rc.out[0]] + '！'); return true;
+}
+const fireAtPoint = (x, y) => get(Math.floor(x), Math.floor(y)) === CAMPFIRE && inDigReach(Math.floor(x), Math.floor(y)) || onOpenFire(x, y) && !!openFire();
 function campfireUse(x, y) { // right-click a campfire: add wood, light torches, or check how long it will burn
   const id = get(x, y), held = G.step === S_LIGHT && id === CAMPFIRE_OFF && (inv[PLANK] > 0 || inv[LOG] > 0) ? (inv[PLANK] > 0 ? PLANK : LOG) : hot[sel] && inv[hot[sel]] > 0 ? hot[sel] : null, k = x + ',' + y; guide.flags.fire = 1;
   if (id === CAMPFIRE_OFF && dampH(x, y)) { toast('營火還泡在水裡，把水擋住或排掉才點得起來'); return true; }
@@ -1730,6 +1747,7 @@ function campfireUse(x, y) { // right-click a campfire: add wood, light torches,
   }
   if (id === CAMPFIRE_OFF) { toast('營火熄滅了。拿著原木或木板對它互動來加柴，就能再點起來'); return true; }
   if (held === I_TORCHOFF) { lightTorches(x + .5, y + .3); return true; }
+  if (roastOf(held) && roast(held, x, y)) return true;
   if (true) { toast(`營火還能燒 ${gameHours((flames[k] ?? time + FUEL_START) - time)} 小時`); return true; }
   return false;
 }
@@ -3586,18 +3604,20 @@ function evolve() {
   if (era >= 2 && !townMade && planet === 'earth' && !netOn()) { buildTownShops(); setTimeout(() => toast('島上開了材料行、雜貨店和礦石行，開始用彩色花朵買賣了！'), 2200); }
 }
 function takeItem(id, n) {
-  inv[id] -= n; if (inv[id] <= 0) { delete inv[id]; delete wear[id]; const k = hot.indexOf(id); if (k >= 0) hot[k] = null; } // used up: its square is simply empty
+  inv[id] -= n; if (inv[id] <= 0) { delete inv[id]; delete wear[id]; for (let k = 0; k < hot.length; k++) if (hot[k] === id) hot[k] = null; } // used up: its square is simply empty
   renderHotbar();
 }
 const hotbarEl = document.getElementById('hotbar');
 const homeOf = new Map(); /* the square each thing was last in: it comes back there, and nothing else slides into it meanwhile */
 function freeSlot(id) { const h = homeOf.get(+id); if (h != null && hot[h] == null) return h; const kept = new Set(); for (const [k, i] of homeOf) if (!(inv[k] > 0)) kept.add(i); for (let i = 0; i < hot.length; i++) if (hot[i] == null && !kept.has(i)) return i; return hot.indexOf(null); }
 function nextTo(i, end) { for (let d = 1; d < end; d++) for (const j of [i + d, i - d]) if (j >= 0 && j < end && hot[j] != null && inv[hot[j]] > 0) return j; return -1; } /* the nearest square with something in it */
-function fixSlots() { // every kind of thing you carry has exactly one square, and empty squares really are empty
-  const seen = new Set();
-  for (let i = 0; i < hot.length; i++) { const id = hot[i]; if (id == null) continue; if (!(inv[id] > 0) || seen.has(id)) hot[i] = null; else seen.add(id); }
-  for (const k in inv) { const id = +k; if (id === I_COIN || !(inv[k] > 0) || seen.has(id)) continue; const e = freeSlot(id); if (e < 0) break; hot[e] = id; seen.add(id); }
-  hot.forEach((id, i) => { if (id != null) homeOf.set(id, i); });
+/* how many are in this square: the first ones are full, the last one has the rest */
+function slotN(i) { const id = hot[i]; if (id == null || !(inv[id] > 0)) return 0; let k = 0, more = false; for (let j = 0; j < hot.length; j++) if (hot[j] === id) { if (j < i) k++; else if (j > i) more = true; } const left = inv[id] - k * 99; return more ? clamp(left, 0, 99) : Math.max(0, left); }
+function fixSlots() { // every kind of thing you carry has as many squares as it needs, and empty squares really are empty
+  const seen = new Map();
+  for (let i = 0; i < hot.length; i++) { const id = hot[i]; if (id == null) continue; const k = seen.get(id) || 0; if (!(inv[id] > 0) || k >= Math.max(1, stacksFor(id, inv[id]))) hot[i] = null; else seen.set(id, k + 1); }
+  for (const k in inv) { const id = +k; if (id === I_COIN || !(inv[k] > 0)) continue; for (let n = stacksFor(id, inv[k]) - (seen.get(id) || 0); n > 0; n--) { const e = freeSlot(id); if (e < 0) break; hot[e] = id; } }
+  for (let i = hot.length - 1; i >= 0; i--) if (hot[i] != null) homeOf.set(hot[i], i);
   /* an emptied square stays empty: nothing moves by itself */
 }
 let lastSlotTap = { i: -1, t: 0 };
@@ -3620,7 +3640,7 @@ function renderHotbar() {
   }
   hot.slice(0, QUICK).forEach((id, i) => {
     const b = document.createElement('button'); b.className = 'slot' + (i === sel ? ' sel' : '') + (id ? '' : ' none'); b.setAttribute('aria-label', id ? NAMES[id] : '空格子');
-    b.innerHTML = `<span class="k">${i+1}</span>` + (id ? `<img alt="" src="${icon(id)}"><span class="n">${inv[id] || 0}</span>` + (DUR[id] ? durBar(durLeft(id), DUR[id].max) : '') : '');
+    b.innerHTML = `<span class="k">${i+1}</span>` + (id ? `<img alt="" src="${icon(id)}"><span class="n">${slotN(i)}</span>` + (DUR[id] ? durBar(durLeft(id), DUR[id].max) : '') : '');
     b.dataset.kind = 'bag'; b.dataset.slot = i;
     b.onpointerdown = e => { if (touchNow() && e.pointerType !== 'mouse' && !anyModal()) { barTouch = performance.now(); slideBar(e, i); } else if (id && e.button === 0) beginDrag(e, 'bag', i); }; b.onclick = () => { if (performance.now() - barTouch > 700) tapSlot(i); }; /* double-tap food to eat it, a potion to drink it */ hotbarEl.appendChild(b); // double-click a weapon or armor to put it on
   });
@@ -4057,6 +4077,7 @@ const kindOf = id => !id ? wpnOut() ? 'weapon' : 'bare' : TOOLS[id] && !USE_KIND
 const handKind = () => kindOf(heldNow());
 const FUEL = new Set([LOG, PLANK]);
 function byHand(L, held) { /* what you hold decides what the big button does; it never swaps tools for you */
+  const cook = roastAct(held); if (cook) return [cook];
   const k = kindOf(held), easy = c => c.k === 'dig' && c.row === 'easy', people = c => c.k === 'mob' && (c.mob.kind === 'npc' || c.mob.kind === 'keeper' || c.mob !== ride && c.mob.pet && MOUNTS[c.mob.kind] && c.pri < 3), thing = c => c.k === 'use' && !isDoor(get(c.x, c.y)) || c.k === 'ufo' || c.k === 'boat' || c.k === 'mark';
   if (k === 'block') { const fire = L.find(c => c.k === 'use' && FUEL.has(held) && (get(c.x, c.y) === CAMPFIRE || get(c.x, c.y) === CAMPFIRE_OFF)); return [...(fire ? [fire] : []), { k: 'put', pri: fire ? 3 : 1, s: 0, key: 'put', id: held, name: '放' + NAMES[held] }]; }
   if (k === 'food') { const plant = L.filter(c => c.k === 'held'); if (plant.length) return plant; const e = L.find(c => c.k === 'eat' || c.k === 'drink'); return [e || { k: POTIONS[held] ? 'drink' : 'eat', pri: 3, s: 0, id: held, key: 'eat', name: (POTIONS[held] ? POTIONS[held].wrap ? '用' : '喝' : '吃') + NAMES[held], x: Math.floor(player.x + .4), y: Math.floor(player.y) }]; }
@@ -4145,7 +4166,7 @@ function allActs(by) {
 }
 const actPic = c => c && c.k === 'put' ? 'place' : !c && handKind() === 'tool' ? 'dig' : !c || c.k === 'foe' || c.k === 'bomb' ? 'attack' : c.k === 'dig' ? c.row === 'easy' ? 'interact' : 'dig' : c.k === 'eat' || c.k === 'drink' ? 'eat' : 'interact';
 function showAct(c) { /* the picture on the big button follows what it would do */
-  const pic = actPic(c), held = heldNow(), tool = !c ? held && kindOf(held) === 'tool' ? held : wpnOut() : c.k === 'eat' || c.k === 'put' || c.k === 'drink' || c.k === 'kit' ? c.id : pic === 'dig' && c.x != null ? toolFor(get(c.x, c.y), held) : c.k === 'foe' ? held && kindOf(held) === 'tool' ? held : equip.weapon : c.k === 'held' ? held : 0, b = pic === 'dig' && !(TOOLS[tool] || tool === I_LASERDRILL) ? 0 : tool || 0, sig = pic + b + (c ? c.name : ''); if (sig === ACT.sig) return; ACT.sig = sig; const el = document.getElementById('tAct');
+  const pic = actPic(c), held = heldNow(), tool = !c ? held && kindOf(held) === 'tool' ? held : wpnOut() : c.k === 'eat' || c.k === 'put' || c.k === 'drink' || c.k === 'kit' ? c.id : pic === 'dig' && c.x != null ? toolFor(get(c.x, c.y), held) : c.k === 'foe' ? held && kindOf(held) === 'tool' ? held : equip.weapon : c.cook || (c.k === 'held' ? held : 0), b = pic === 'dig' && !(TOOLS[tool] || tool === I_LASERDRILL) ? 0 : tool || 0, sig = pic + b + (c ? c.name : ''); if (sig === ACT.sig) return; ACT.sig = sig; const el = document.getElementById('tAct');
   for (const q of [el, document.getElementById('deskAct')]) { q.dataset.k = pic; const im = q.querySelector('.act-b'); im.hidden = !b; if (b) im.src = icon(b); } el.setAttribute('aria-label', (pic === 'dig' ? '挖' : '') + (c ? c.name : '揮一下'));
 }
 function refreshActs(by) {
@@ -4187,6 +4208,7 @@ function doAct(c) { /* carry out one choice */
   else if (c.k === 'boat') boatTry();
   else if (c.k === 'fire') { if (inv[I_TORCHOFF] > 0 && openFire()) { faceTo(c.x + .5); lightTorches(c.x + .5, c.y + .3); } }
   else if (c.k === 'mark') { markUse(c.e); stat('interacts'); }
+  else if (c.cook) roast(held, c.x, c.y);
   else if (c.k === 'held') { faceTo(c.x + .5); if (held) useHeld(held, c.x, c.y, true); }
   else if (c.k === 'kit') useKit(c.id);
   else if (c.k === 'bomb') { mouse.x = (player.x + player.w / 2 + player.face * 5 - camX) * T; mouse.y = (player.y - camY) * T; throwBomb(); }
@@ -4266,6 +4288,7 @@ function tapDown(id, x, y) {
   if (anyModal() || player.hp <= 0) return; if (danceTap()) return; const wx = camX + x / T, wy = camY + y / T, held = heldNow(), p = player, at = get(Math.floor(wx), Math.floor(wy)); let c = null, lay = false;
   if (planet === 'moon' && prog.moonBase && (ufoRide || Math.abs(wx - ufoPos().x) < 2.3 && wy > ufoPos().y - 2.8 && wy < ufoPos().y + .2)) c = { k: 'ufo', key: 'ufo', name: ufoRide ? '停下飛碟' : '坐上飛碟', x: Math.floor(wx), y: Math.floor(wy) };
   else if (boatOn ? Math.abs(wx - p.x - p.w / 2) < 1.4 && Math.abs(wy - p.y - p.h / 2) < 1.4 : held === I_BOAT && at === WATER) c = { k: 'boat', key: 'boat', name: boatOn ? '下船' : '坐上小木船', x: Math.floor(wx), y: Math.floor(wy) };
+  else if (roastOf(held) && fireAtPoint(wx, wy)) c = { k: 'held', cook: roastOf(held).out[0], key: 'cook', name: '烤' + NAMES[held], x: Math.floor(wx), y: Math.floor(wy) };
   else if (held && (FOOD[held] || POTIONS[held]) && wx > p.x - .55 && wx < p.x + p.w + .55 && wy > p.y - 1.1 && wy < p.y + p.h + .25) c = { k: POTIONS[held] ? 'drink' : 'eat', id: held, key: 'eat', name: (POTIONS[held] ? POTIONS[held].wrap ? '用' : '喝' : '吃') + NAMES[held], x: Math.floor(wx), y: Math.floor(wy) };
   else if (held === I_TORCHOFF && fireAct() && onOpenFire(wx, wy)) c = fireAct();
   else { c = tapPick(wx, wy); if (held && placeable(held) && held !== SAPLING && (at === A || at === WATER) && !(c && (c.mob || c.k === 'use' || isEasy(get(c.x, c.y))))) { c = null; lay = true; }
@@ -5954,27 +5977,42 @@ function updateWorldSystems(dt, night, dl) {
 const bagModal = document.getElementById('bagModal'), chestModal = document.getElementById('chestModal'), dexModal = document.getElementById('dexModal');
 function itemTitle(id) { let s = NAMES[id] || ''; if (FOOD[id]) s += `（吃了飽足 +${FOOD[id]}）`; if (DUR[id]) s += `（耐久 ${durLeft(id)}/${DUR[id].max}）`; return s; }
 function slotItem(kind, i) {
-  if (kind === 'bag') { const id = hot[i]; return id && inv[id] ? { id, n: inv[id] } : null; }
+  if (kind === 'bag') { const id = hot[i], n = id ? slotN(i) : 0; return n > 0 ? { id, n } : null; }
   if (kind === 'equip') { const id = equip[EQ_KEYS[i]]; return id ? { id, n: 1 } : null; }
   const c = chests[openChestKey]; return c && c[i] ? c[i] : null;
 }
 function makeSlot(kind, i) {
-  const d = document.createElement('div'); d.className = 'bslot' + (kind === 'bag' && (bagPick && chestModal.hidden ? hot[i] === bagPick : i === sel && hot[i] != null) ? ' sel' : ''); d.dataset.kind = kind; d.dataset.slot = i;
+  const d = document.createElement('div'); d.className = 'bslot' + (kind === 'bag' && (bagPick && chestModal.hidden ? i === pickAt() : i === sel && hot[i] != null) ? ' sel' : ''); d.dataset.kind = kind; d.dataset.slot = i;
   const it = slotItem(kind, i);
   if (kind === 'equip') { d.className += it ? ' has' : ''; d.innerHTML = it ? `<img alt="" src="${icon(it.id)}">` + (EQ_KEYS[i] === 'weapon' && DUR[it.id] ? durBar(eqLeft(), DUR[it.id].max) : '') : `<img class="ghost" alt="" src="${icon({ head: I_FURHAT, body: I_FURCOAT, weapon: I_WSWORD, back: I_ROCKET, shield: I_SHIELD }[EQ_KEYS[i]])}"><span class="lbl">${EQ_LABEL[EQ_KEYS[i]]}</span>`; d.title = it ? itemTitle(it.id) : `把${EQ_LABEL[EQ_KEYS[i]]}拖到這裡`; }
-  else if (it) { d.innerHTML = `<img alt="" src="${icon(it.id)}"><span class="n">${it.n}</span>` + (kind === 'bag' && stacksFor(it.id, it.n) > 1 ? `<span class="st">${stacksFor(it.id, it.n)}格</span>` : '') + (kind === 'bag' && DUR[it.id] ? durBar(durLeft(it.id), DUR[it.id].max) : ''); d.title = itemTitle(it.id); }
+  else if (it) { d.innerHTML = `<img alt="" src="${icon(it.id)}"><span class="n">${it.n}</span>` + (kind === 'bag' && DUR[it.id] ? durBar(durLeft(it.id), DUR[it.id].max) : ''); d.title = itemTitle(it.id); }
+  if (kind === 'bag' && !it) { d.className += ' empty'; d.onclick = () => { if (chestModal.hidden && bagPick) bagTo(i); }; }
   d.addEventListener('pointerdown', e => beginDrag(e, kind, i));
   return d;
 }
 const bagEnd = () => BAG_CAP;
 let bagAll = false; const bagShown = () => { if (bagAll) return BAG_CAP; let last = QUICK - 1; for (let i = QUICK; i < BAG_CAP; i++) if (hot[i] != null) last = i; return Math.min(BAG_CAP, QUICK + (Math.floor((last - QUICK + 1) / 9) + 1) * 9); }; /* the empty squares below stay folded away */
+let bagAt = -1; const pickAt = () => bagPick ? hot[bagAt] === bagPick ? bagAt : hot.indexOf(bagPick) : -1;
 let bagPick = null; /* the thing whose details show under the bag */
-function keepBagInfo() { const info = document.getElementById('bagInfo'); if (!bagPick) { info.innerHTML = ''; return; } const at = hot.indexOf(bagPick); if (at >= 0 && inv[bagPick] > 0) showBagInfo(info, 'bag', at, { id: bagPick, n: inv[bagPick] }); else { const j = nextTo(homeOf.get(bagPick) ?? 0, hot.length); bagPick = j < 0 ? null : hot[j]; if (bagPick) showBagInfo(info, 'bag', j, { id: bagPick, n: inv[bagPick] }); else info.innerHTML = ''; } }
+function keepBagInfo() { const info = document.getElementById('bagInfo'); if (!bagPick) { info.innerHTML = ''; return; } const at = pickAt(); if (at >= 0 && inv[bagPick] > 0) showBagInfo(info, 'bag', at, { id: bagPick, n: inv[bagPick] }); else { const j = nextTo(homeOf.get(bagPick) ?? 0, hot.length); bagPick = j < 0 ? null : hot[j]; if (bagPick) showBagInfo(info, 'bag', j, { id: bagPick, n: inv[bagPick] }); else info.innerHTML = ''; } }
+function bagTo(j) { /* the picked thing goes to square j; what was there takes its place */
+  const a = pickAt(); if (a < 0 || a === j) return; [hot[a], hot[j]] = [hot[j], hot[a]]; bagAt = j;
+  if (j < QUICK) select(j); else if (sel >= 0 && hot[sel] == null) emptyHand(); else if (sel >= 0) handId = hot[sel]; sfx('place', PLANK); renderBag(); renderHotbar(); save();
+}
+window.addEventListener('keydown', e => { /* 1 to 5 with the bag open: the thing under the mouse, or the picked one, goes to that square */
+  if (bagModal.hidden || bagTab !== '背包' || e.repeat || !(e.key >= '1' && e.key <= String(QUICK)) || /INPUT|TEXTAREA/.test(e.target.tagName || '')) return;
+  const h = document.querySelector('#bagModal .bslot[data-kind=bag]:hover'), id = h && hot[+h.dataset.slot] || bagPick; if (id) { bagPick = id; if (h && hot[+h.dataset.slot]) bagAt = +h.dataset.slot; bagTo(+e.key - 1); }
+});
+function bagInfoRow(info, i, it) { /* beside the quick squares: what it is and what you can do with it */
+  const id = it.id, t = document.createElement('span'), add = (lab, fn) => { const b = document.createElement('button'); b.className = 'btn'; b.innerHTML = lab; b.onclick = fn; info.appendChild(b); };
+  t.textContent = NAMES[id] + ' ×' + it.n; const s = document.createElement('small'); s.textContent = i >= QUICK ? '點左邊一格放進去' : FOOD[id] ? '飽足 +' + FOOD[id] : DUR[id] ? '耐久 ' + durLeft(id) + '/' + DUR[id].max : '在快捷欄裡'; t.appendChild(s); info.appendChild(t);
+  if (GEAR[id]) add(GEAR[id].slot === 'weapon' || GEAR[id].slot === 'shield' ? '裝上' : '穿上', () => { equipFrom(hot.indexOf(id), EQ_KEYS.indexOf(GEAR[id].slot)); renderBag(); renderHotbar(); save(); });
+  else if (FOOD[id]) add('吃', () => { eat(id); renderBag(); }); else if (POTIONS[id]) add(POTIONS[id].wrap ? '用' : '喝', () => { drink(id); renderBag(); });
+  add('丟<br>1 個', () => throwAway(id, 1)); if (it.n > 1) add('全部<br>丟掉', () => throwAway(id, it.n));
+}
 function showBagInfo(info, kind, i, it) {
-  if (kind === 'bag' && chestModal.hidden) bagPick = it.id;
-  info.innerHTML = ''; const t = document.createElement('span'); t.textContent = `${itemTitle(it.id)} × ${it.n}`; info.appendChild(t);
-  if (kind === 'bag' && chestModal.hidden) { const add = (lab, fn, p) => { const b = document.createElement('button'); b.className = 'btn' + (p ? ' primary' : ''); b.textContent = lab; b.onclick = fn; info.appendChild(b); }; if (i >= QUICK) add('拿在手上', () => { takeUp(i); save(); }, 1); if (FOOD[it.id]) add('吃', () => { eat(it.id); renderBag(); }); }
-  if (kind === 'bag' && chestModal.hidden) for (const [lab, k] of [['丟 1 個', 1], ['全部丟掉', it.n]]) { const b = document.createElement('button'); b.className = 'btn'; b.textContent = lab; b.onclick = () => throwAway(it.id, k); info.appendChild(b); }
+  if (kind === 'bag' && chestModal.hidden) { bagPick = it.id; bagAt = i; it = { id: it.id, n: inv[it.id] }; }
+  info.innerHTML = ''; if (kind === 'bag' && chestModal.hidden) { bagInfoRow(info, i, it); return; } const t = document.createElement('span'); t.textContent = `${itemTitle(it.id)} × ${it.n}`; info.appendChild(t);
 }
 function fillGrid(el, kind, a, b) { el.innerHTML = ''; for (let i = a; i < b; i++) el.appendChild(makeSlot(kind, i)); }
 let bagTab = '背包';
@@ -6055,6 +6093,7 @@ function renderBag() {
   document.getElementById('equipStats').innerHTML = `攻擊力 ${playerAtk(null)}　防禦力 ${def}<small>${def ? `有 ${Math.round(Math.min(.6, def * .06) * 100)}% 機率擋下攻擊${def >= 6 ? '，重擊少扣 1 顆心' : ''}` : '穿上防具可以減少受到的傷害'}</small>${equip.shield ? `<small>${NAMES[equip.shield]}：面對敵人時擋下攻擊，每 ${GEAR[equip.shield].wait} 秒一次</small>` : ''}<small>${shoeOn() ? `走 ${shoeOn().walk}　跑 ${shoeOn().run}　跳 ${shoeOn().jump} 格` : `走 ${BARE.walk}　跳 ${BARE.jump} 格　穿鞋才能跑`}</small><small>把裝備拖到格子上就能穿，點一下格子裡的裝備可以脫下。</small>`;
   fillGrid(document.getElementById('bagHot'), 'bag', 0, QUICK); fillGrid(document.getElementById('bagMain'), 'bag', QUICK, bagShown());
   renderBagCraft(); renderRepair(); renderBagCap(); keepBagInfo(); markWant();
+  if (!bagModal.hidden && bagTab === '背包') { const q = document.getElementById('bagTop'), h = bagModal.querySelector('.panel-head'), fix = getComputedStyle(h); q.classList.toggle('aim', pickAt() >= QUICK); q.style.top = fix.position === 'sticky' ? h.offsetHeight + (parseFloat(fix.top) || 0) - 1 + 'px' : ''; }
   if (!chestModal.hidden) renderChest();
 }
 function renderChest() {
@@ -6065,21 +6104,22 @@ function beginDrag(e, kind, i) {
   const it = slotItem(kind, i); if (!it) return;
   e.preventDefault();
   const g = document.createElement('img'); g.src = icon(it.id); g.className = 'drag-ghost'; g.alt = ''; document.body.appendChild(g);
-  const st = { moved: false, sx: e.clientX, sy: e.clientY };
-  const mv = ev => { st.moved = st.moved || Math.hypot(ev.clientX - st.sx, ev.clientY - st.sy) > 4; g.style.left = ev.clientX + 'px'; g.style.top = ev.clientY + 'px'; };
+  const st = { moved: false, sx: e.clientX, sy: e.clientY }, lift = e.pointerType === 'touch' ? 34 : 0; let over = null; if (lift) g.classList.add('big');
+  const aimAt = (x, y) => { const el = document.elementFromPoint(x, y), t = el && el.closest('[data-slot]'); if (t || !(el && el.closest('.card-panel'))) return t || null; let best = null, bd = 30; for (const q of document.querySelectorAll('.modal:not([hidden]) .bslot[data-slot]')) { const b = q.getBoundingClientRect(); if (!b.width) continue; const d = Math.hypot(Math.max(b.left - x, 0, x - b.right), Math.max(b.top - y, 0, y - b.bottom)); if (d < bd) { bd = d; best = q; } } return best; };
+  const mv = ev => { st.moved = st.moved || Math.hypot(ev.clientX - st.sx, ev.clientY - st.sy) > (lift ? 8 : 4); g.style.left = ev.clientX + 'px'; g.style.top = ev.clientY - (st.moved ? lift : 0) + 'px'; const t = st.moved ? aimAt(ev.clientX, ev.clientY) : null; if (t !== over) { if (over) over.classList.remove('over'); over = t; if (t) t.classList.add('over'); } };
   mv(e);
   const up = ev => {
-    window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); g.remove();
+    window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); g.remove(); if (over) over.classList.remove('over');
     if (ev.type === 'pointercancel') return; /* the finger was scrolling: nothing moves */
-    const el = document.elementFromPoint(ev.clientX, ev.clientY), t = el && el.closest('[data-slot]');
+    const el = document.elementFromPoint(ev.clientX, ev.clientY), t = st.moved ? aimAt(ev.clientX, ev.clientY) : null;
     if (t && st.moved) moveSlot(kind, i, t.dataset.kind, +t.dataset.slot);
     else if (st.moved && kind === 'bag' && !(el && el.closest('.card-panel, #hotbar, #menu, #status'))) throwAway(it.id, it.n); // dragged out of the window: drop the whole square
     else if (!st.moved && kind === 'equip') unequip(i);
     else if (st.moved && kind === 'equip' && !(el && el.closest('.card-panel, #hotbar'))) { const key = EQ_KEYS[i], gid = equip[key]; if (gid) { unequip(i); throwAway(gid, 1); } } // dragged off the body and out of the window: thrown away
-    else if (!st.moved && kind === 'bag' && GEAR[it.id] && chestModal.hidden) equipFrom(i, EQ_KEYS.indexOf(GEAR[it.id].slot));
-    else if (!st.moved && kind === 'bag' && chestModal.hidden && (FOOD[it.id] || POTIONS[it.id]) && (() => { const now = performance.now(), two = lastSlotTap.i === 'b' + i && now - lastSlotTap.t < 400; lastSlotTap = { i: 'b' + i, t: two ? 0 : now }; return two; })()) (POTIONS[it.id] ? drink(it.id) : eat(it.id)); /* double-tap food in the backpack to eat it */
+    else if (!st.moved && kind === 'bag' && chestModal.hidden && i < QUICK && pickAt() >= QUICK) { bagTo(i); return; } /* a picked thing and then a quick square: in it goes */
+    else if (!st.moved && kind === 'bag' && chestModal.hidden && (GEAR[it.id] || FOOD[it.id] || POTIONS[it.id]) && (() => { const now = performance.now(), two = lastSlotTap.i === 'b' + it.id && now - lastSlotTap.t < 400; lastSlotTap = { i: 'b' + it.id, t: two ? 0 : now }; return two; })()) { if (GEAR[it.id]) equipFrom(i, EQ_KEYS.indexOf(GEAR[it.id].slot)); else (POTIONS[it.id] ? drink(it.id) : eat(it.id)); } /* twice quickly: wear it, eat it or drink it */
     else if (!st.moved && !chestModal.hidden && (kind === 'bag' || kind === 'chest')) sendOver(kind, i, it);
-    else if (!st.moved) { const info = document.getElementById(chestModal.hidden ? 'bagInfo' : 'chestInfo'); showBagInfo(info, kind, i, it); if (kind === 'bag' && ['block', 'tool', 'food', 'use'].includes(kindOf(it.id)) && chestModal.hidden) takeUp(i); }
+    else if (!st.moved) { const info = document.getElementById(chestModal.hidden ? 'bagInfo' : 'chestInfo'); showBagInfo(info, kind, i, it); if (kind === 'bag' && i < QUICK && chestModal.hidden) select(i); }
     renderBag(); if (!chestModal.hidden) renderChest(); renderHotbar(); save();
   };
   window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
@@ -6089,7 +6129,7 @@ function sendOver(kind, i, it) { /* a tap in the chest window: over to the other
   if (kind === 'bag') { for (let q = 0; q < C.length; q++) if (C[q] && C[q].id === it.id) { j = q; break; } if (j < 0) for (let q = 0; q < C.length; q++) if (!C[q]) { j = q; break; } if (j < 0) { toast('裡面放滿了'); return; } }
   else { j = hot.indexOf(it.id); if (j < 0) j = hot.indexOf(null); if (j < 0) { toast('背包滿了，放不下'); return; } }
   moveSlot(kind, i, kind === 'bag' ? 'chest' : 'bag', j); sfx('place', PLANK);
-  document.getElementById('chestInfo').textContent = `${NAMES[it.id]} × ${it.n}，${kind === 'bag' ? '放進去了' : '拿到背包了'}`;
+  document.getElementById('chestInfo').textContent = `${NAMES[it.id]}${kind === 'bag' ? '放進去了' : '拿到背包了'}`;
 }
 function takeUp(i) { let j = i; if (i >= QUICK) { j = hot.slice(0, QUICK).indexOf(null); if (j < 0) j = QUICK - 1; [hot[i], hot[j]] = [hot[j], hot[i]]; } select(j); }
 function equipFrom(a, slotIdx) {
@@ -6125,15 +6165,16 @@ function moveSlot(ka, a, kb, b) {
   if (!C) return;
   if (ka === 'chest' && kb === 'chest') { [C[a], C[b]] = [C[b], C[a]]; return; }
   if (ka === 'bag' && kb === 'chest') {
-    const id = hot[a], n = inv[id], tgt = C[b];
-    delete inv[id]; hot[a] = null;
+    const id = hot[a], n = slotN(a), tgt = C[b]; if (!(n > 0)) return;
+    if (tgt && tgt.id !== id && bagUsed() - stacksFor(id, inv[id]) + stacksFor(id, inv[id] - n) - stacksFor(tgt.id, inv[tgt.id] || 0) + stacksFor(tgt.id, (inv[tgt.id] || 0) + tgt.n) > BAG_CAP) { toast('背包放不下了'); return; }
+    inv[id] -= n; if (!(inv[id] > 0)) delete inv[id]; hot[a] = null;
     if (tgt && tgt.id !== id) { C[b] = { id, n }; bagPut(tgt.id, tgt.n, a); } else C[b] = { id, n: n + (tgt ? tgt.n : 0) };
   } else {
     const it = C[a], bid = hot[b];
     if (bid && bid !== it.id) { // a swap: only if the backpack still has room afterwards
-      const after = bagUsed() - stacksFor(bid, inv[bid]) - stacksFor(it.id, inv[it.id] || 0) + stacksFor(it.id, (inv[it.id] || 0) + it.n);
+      const bn = slotN(b), after = bagUsed() - stacksFor(bid, inv[bid]) + stacksFor(bid, inv[bid] - bn) - stacksFor(it.id, inv[it.id] || 0) + stacksFor(it.id, (inv[it.id] || 0) + it.n);
       if (after > BAG_CAP) { toast('背包放不下了'); return; }
-      C[a] = { id: bid, n: inv[bid] }; delete inv[bid]; hot[b] = null; bagPut(it.id, it.n, b);
+      C[a] = { id: bid, n: bn }; inv[bid] -= bn; if (!(inv[bid] > 0)) delete inv[bid]; hot[b] = null; bagPut(it.id, it.n, b);
     } else {
       const r = roomFor(it.id); if (r <= 0) { toast('背包滿了，放不下'); return; }
       const k = Math.min(r, it.n); C[a] = k < it.n ? { id: it.id, n: it.n - k } : null; bagPut(it.id, k, b);
@@ -6254,6 +6295,33 @@ function buildShop(type, x0, b, dips) {
   for (let x = x0 - 2; x <= x0 + dips.length + 1; x++) calcSky(x);
   shopSupports({ type, x0, b });
 }
+/* dig away most of the ground under a shop and it slides down, row by row, until enough of it stands on something again */
+const holdsShop = (x, y) => { const id = get(x, y); return y >= H - 2 || id === WATER || id === LAVA || walkSolid(x, y); };
+const shopWide = s => s.type === 'merchant' ? 5 : 7;
+function shopStands(s) { const n = shopWide(s); let k = 0; for (let x = s.x0; x < s.x0 + n; x++) if (holdsShop(x, s.b)) k++; return k >= Math.ceil(n / 2); }
+function shopDown(s) { /* one row; false: it can't */
+  const { x0, b } = s, n = shopWide(s), top = b - (s.type === 'merchant' ? 3 : 8), own = new Set([SHOPSIGN, AWNING, ROOFTILE, CONCRETE]), house = s.type !== 'merchant';
+  let any = false; for (let x = x0; x < x0 + n && !any; x++) for (let y = top; y < b; y++) if (get(x, y) !== A) { any = true; break; } if (!any) return false;
+  for (let x = x0; x < x0 + n; x++) if (BL[get(x, b)] && get(x, b) !== WATER && get(x, b) !== LAVA && BL[get(x, b)].hard === Infinity) return false;
+  for (let x = x0; x < x0 + n; x++) { const id = get(x, b); if (id !== A && id !== WATER && id !== LAVA) breakBlock(x, b);
+    for (let y = b - 1; y >= top; y--) { const q = get(x, y); if (chests[x + ',' + y] || W2I[q] || q === BED) breakBlock(x, y); }
+    for (let y = b; y > top; y--) { setBlock(x, y, get(x, y - 1)); if (house) bg[idx(x, y)] = bg[idx(x, y - 1)]; } setBlock(x, top, A); if (house) bg[idx(x, top)] = 0; }
+  for (const x of [x0 - 1, x0 + n]) for (let y = b - 1; y >= top; y--) { const id = get(x, y); if (!own.has(id)) continue; /* the sign and the edge of the roof hang outside: where ground is in the way the sign stays on it */
+    if (get(x, y + 1) === A) { setBlock(x, y + 1, id); setBlock(x, y, A); } else if (id !== SHOPSIGN) setBlock(x, y, A); }
+  s.b++; if (boxStuck(player)) { const q = { x: player.x, y: player.y, w: player.w, h: player.h }; freeMob(q); if (!q.dead) { player.x = q.x; player.y = q.y; player.vy = 0; } }
+  return true;
+}
+let shopT = 0;
+function shopsFall(dt) {
+  if (net.role === 'guest' || planet !== 'earth' || (shopT -= dt) > 0) return; shopT = .4;
+  for (const s of shops) { if (Math.abs(s.x0 - player.x) > 45 || shopStands(s)) { s.fell = 0; continue; }
+    if (!shopDown(s)) continue; shopT = .07; if (!s.fell) toast(s.type === 'merchant' ? '攤位掉下去了' : '商店掉下去了'); s.fell = 1; sfxAt(s.x0 + 2, s.b, 'place', PLANK);
+    if (shopStands(s)) { s.fell = 0; for (let x = s.x0; x < s.x0 + shopWide(s); x++) burst(x + .5, s.b - .1, '#c9b08a', 3); save(); } }
+}
+function keeperStand(m, dt) { /* a shopkeeper stands on the ground as well */
+  const s = shops.find(q => q.x0 === m.sx && q.type === m.shop); if (!s) return; const x = Math.floor(m.x + m.w / 2); let y = s.b; while (y < H - 2 && !holdsShop(x, y)) y++;
+  const to = y - m.h - .02; if (m.y < to - .001) { m.vy = Math.min((m.vy || 0) + 22 * dt, 14); m.y = Math.min(to, m.y + m.vy * dt); } else { m.y = to; m.vy = 0; }
+}
 function buildAllShops() {
   shops = []; shopsMade = true; townMade = false;
   const plan = [['merchant', 12], ['merchant', W - 18]]; // the stone age only has traveling merchants
@@ -6280,7 +6348,7 @@ function spawnKeepers() {
     shopSupports(s);
     const S = SHOPS[s.type], r = rng(s.x0 * 31 + 7), lk = {}; for (const k in LOOK_OPTS) lk[k] = Math.floor(r() * LOOK_OPTS[k].length);
     const kx = s.type === 'merchant' ? s.x0 + 2.14 : s.x0 + 5.14;
-    mobs.push({ kind: 'keeper', shop: s.type, name: S.name, look: lk, era: Math.min(S.look, ERAS.length - 1), stage: 2, x: kx, y: s.b - 1.32, w: .72, h: 1.3, hp: 99,
+    mobs.push({ kind: 'keeper', shop: s.type, sx: s.x0, name: S.name, look: lk, era: Math.min(S.look, ERAS.length - 1), stage: 2, x: kx, y: s.b - 1.32, w: .72, h: 1.3, hp: 99,
       vx: 0, vy: 0, t: 1, face: -1, fade: 1, hurt: 0, happy: 0, walk: 0, say: '', sayT: 0, swing: 0, onGround: true });
   }
 }
@@ -7198,13 +7266,12 @@ itemTex[I_ROUGHGEM] = special(g => { // pink crystals poking out of a rock
 // ---------- backpack space: 36 slots, a slot holds up to 99 of a thing (tools and gear one each); coins go in your purse ----------
 let BAG_CAP = 45; /* 54 with the big backpack */ // every square you see in the bag can be used
 const stackOf = id => id === I_COIN ? Infinity : 99; // every square holds one kind of thing, up to 99 (coins go in the wallet)
-const stacksFor = (id, n) => n > 0 && stackOf(id) !== Infinity ? 1 : 0;
+const stacksFor = (id, n) => n > 0 && stackOf(id) !== Infinity ? Math.ceil(n / 99) : 0; /* past 99 the next empty square takes the rest */
 function bagUsed() { let u = 0; for (const k in inv) u += stacksFor(Number(k), inv[k]); return u; }
 function roomFor(id) { // how many more of this item fit in the backpack
   if (stackOf(id) === Infinity) return Infinity;
   const cur = inv[id] || 0;
-  if (cur > 0) return Math.max(0, 99 - cur); // its square fills up to 99
-  return bagUsed() < BAG_CAP ? 99 : 0; // a new kind needs an empty square
+  return Math.max(0, stacksFor(id, cur) * 99 - cur) + Math.max(0, BAG_CAP - bagUsed()) * 99;
 }
 // things that did not fit lie on the ground until you walk over them with room in your bag
 let drops = [], lootToastT = 0;
@@ -7216,7 +7283,7 @@ function dropLoot(id, n, x = player.x + player.w / 2, y = player.y + .4, throwIt
 }
 function bagFullToast(id, n) {
   if (lootToastT > 0) return; lootToastT = 2.5;
-  toast((inv[id] || 0) >= 99 ? `${NAMES[id]}已經有 99 個，一格放滿了，多的 ${n} 個掉在地上` : `背包滿了！${NAMES[id]} ×${n} 掉在地上。可以做一個置物箱把東西放進去`);
+  toast(`背包滿了！${NAMES[id]} ×${n} 掉在地上。可以做一個置物箱把東西放進去`);
 }
 function updateLoot(dt) {
   lootToastT -= dt;
@@ -7236,7 +7303,7 @@ function updateLoot(dt) {
     const dist = Math.hypot(l.x - pcx, l.y - pcy);
     if (!l.thrown && l.t > l.wait && dist < 2.8 && dist > .3 && roomFor(l.id) > 0) { const k = Math.min(1, dt * (6 + 10 / (dist + .2))); l.x += (pcx - l.x) * k; l.y += (pcy - l.y) * k; l.rest = false; l.vy = 0; } // a little pull toward you
     if (l.t > l.wait && Math.abs(l.x - pcx) < .9 && Math.abs(l.y - pcy) < 1.2) {
-      const r = roomFor(l.id); if (r <= 0) { if (lootToastT <= 0) { lootToastT = 3; toast((inv[l.id] || 0) >= 99 ? `撿不起來：${NAMES[l.id]}已經有 99 個，一格放滿了` : '撿不起來：背包滿了，先丟掉或收進置物箱一些東西'); } continue; }
+      const r = roomFor(l.id); if (r <= 0) { if (lootToastT <= 0) { lootToastT = 3; toast('撿不起來：背包滿了，先丟掉或收進置物箱一些東西'); } continue; }
       const k = Math.min(r, l.n); l.n -= k; addItem(l.id, k); sfx('pickup');
       burst(l.x, l.y, '#fff6d8', 3, 'sparkle');
     }
@@ -8633,8 +8700,10 @@ function updateMobs(dt, night) {
     if (!(learning() && !equip.weapon) /* no beasts before you have something to hit back with */ && mobs.filter(m => !m.pet && (m.kind === 'wolf' || m.kind === 'boar' || m.kind === 'bear')).length < (season() === 3 ? 3 : 2) && Math.random() < .12) spawnMob(night > .5 ? 'wolf' : biome[clamp(Math.floor(player.x), 0, W - 1)] === 2 ? 'bear' : 'boar');
   }
   const pcx = player.x + player.w / 2;
+  shopsFall(dt);
   for (const m of mobs) {
     if (m.kind === 'keeper' && m.under && under) { underWork(m, dt); continue; }
+    if (m.sx != null && m.kind === 'keeper') keeperStand(m, dt);
     if (m.kind === 'keeper') { m.sayT = Math.max(0, (m.sayT || 0) - dt); m.nameT = Math.max(0, (m.nameT || 0) - dt); m.onGround = true;
       if (m.lead === 'servant' || m.lead === 'prisoner') { const span = m.lead === 'servant' ? 1.6 : .5, sp = m.lead === 'servant' ? 1.3 : .5; m.workT = (m.workT ?? 1) - dt;
         if (m.workT <= 0) { m.workT = 1.5 + Math.random() * 2.5; m.pause = Math.random() < .4; if (!m.pause) m.face = Math.random() < .5 ? -1 : 1; }
@@ -9038,7 +9107,7 @@ function update(dt) {
   placeCD -= dt;
   if (mouse.r && placeCD <= 0 && !anyModal()) { // right click: talk, trade, open, sit, sleep, lock…
     placeCD = .25;
-    if (ufoTry(wx, wy)) { placeCD = .5; mouse.r = false; } else if ((FOOD[held] || POTIONS[held]) && wx >= player.x - .55 && wx <= player.x + player.w + .55 && wy >= player.y - 1.1 && wy <= player.y + player.h + .25) { if (POTIONS[held]) drink(held); else eat(held); placeCD = .5; mouse.r = false; } else { // right click on yourself (head and plant included) with food: eat it
+    if (ufoTry(wx, wy)) { placeCD = .5; mouse.r = false; } else if (roastOf(held) && fireAtPoint(wx, wy)) { roast(held, tx, ty); placeCD = .35; } else if ((FOOD[held] || POTIONS[held]) && wx >= player.x - .55 && wx <= player.x + player.w + .55 && wy >= player.y - 1.1 && wy <= player.y + player.h + .25) { if (POTIONS[held]) drink(held); else eat(held); placeCD = .5; mouse.r = false; } else { // right click on yourself (head and plant included) with food: eat it
     const under = mobs.find(m => wx >= m.x - .2 && wx <= m.x + m.w + .2 && wy >= m.y - .3 && wy <= m.y + m.h + .2 && !HOSTILE(m.kind));
     const gap = m => Math.hypot(Math.max(m.x - pcx, 0, pcx - (m.x + m.w)), Math.max(m.y - pcy, 0, pcy - (m.y + m.h)));
     if (under) { if (gap(under) <= 1.8) { interactMob(under, held); guide.flags.interacted = 1; stat('interacts'); } else farToast(); placeCD = .45; mouse.r = false; }

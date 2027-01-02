@@ -2852,7 +2852,7 @@ let camX = 0, camY = 0;
 const FREE_COST = 5; /* what 脫困 takes: colorful flowers */
 function newGame(sd) {
   genV = world && sd === seed ? genV : 1; /* starting this very island over keeps its shape */
-  if (net.room) netLeave(true);
+  if (duo.on) duoEnd(true); if (net.room) netLeave(true);
   planet = 'earth'; for (const k in planets) delete planets[k]; texCache.clear(); baseCache.clear();
   setSize(4); generate(sd);
   inv = { [I_BLOSSOM]: FREE_COST }; /* flowers for one way out of trouble; they take no square */ BAG_CAP = 45; hot = Array(45).fill(null); /* you wake up with nothing else */ flames = {}; doorLocks = new Set(); furnFlip = new Set(); torchLeft = TORCH_HELD; sel = -1; sheath = false; handId = null; homeOf.clear();
@@ -4088,7 +4088,7 @@ const kindOf = id => !id ? wpnOut() ? 'weapon' : 'bare' : TOOLS[id] && !USE_KIND
 const handKind = () => kindOf(heldNow());
 const FUEL = new Set([LOG, PLANK]);
 function byHand(L, held) { /* what you hold decides what the big button does; it never swaps tools for you */
-  const cook = roastAct(held); if (cook) return [cook];
+  const cook = roastAct(held); if (cook) return [cook]; const gate = L.find(c => c.k === 'gate'); if (gate) { if (!gateBusy() && !L.some(c => c.k === 'foe')) return [gate]; L.splice(L.indexOf(gate), 1); }
   const k = kindOf(held), easy = c => c.k === 'dig' && c.row === 'easy', people = c => c.k === 'mob' && (c.mob.kind === 'npc' || c.mob.kind === 'keeper' || c.mob !== ride && c.mob.pet && MOUNTS[c.mob.kind] && c.pri < 3), thing = c => c.k === 'use' && !isDoor(get(c.x, c.y)) || c.k === 'ufo' || c.k === 'boat' || c.k === 'mark';
   if (k === 'block') { const fire = L.find(c => c.k === 'use' && FUEL.has(held) && (get(c.x, c.y) === CAMPFIRE || get(c.x, c.y) === CAMPFIRE_OFF)); return [...(fire ? [fire] : []), { k: 'put', pri: fire ? 3 : 1, s: 0, key: 'put', id: held, name: '放' + NAMES[held] }]; }
   if (k === 'food') { const plant = L.filter(c => c.k === 'held'); if (plant.length) return plant; const e = L.find(c => c.k === 'eat' || c.k === 'drink'); return [e || { k: POTIONS[held] ? 'drink' : 'eat', pri: 3, s: 0, id: held, key: 'eat', name: (POTIONS[held] ? POTIONS[held].wrap ? '用' : '喝' : '吃') + NAMES[held], x: Math.floor(player.x + .4), y: Math.floor(player.y) }]; }
@@ -4136,6 +4136,7 @@ function allActs(by) {
   }
   if (planet === 'moon' && prog.moonBase) { const U = ufoPos(); if (Math.abs(cx - U.x) < 2.6 && Math.abs(p.y + p.h - U.y) < 3) L.push({ k: 'ufo', pri: 2, s: 1.6, key: 'ufo', x: Math.floor(U.x), y: Math.floor(U.y - 1), name: '坐上飛碟' }); }
   if (hereMark != null && !learning() && !ride) { const q = markList()[hereMark]; if (q) L.push({ k: 'mark', e: hereMark, pri: busy ? 4.95 : 2.4, s: 1.5, key: 'mark' + hereMark, x: Math.floor(q.x + (q.need + 1) / 2), y: q.b - 1, name: GREATS[hereMark].name }); }
+  if (duoOpen() && !ride && Math.abs(cx - duo.door.x - .5) < .95 && Math.abs(p.y + p.h - duo.door.y - 1) < 1.3) L.push({ ...gateAct(), pri: 1.4, s: .5 });
   const useful = USE_BLOCKS(), cell = (k, x, y, pri, s, name) => L.push({ k, x, y, pri, s, key: k + x + ',' + y, name });
   for (let y = Math.floor(pcy - R) - 1; y <= pcy + R + 1; y++) for (let x = Math.floor(cx - R) - 1; x <= cx + R + 1; x++) {
     const id = get(x, y); if (id === A || id === WATER || id === FIRE || !BL[id]) continue; const d = Math.hypot(x + .5 - cx, y + .5 - pcy); if (d > R) continue;
@@ -4220,6 +4221,7 @@ function doAct(c) { /* carry out one choice */
   else if (c.k === 'boat') boatTry();
   else if (c.k === 'fire') { if (inv[I_TORCHOFF] > 0 && openFire()) { faceTo(c.x + .5); lightTorches(c.x + .5, c.y + .3); } }
   else if (c.k === 'mark') { markUse(c.e); stat('interacts'); }
+  else if (c.k === 'gate') { guide.flags.interacted = 1; duoGo(); }
   else if (c.cook) roast(held, c.x, c.y);
   else if (c.k === 'held') { faceTo(c.x + .5); if (held) useHeld(held, c.x, c.y, true); }
   else if (c.k === 'kit') useKit(c.id);
@@ -4300,6 +4302,7 @@ const onOpenFire = (x, y) => openFires().some(([fx, b]) => Math.abs(x - fx) < .8
 function tapDown(id, x, y) {
   if (anyModal() || player.hp <= 0) return; if (danceTap()) return; const wx = camX + x / T, wy = camY + y / T, held = heldNow(), p = player, at = get(Math.floor(wx), Math.floor(wy)); let c = null, lay = false;
   if (planet === 'moon' && prog.moonBase && (ufoRide || Math.abs(wx - ufoPos().x) < 2.3 && wy > ufoPos().y - 2.8 && wy < ufoPos().y + .2)) c = { k: 'ufo', key: 'ufo', name: ufoRide ? '停下飛碟' : '坐上飛碟', x: Math.floor(wx), y: Math.floor(wy) };
+  else if (onGate(wx, wy)) c = gateAct();
   else if (boatOn ? Math.abs(wx - p.x - p.w / 2) < 1.4 && Math.abs(wy - p.y - p.h / 2) < 1.4 : held === I_BOAT && at === WATER) c = { k: 'boat', key: 'boat', name: boatOn ? '下船' : '坐上小木船', x: Math.floor(wx), y: Math.floor(wy) };
   else if (roastOf(held) && fireAtPoint(wx, wy)) c = { k: 'held', cook: roastOf(held).out[0], key: 'cook', name: '烤' + NAMES[held], x: Math.floor(wx), y: Math.floor(wy) };
   else if (held && (FOOD[held] || POTIONS[held]) && wx > p.x - .55 && wx < p.x + p.w + .55 && wy > p.y - 1.1 && wy < p.y + p.h + .25) c = { k: POTIONS[held] ? 'drink' : 'eat', id: held, key: 'eat', name: (POTIONS[held] ? POTIONS[held].wrap ? '用' : '喝' : '吃') + NAMES[held], x: Math.floor(wx), y: Math.floor(wy) };
@@ -4352,7 +4355,7 @@ const USE_BLOCKS = () => USE_SET || (USE_SET = new Set([LEVER, LEVER_ON, CHEST, 
 function touchInteract() { // E: the nearest person or useful block, and with nothing around, eat or drink what you hold
   if (anyModal() || player.hp <= 0) return; const near = findActs('key', true), aim1 = near.find(c => c.k === 'use' && onGoal(c)); if (aim1) { ACT.run.push(aim1); return; }
   if (G.step && G.step.use && G.goal && USE_BLOCKS().has(get(G.goal.x, G.goal.y)) && Math.hypot(G.goal.x - player.x, G.goal.y - player.y) < 8) { iconTip(get(G.goal.x, G.goal.y), '再走近一點'); return; }
-  const L = calm(near).filter(c => c.k === 'use' || c.k === 'mob' || c.k === 'ufo' || c.k === 'mark' || c.k === 'eat' || c.k === 'drink').map(c => [c, c.k === 'mob' && c.mob.kind !== 'npc' && c.mob.kind !== 'keeper' && heldNow() && FOOD[heldNow()] ? 9 : c.k === 'eat' || c.k === 'drink' ? 8 : c.k === 'use' && isDoor(get(c.x, c.y)) ? 7 : c.s]).sort((a, b) => a[1] - b[1]);
+  const L = calm(near).filter(c => c.k === 'use' || c.k === 'mob' || c.k === 'ufo' || c.k === 'mark' || c.k === 'gate' || c.k === 'eat' || c.k === 'drink').map(c => [c, c.k === 'mob' && c.mob.kind !== 'npc' && c.mob.kind !== 'keeper' && heldNow() && FOOD[heldNow()] ? 9 : c.k === 'eat' || c.k === 'drink' ? 8 : c.k === 'use' && isDoor(get(c.x, c.y)) ? 7 : c.s]).sort((a, b) => a[1] - b[1]);
   if (L.length) ACT.run.push(L[0][0]); else wrong('tAct');
 }
 /* what the button is aimed at: a bright frame and its name */
@@ -4548,7 +4551,7 @@ async function unpackStr(t) {
   return await new Response(st).text();
 }
 function netWorldData() {
-  return { seed, gv: genV, bg: b64(bg), sp: [spawn.x, spawn.y], w: b64(world), shops, shopsMade, townMade, petHouses, skyMade, time, weather: weather.kind, festDay, marks: prog.marks || {},
+  return { seed, gv: genV, bg: b64(bg), sp: [spawn.x, spawn.y], wet: thinWater(), cave: homeCave, gate: net.duo ? duo.door : null, w: b64(world), shops, shopsMade, townMade, petHouses, skyMade, time, weather: weather.kind, festDay, marks: prog.marks || {},
     npcs: mobs.filter(m => m.kind === 'npc').map(m => ({ look: m.look, era: m.era, stage: m.stage, name: m.name, x: m.x, y: m.y, home: m.home, met: m.met, friend: m.friend, quest: m.quest, moveNear: m.moveNear, love: m.love, follow: m.follow, oldHome: m.oldHome, giftDay: m.giftDay, talkDay: m.talkDay })),
     px: prog.ant && prog.ant[2] === planet && get(prog.ant[0], prog.ant[1]) === ANTENNA ? prog.ant[0] : player.x, py: prog.ant && prog.ant[2] === planet && get(prog.ant[0], prog.ant[1]) === ANTENNA ? prog.ant[1] - .5 : player.y, applied: Object.assign({}, net.last, { [net.me]: net.seq }) };
 }
@@ -4575,13 +4578,15 @@ async function onWorldChunk(msg) {
 function enterHostWorld(o) {
   const w = unb64(o.w), si = sizeOfLen(w.length); if (si < 0) throw 0; setSize(si);
   for (const k in planets) delete planets[k]; planet = 'earth';
-  genV = o.gv ? 1 : 0; generate(netInt(o.seed, 0, 2 ** 31, 1)); world = w; if (typeof o.bg === 'string') { const q = unb64(o.bg); if (q.length === bg.length) bg.set(q); } if (Array.isArray(o.sp)) spawn = { x: clamp(netNum(o.sp[0], spawn.x), 2, W - 3), y: clamp(netNum(o.sp[1], spawn.y), YMIN + 1, H - 3) }; for (let x = 0; x < W; x++) calcSky(x); initWater();
+  genV = o.gv ? 1 : 0; generate(netInt(o.seed, 0, 2 ** 31, 1)); world = w; if (typeof o.bg === 'string') { const q = unb64(o.bg); if (q.length === bg.length) bg.set(q); } if (Array.isArray(o.sp)) spawn = { x: clamp(netNum(o.sp[0], spawn.x), 2, W - 3), y: clamp(netNum(o.sp[1], spawn.y), YMIN + 1, H - 3) }; for (let x = 0; x < W; x++) calcSky(x); initWater(); if (Array.isArray(o.wet)) for (let i = 0; i + 1 < o.wet.length; i += 2) { const k = o.wet[i]; if (world[k] === WATER) wm[k] = clamp(netNum(o.wet[i + 1], 100) / 100, .01, 1); }
+  { const c = o.cave, ok = c && [c.x0, c.x1, c.y0, c.y1].every(Number.isFinite), e = ok && Array.isArray(c.exit) && c.exit.length === 3 && c.exit.every(Number.isFinite) ? c.exit : null; homeCave = ok ? { x0: c.x0, x1: c.x1, y0: c.y0, y1: c.y1, top: netNum(c.top, c.y0 - 32), exit: e } : null; guide.exit = e; treeAt = null; G.at = G.goal = G.way = null; drops = []; } /* this island's safe cave and way out, not your own */
   shops = Array.isArray(o.shops) ? o.shops.filter(s => s && SHOPS[s.type] && Number.isInteger(s.x0) && Number.isInteger(s.b)) : [];
   net.marks = {}; for (const e in o.marks || {}) { const q = o.marks[e]; if (GREATS[e] && q && Number.isInteger(q.x) && Number.isInteger(q.b)) net.marks[e] = { x: q.x, b: q.b, need: GREATS[e].need }; }
   shopsMade = true; townMade = !!o.townMade; skyMade = !!o.skyMade; petHouses = []; chests = {}; falling = [];
   mobs = []; parts = []; restoreNpcs(Array.isArray(o.npcs) ? o.npcs.slice(0, 4) : []); spawnKeepers();
   time = netNum(o.time, time); if (typeof o.weather === 'string') weather = { kind: o.weather, t: 999 };
-  player.x = clamp(netNum(o.px, spawn.x) + 1, 2, W - 3); player.y = clamp(netNum(o.py, spawn.y), 1, H - 3); player.vx = player.vy = 0; snapCam();
+  player.x = clamp(netNum(o.px, spawn.x) + 1, 2, W - 3); player.y = clamp(netNum(o.py, spawn.y), 1, H - 3); player.vx = player.vy = 0;
+  if (net.duo) { const d = o.gate; duo.door = d && Number.isInteger(d.x) && Number.isInteger(d.y) && duoFits(d.x, d.y) ? { x: d.x, y: d.y } : null; if (duo.door) { const s = [1, -1, 2, -2].find(i => duoFits(d.x + i, d.y) && !isSolid(get(d.x + Math.sign(i), d.y))) || 0; player.x = d.x + s * 1.15 + .14; player.y = d.y + 1 - player.h - .01; player.face = s > 0 ? 1 : -1; } } snapCam();
   net.last = {}; if (o.applied && typeof o.applied === 'object') for (const k in o.applied) net.last[k] = netNum(o.applied[k]);
   net.ready = true; net.waitT = 0;
   renderHotbar(); renderEra(); renderGrow(); renderFood(); renderNet();
@@ -4604,14 +4609,13 @@ function onRoomPeers(ch) {
     r.lk = {}; for (const k in LOOK_OPTS) r.lk[k] = netInt(s.lk && s.lk[k], 0, LOOK_OPTS[k].length - 1, 0); for (const k in HERO_OPTS) if (s.lk && s.lk[k] != null) r.lk[k] = netInt(s.lk[k], 0, HERO_OPTS[k].length - 1, 0); r.lk.sp = netInt(s.lk && s.lk.sp, 0, 2, 0);
     if (s.sayN !== r.sayN) { r.sayN = s.sayN; r.say = cleanText(s.say, 40); if (r.say) { r.sayT = 5; toast(`${r.n}：${r.say}`); } }
     if (r.host && net.role === 'guest' && net.ready) { const tm = netNum(s.tm, time); if (Math.abs(tm - time) > 3) time = tm; if (typeof s.wk === 'string' && s.wk !== weather.kind) weather = { kind: s.wk, t: 999 }; }
-    if (net.role === 'host' && Number.isInteger(s.need) && s.need > 0 && net.served[p.peer] !== s.need) sendWorld(p.peer, s.need);
+    if (net.role === 'host' && Number.isInteger(s.need) && s.need > 0 && net.served[p.peer] !== s.need) { net.last[p.peer] = 0; sendWorld(p.peer, s.need); }
     if (net.ready && Array.isArray(s.ed)) {
       const last = net.last[p.peer] || 0; let top = last;
       for (let i = 0; i + 3 < s.ed.length; i += 4) { const q = s.ed[i]; if (typeof q === 'number' && q > last) { applyRemoteEdit(s.ed[i + 1], s.ed[i + 2], s.ed[i + 3]); top = Math.max(top, q); } }
       net.last[p.peer] = top;
     }
   }
-  if (net.duo && net.role === 'host' && net.me && [...net.peers.values()].some(r => r.host && r.peer < net.me)) { toast('對方已經在等你了，按「去對方的島」'); netLeave(true); return; }
   for (const [k, r] of net.peers) if (!seen.has(k)) {
     net.peers.delete(k);
     if (r.host && net.role === 'guest') { toast('房主離開了，回到你自己的島'); netLeave(); return; }
@@ -4623,7 +4627,7 @@ function netPresence() {
   const p = player, id = hot[sel], s = { on: 1, n: net.nick || '玩家', host: net.role === 'host' ? 1 : 0, x: Math.round(p.x * 100) / 100, y: Math.round(p.y * 100) / 100,
     f: p.face < 0 ? -1 : 1, vx: Math.round(p.vx * 10) / 10, og: p.onGround ? 1 : 0, sw: p.swinging ? 1 : 0, e: era, st: growth, lk: look,
     it: id && inv[id] ? id : wpnOut(), gh: equip.head || 0, gb: equip.body || 0, gd: equip.shield || 0, hp: p.hp, ed: net.edits, say: net.say, sayN: net.sayN,
-    need: net.role === 'guest' && !net.ready ? net.need : 0 };
+    need: net.role === 'guest' && !net.ready ? net.need : 0 }; if (net.duo) s.duo = s.home = 1;
   if (net.role === 'host') { s.tm = Math.round(time * 10) / 10; s.wk = weather.kind; }
   return s;
 }
@@ -4638,7 +4642,7 @@ function updateNet(dt) {
   if (net.role === 'guest' && !net.ready) {
     net.waitT += dt;
     if (net.waitT > 2.5 && net.peers.size + 1 > NET_MAX) { toast(`房間已經滿了，最多 ${NET_MAX} 人`); netLeave(); return; }
-    if (net.waitT > 12) { if (!hostPeer()) { toast(net.duo ? '對方還沒開島。請對方先按「在我的島玩」' : '找不到這個房間，請確認代碼'); netLeave(true); return; } net.need = 1 + Math.floor(Math.random() * 1e9); net.chunks = null; net.waitT = 3; } // ask again
+    if (net.waitT > 12) { if (!hostPeer()) { toast(net.duo ? '對方沒有回應，再試一次' : '找不到這個房間，請確認代碼'); netLeave(net.duo); return; } net.need = 1 + Math.floor(Math.random() * 1e9); net.chunks = null; net.waitT = 3; } // ask again
   }
   for (const r of net.peers.values()) {
     if (Math.hypot(r.tx - r.dx, r.ty - r.dy) > 6) { r.dx = r.tx; r.dy = r.ty; }
@@ -4675,49 +4679,56 @@ function drawRemotes(now) {
   if (net.sayT > 0) drawBubble((player.x + player.w / 2 - camX) * T, (player.y - camY) * T - T * 1.05, net.say, net.sayT * 2);
 }
 function netCode() { const A2 = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let s = ''; for (let i = 0; i < 4; i++) s += A2[Math.floor(Math.random() * A2.length)]; return s; }
-async function netJoin(code, host, duo = false) {
+async function netJoin(code, host) {
+  if (duo.on && !net.room) duoEnd(true);
   if (!net.api) { toast(net.mode === 'loading' ? '連線還在準備中，等一下再試' : '這裡沒辦法連線'); return; }
   if (net.room) return;
   if (planet !== 'earth') { toast('先飛回地球，才能連線'); return; }
-  if (!duo) code = cleanText(code, 8).toUpperCase().replace(/[^A-Z0-9]/g, ''); if (!duo && code.length !== 4) { toast('房間代碼是 4 個字'); return; }
-  const nickIn = document.getElementById('netNick'); if (nickIn) net.nick = cleanText(nickIn.value.trim(), 10); if (duo) net.nick = cleanText(look.name || ownNames[look.sp - 1], 10);
+  code = cleanText(code, 8).toUpperCase().replace(/[^A-Z0-9]/g, ''); if (code.length !== 4) { toast('房間代碼是 4 個字'); return; }
+  const nickIn = document.getElementById('netNick'); if (nickIn) net.nick = cleanText(nickIn.value.trim(), 10);
   if (!net.nick) { toast('先幫自己取個名字'); return; }
-  if (!duo) try { localStorage.setItem('puffy-nick', net.nick); } catch (e) {}
+  try { localStorage.setItem('puffy-nick', net.nick); } catch (e) {}
   if (!host) { save(); net.stash = JSON.parse(JSON.stringify(saveData())); }
-  if (!host) toast(duo ? '正在找對方的島…' : `正在連到房間 ${code}…`);
+  if (!host) toast(`正在連到房間 ${code}…`);
   let room;
   try { room = net.mode === 'p2p' ? await p2pRoom(code, host) : await net.api.join('isle-' + code.toLowerCase()); }
   catch (e) {
-    if (duo) { net.stash = null; toast(e === 'taken' ? '對方已經在等你了，按「去對方的島」' : e === 'notfound' || e === 'timeout' ? '對方還沒開島。請對方先按「在我的島玩」' : '連不上，等一下再試'); return; }
     if (e === 'taken' && host) { netJoin(netCode(), true); return; } // that code is in use: pick another
     toast(e === 'notfound' || e === 'timeout' ? '找不到這個房間，請確認代碼，或房主還開著遊戲' : '連不上房間，等一下再試'); net.stash = null; return;
   }
   if (room.onClose) room.onClose(why => { if (net.room !== room) return; toast(why === 'full' ? `房間已經滿了，最多 ${NET_MAX} 人` : '和房主斷線了，回到你自己的島'); netLeave(true); });
-  Object.assign(net, { room, duo, role: host ? 'host' : 'guest', code: duo ? '' : code, ready: !!host, seq: 0, edits: [], last: {}, served: {}, chunks: null, waitT: 0, lastPres: '', presT: 0,
+  Object.assign(net, { room, duo: false, role: host ? 'host' : 'guest', code, ready: !!host, seq: 0, edits: [], last: {}, served: {}, chunks: null, waitT: 0, lastPres: '', presT: 0,
     need: host ? 0 : 1 + Math.floor(Math.random() * 1e9) });
   net.peers.clear();
   net.offs = [room.onPeers(onRoomPeers, () => {}), room.on('world', onWorldChunk, () => {})];
-  if (host && net.lobby && !duo) net.lobby.presence({ hosting: code, n: net.nick }).catch(() => {});
-  toast(duo ? (host ? '開好了！請對方按「去對方的島」' : '正在過去…') : host ? `房間開好了！代碼是 ${code}，告訴朋友吧` : `正在進入房間 ${code}…`);
+  if (host && net.lobby) net.lobby.presence({ hosting: code, n: net.nick }).catch(() => {});
+  toast(host ? `房間開好了！代碼是 ${code}，告訴朋友吧` : `正在進入房間 ${code}…`);
   renderNet();
+}
+function thinWater() { /* half-full water, so it does not fill up again on the other side */
+  const L = []; for (let k = 0; k < world.length; k++) if (world[k] === WATER && wm[k] < .97) L.push(k, Math.max(1, Math.round(wm[k] * 100))); return L;
+}
+function hostCatchUp() { /* ages reached while someone was here: the island grows once it is yours alone again */
+  if (planet !== 'earth') return; growLive(); if (era === SPACE && !skyMade) addSkyIslands(); if (era >= 2 && !townMade) buildTownShops(); save();
 }
 function netLeave(quiet) {
   if (!net.room) return;
   const room = net.room, wasGuest = net.role === 'guest';
   for (const off of net.offs) try { off(); } catch (e) {}
   net.offs = []; net.room = null; net.role = null; net.ready = false; net.peers.clear();
-  room.leave().catch(() => {});
-  if (net.lobby) net.lobby.presence({ hosting: null }).catch(() => {});
+  const two = net.duo; net.duo = false; if (two) duo.sent = ''; else room.leave().catch(() => {});
+  if (net.lobby && !two) net.lobby.presence({ hosting: null }).catch(() => {});
   if (wasGuest && net.stash) {
     const st = guestSaveData(); net.stash = null; // bring along everything picked up since the last save
     if (load(st)) { save(); renderHotbar(); renderEra(); renderGrow(); renderFood(); }
     if (!quiet) toast('回到你自己的島了');
-  } else if (!quiet) { toast('房間關掉了'); if (planet === 'earth') { growLive(); if (era === SPACE && !skyMade) addSkyIslands(); if (era >= 2 && !townMade) buildTownShops(); save(); } }
+  } else if (!quiet) { toast('房間關掉了'); hostCatchUp(); }
+  if (two) { duo.door = null; duoSend(); duoDoor(); }
   renderNet();
 }
 function guestSaveData() { // a guest keeps their own island; only their character, bag and progress change
   const d = net.stash;
-  Object.assign(d, JSON.parse(JSON.stringify({ era, look, xp, growth, found, inv, hot, sel, hp: player.hp, food: player.food, dex, stats, achDone, equip, bossDone, guide, wear })));
+  Object.assign(d, JSON.parse(JSON.stringify({ era, look, xp, growth, found, inv, hot, sel, hp: player.hp, food: player.food, dex, stats, achDone, equip, bossDone, guide: { ...guide, exit: d.homeCave && d.homeCave.exit || null }, wear })));
   return d;
 }
 function onLobbyPeers(ch) {
@@ -4735,14 +4746,90 @@ async function duoRoom() { /* a room name only the two of them can work out; nev
   const a = new TextEncoder().encode('room'), q = new Uint8Array(a.length + ownRaw.length); q.set(a); q.set(ownRaw, a.length);
   return 'own' + [...new Uint8Array(await crypto.subtle.digest('SHA-256', q))].slice(0, 12).map(v => v.toString(16).padStart(2, '0')).join('');
 }
-let duoBusy = false;
-async function duoGo(host) { if (duoBusy || net.room || !canDuo()) return; duoBusy = true; try { await netJoin(await duoRoom(), host, true); } finally { duoBusy = false; } }
+/* duo.room is the line between them: it stays open while each is at home. net.room is set to it only while one visits the other */
+const duo = { on: false, room: null, hub: false, busy: false, peer: null, door: null, sent: '', t: 0, lone: 0 };
+const duoName = () => cleanText(look.name || ownNames[look.sp - 1], 10), duoOpen = () => !!(duo.on && duo.peer && duo.door && planet === 'earth');
+const duoRole = (role, ready, need) => { net.nick = duoName(); net.peers.clear(); net.offs = []; Object.assign(net, { room: duo.room, duo: true, role, code: '', ready, seq: 0, edits: [], last: {}, served: {}, chunks: null, waitT: 0, lastPres: '', presT: 0, need }); };
+function duoStart() { if (duo.on || net.room || !canDuo()) return; if (!net.api) { toast(net.mode === 'loading' ? '連線還在準備中，等一下再試' : '這裡沒辦法連線'); return; } Object.assign(duo, { on: true, room: null, peer: null, door: null, t: 0 }); duoTick(); renderNet(); }
+function duoEnd(quiet) {
+  if (!duo.on) return; const r = duo.room; duo.on = false; if (r && net.room === r) { if (net.role === 'guest') netLeave(quiet); else duoUnhost(); }
+  Object.assign(duo, { room: null, peer: null, door: null }); if (r) r.leave().catch(() => {}); if (!quiet) toast('任意門關起來了'); renderNet();
+}
+async function duoLink() { /* whoever is first waits, the other one finds them */
+  duo.busy = true; let r = null, hub = false;
+  try {
+    const name = await duoRoom();
+    if (net.mode !== 'p2p') r = await net.api.join('isle-' + name);
+    else try { r = await p2pRoom(name, false); } catch (e) { if (e !== 'notfound' && e !== 'timeout' || !duo.on) throw e; r = await p2pRoom(name, true); hub = true; }
+  } catch (e) { duo.t = performance.now() + (e === 'taken' ? 800 : 4000); }
+  duo.busy = false; if (!r) return; if (!duo.on) { r.leave().catch(() => {}); return; }
+  Object.assign(duo, { room: r, hub, peer: null, sent: '', lone: performance.now() + 25000 + Math.random() * 20000 });
+  if (r.onClose) r.onClose(() => duoLost(r)); r.onPeers(ch => { if (duo.room === r) duoPeers(ch); }, () => {}); r.on('world', m => { if (net.room === r) onWorldChunk(m); }, () => {}); duoSend();
+}
+function duoLost(r) { /* the line broke: everyone is at home again, and it is tried anew */
+  if (duo.room !== r) return; if (net.room === r) { if (net.role === 'guest') { netLeave(true); toast('和對方斷線了，回到你自己的島'); } else duoUnhost(); }
+  Object.assign(duo, { room: null, peer: null, door: null, t: performance.now() + 1000 + Math.random() * 1500 }); r.leave().catch(() => {}); renderNet();
+}
+function duoSend() { if (!duo.room || net.room === duo.room) return; const s = { duo: 1, n: duoName(), home: planet === 'earth' ? 1 : 0, on: null, host: null, need: null, ed: null }, j = JSON.stringify(s); if (j !== duo.sent) { duo.sent = j; duo.room.presence(s).catch(() => {}); } }
+function duoPeers(ch) {
+  const was = duo.peer; let p = null; for (const q of ch.peers) { if (q.sameTab) net.me = q.peer; else if (!p && q.kind === 'viewer' && q.presence && q.presence.duo === 1) p = q; }
+  const s = p && p.presence, now = duo.peer = p ? { id: p.peer, n: cleanText(s.n, 10) || '對方', home: s.home === 1, on: s.on === 1, need: Number.isInteger(s.need) && s.need > 0 ? s.need : 0 } : null;
+  if (now && !was) { duo.door = null; duoDoor(); sfx('evolve'); toast(`任意門出現了！走過去互動，就能到${now.n}的島`); }
+  if (!now && was && !net.room) { duo.door = null; duo.lone = performance.now() + 25000; toast(`${was.n}離開了，任意門不見了`); }
+  if (now && now.need) { if (!net.room && planet === 'earth') duoRole('host', true, 0); else if (net.room === duo.room && net.role === 'guest' && !net.ready && net.me < now.id) { net.stash = null; duoRole('host', true, 0); } } /* both stepped in at once: one of them stays at home */
+  if (net.room === duo.room && net.room && net.role === 'host' && !(now && now.on)) { duoUnhost(); toast(now ? `${now.n}回自己的島了` : '對方離開了'); }
+  if (net.room && net.room === duo.room) onRoomPeers(ch); else if (!was !== !now || was && now && was.home !== now.home) renderNet();
+}
+function duoUnhost() { net.room = null; net.role = null; net.ready = false; net.peers.clear(); duo.sent = ''; duoSend(); hostCatchUp(); renderNet(); }
+function duoGo() { /* through the door */
+  if (!duoOpen()) return; if (net.role === 'guest') { netLeave(); burst(player.x + .36, player.y + .6, '#ffe9a8', 16, 'sparkle'); return; }
+  if (net.role === 'host') { toast(`${duo.peer.n}就在你的島上`); return; } if (!duo.peer.home) { toast(`${duo.peer.n}不在地球上，等一下再過去`); return; }
+  ride = null; save(); net.stash = JSON.parse(JSON.stringify(saveData())); duoRole('guest', false, 1 + Math.floor(Math.random() * 1e9)); sfx('door'); toast(`正在去${duo.peer.n}的島…`); renderNet();
+}
+/* where the door stands: on firm ground beside you, and never in the way of a block */
+const duoFits = (x, y) => x > 2 && x < W - 3 && get(x, y) === A && get(x, y - 1) === A && isSolid(get(x, y + 1)) && !TREEISH(get(x, y + 1));
+function duoDoor() {
+  if (!duo.peer || planet !== 'earth' || net.role === 'guest' && !net.ready) return; const d = duo.door, px = Math.floor(player.x + .36), fy = Math.floor(player.y + player.h - .1);
+  if (d && duoFits(d.x, d.y) && (Math.abs(d.x - px) < 26 && Math.abs(d.y - fy) < 16 || !player.onGround)) return; if (d && !player.onGround) return;
+  const f = player.face || 1; for (const roomy of [true, false]) for (const i of [3, -3, 2, -2, 4, -4, 5, -5, 6, -6, 1, -1, 7, -7, 8, -8]) for (const j of [0, 1, -1, 2, -2, 3, -3]) { const x = px + i * f, y = fy + j; if (duoFits(x, y) && (!roomy || get(x, y - 2) === A)) { duo.door = { x, y }; burst(x + .5, y, '#ffe9a8', 18, 'sparkle'); return; } }
+  duo.door = null;
+}
+function duoTick() {
+  if (!duo.on) return; if (!canDuo()) { duoEnd(true); return; } const now = performance.now();
+  if (!duo.room) { if (!duo.busy && net.api && now > duo.t) duoLink(); return; }
+  duoSend(); duoDoor(); if (duo.hub && !duo.peer && now > duo.lone) { const r = duo.room; duo.room = null; duo.t = now + 500 + Math.random() * 2500; r.leave().catch(() => {}); } /* alone for long: look again whether the other one waits somewhere */
+}
+setInterval(duoTick, 500);
+let gatePic = null;
+function gateArt() { /* a little round-topped wooden door, half open, with a sunny meadow behind it */
+  const c = document.createElement('canvas'); c.width = 240; c.height = 340; const g = c.getContext('2d'), arch = (x, y, w, h) => { const r = w / 2; g.beginPath(); g.moveTo(x, y + h); g.lineTo(x, y + r); g.arc(x + r, y + r, r, Math.PI, 0); g.lineTo(x + w, y + h); g.closePath(); }, lin = (x0, y0, x1, y1, ...s) => { const q = g.createLinearGradient(x0, y0, x1, y1); s.forEach((v, i) => q.addColorStop(i / (s.length - 1), v)); return q; };
+  g.lineJoin = 'round'; arch(28, 12, 184, 322); g.fillStyle = lin(28, 0, 212, 0, '#d99a58', '#b06f38', '#7d4a26'); g.fill(); g.lineWidth = 9; g.strokeStyle = '#3f2616'; g.stroke();
+  g.save(); arch(34, 18, 172, 320); g.clip(); g.strokeStyle = 'rgba(70,38,18,.45)'; g.lineWidth = 3; for (let i = 0; i < 9; i++) { const a = Math.PI * (1 + i / 8); g.beginPath(); g.moveTo(120 + Math.cos(a) * 62, 104 + Math.sin(a) * 62); g.lineTo(120 + Math.cos(a) * 96, 104 + Math.sin(a) * 96); g.stroke(); } for (const y of [170, 236, 300]) for (const x of [30, 184]) { g.beginPath(); g.moveTo(x, y); g.lineTo(x + 28, y + 2); g.stroke(); } g.restore();
+  arch(56, 42, 128, 292); g.fillStyle = lin(0, 42, 0, 334, '#8fd6f7', '#d8f3ff', '#fff6cf'); g.fill(); g.save(); g.clip();
+  let s = g.createRadialGradient(132, 120, 4, 132, 120, 62); s.addColorStop(0, 'rgba(255,250,214,1)'); s.addColorStop(.3, 'rgba(255,236,150,.9)'); s.addColorStop(1, 'rgba(255,236,150,0)'); g.fillStyle = s; g.fillRect(50, 40, 140, 200);
+  g.fillStyle = '#9bcf86'; g.beginPath(); g.moveTo(40, 250); g.quadraticCurveTo(110, 200, 200, 246); g.lineTo(200, 340); g.lineTo(40, 340); g.fill(); g.fillStyle = lin(0, 262, 0, 334, '#7dc256', '#4f9140'); g.beginPath(); g.moveTo(40, 286); g.quadraticCurveTo(130, 250, 200, 284); g.lineTo(200, 340); g.lineTo(40, 340); g.fill();
+  for (const [x, y, k] of [[84, 300, '#f7a8bd'], [150, 306, '#f3df82'], [118, 322, '#c9b2f2']]) { g.fillStyle = k; for (let i = 0; i < 5; i++) { g.beginPath(); g.arc(x + Math.cos(i * 1.257) * 5, y + Math.sin(i * 1.257) * 5, 4.4, 0, 7); g.fill(); } g.fillStyle = '#fff6cf'; g.beginPath(); g.arc(x, y, 3, 0, 7); g.fill(); } g.restore();
+  arch(56, 42, 128, 292); g.lineWidth = 7; g.strokeStyle = '#3f2616'; g.stroke();
+  /* the leaf, swung open to the left */
+  g.beginPath(); g.moveTo(56, 334); g.lineTo(56, 104); g.quadraticCurveTo(56, 72, 74, 58); g.lineTo(100, 78); g.lineTo(100, 338); g.closePath(); g.fillStyle = lin(56, 0, 100, 0, '#8a5028', '#c98749'); g.fill(); g.lineWidth = 7; g.stroke(); g.lineWidth = 3; g.strokeStyle = 'rgba(63,38,22,.55)'; for (const x of [71, 86]) { g.beginPath(); g.moveTo(x, 78); g.lineTo(x, 334); g.stroke(); }
+  g.fillStyle = '#4a4650'; g.fillRect(58, 140, 40, 9); g.fillRect(58, 276, 40, 9); g.fillStyle = '#f2c14a'; g.strokeStyle = '#3f2616'; g.lineWidth = 4; g.beginPath(); g.arc(90, 214, 7, 0, 7); g.fill(); g.stroke();
+  /* a sprout on top */
+  g.lineWidth = 5; for (const [d, k] of [[-1, '#8ecb4f'], [1, '#6fb23e']]) { g.fillStyle = k; g.beginPath(); g.moveTo(120, 30); g.quadraticCurveTo(120 + d * 8, 2, 120 + d * 40, 8); g.quadraticCurveTo(120 + d * 34, 34, 120, 30); g.fill(); g.stroke(); }
+  return c;
+}
+function drawGate(now) {
+  if (!duoOpen()) return; const d = duo.door, X = (d.x + .5 - camX) * T, Y = (d.y + 1 - camY) * T, h = T * 2.35, w = h * 240 / 340; if (X < -w || X > VW + w || Y < -h || Y > VH + h * 2) return; gatePic = gatePic || gateArt();
+  ctx.fillStyle = 'rgba(36,26,74,.32)'; ell(ctx, X + T * .06, Y, w * .52, T * .11); ctx.save(); ctx.globalAlpha = .3 + Math.sin(now * 2) * .08; const q = ctx.createRadialGradient(X, Y - h * .45, T * .3, X, Y - h * .45, T * 1.7); q.addColorStop(0, 'rgba(255,233,160,.9)'); q.addColorStop(1, 'rgba(255,233,160,0)'); ctx.fillStyle = q; ctx.fillRect(X - T * 1.8, Y - h * .45 - T * 1.8, T * 3.6, T * 3.6); ctx.restore(); ctx.drawImage(gatePic, X - w / 2, Y - h * 334 / 340, w, h);
+  if (Math.random() < .03) burst(d.x + .5 + (Math.random() - .5), d.y - Math.random(), '#ffe9a8', 1, 'sparkle');
+}
+const gateAct = () => ({ k: 'gate', key: 'gate', x: duo.door.x, y: duo.door.y, name: net.role === 'guest' ? '回自己的島' : '任意門' }), onGate = (x, y) => duoOpen() && Math.abs(x - duo.door.x - .5) < .85 && y > duo.door.y - 1.4 && y < duo.door.y + 1.05;
+const gateBusy = () => downNow() || !!keys.climb || learning() && !!G.step && (!!G.goal && Math.hypot(G.goal.x + .5 - player.x - .36, G.goal.y + .5 - player.y - .5) < 3.2 || !!G.step.btn && /^t/.test(String(G.step.btn()))); /* digging down, or the guide wants the big button for something else: a finger on the door still opens it */
 function duoButton() { const b = document.getElementById('bDuo'), off = !canDuo(); if (b.hidden !== off) b.hidden = off; }
 document.getElementById('bDuo').onclick = () => { closeModals(); netModal.hidden = false; renderNet(); };
 const netLocked = () => toast('連線遊玩還沒開放。等你進化到能飛上太空的時代，就能和朋友一起玩了');
 function renderNet() {
   const chip = document.getElementById('netChip');
-  if (chip) { chip.hidden = !net.room; if (net.room) chip.textContent = net.duo ? `一起玩 · ${net.peers.size + 1} 人` : `連線 ${net.code} · ${net.peers.size + 1}/${NET_MAX}`; }
+  if (chip) { chip.hidden = !net.room && !duo.on; if (net.room && !net.duo) chip.textContent = `連線 ${net.code} · ${net.peers.size + 1}/${NET_MAX}`; else if (duo.on) chip.textContent = net.room ? '一起玩 · 2 人' : duo.peer ? '任意門開了' : '等對方準備好…'; }
   const el = document.getElementById('netBody'); if (!el || netModal.hidden) return;
   el.innerHTML = '';
   const P = (t, cls) => { const p = document.createElement('p'); p.textContent = t; if (cls) p.className = cls; el.appendChild(p); return p; };
@@ -4754,15 +4841,17 @@ function renderNet() {
     P(net.mode === 'signin' ? '在 claude.ai 上要登入帳號才能連線。朋友也要先拿到這個遊戲的分享（在遊戲頁面的「分享」裡邀請他們）。' : '這裡連不上網路，沒辦法連線。');
     return;
   }
-  const duo = canDuo();
-  if (!net.room && duo) {
-    P('不用代碼，也不用等到太空時代。一個人先按「在我的島玩」，另一個人再按「去對方的島」。');
-    row(span('請對方來我的島'), Object.assign(document.createElement('span'), { className: 'grow' }), B('在我的島玩', () => duoGo(true), true));
-    row(span('帶著自己的背包過去'), Object.assign(document.createElement('span'), { className: 'grow' }), B('去對方的島', () => duoGo(false), true));
-    P('蓋的東西會留在島主的島上。箱子只有島主能開，動物和掉在地上的東西是各看各的。');
-    if (era < SPACE) return;
+  if (canDuo() && (!net.room || net.duo)) {
+    const q = duo.peer, gap = () => Object.assign(document.createElement('span'), { className: 'grow' });
+    if (!duo.on) { P('兩個人都按「準備好了」，就會出現任意門。走過去互動，就能到對方的島。'); row(span('不用代碼，也不用等到太空時代'), gap(), B('準備好了', duoStart, true)); P('蓋的東西會留在那座島上。箱子只有島主能開，動物和掉在地上的東西是各看各的。'); }
+    else {
+      P(!q ? '等對方也按「準備好了」…可以先關掉這裡繼續玩。' : net.role === 'guest' ? (net.ready ? `你在${q.n}的島上。走任意門就能回自己的島。` : `正在去${q.n}的島…`) : net.role === 'host' ? `${q.n}在你的島上。` : `${q.n}也準備好了！${duo.door ? '任意門就在你旁邊，走過去互動就能過去。' : '站到平一點的地上，任意門就會出現。'}`);
+      if (net.room) { const say = document.createElement('input'); say.id = 'netSay'; say.className = 'name-in'; say.style.flex = '1'; say.maxLength = 40; say.placeholder = '說點什麼…'; say.setAttribute('aria-label', '聊天'); say.onkeydown = e => { if (e.key === 'Enter') netSay(); }; row(say, B('說', netSay, true)); }
+      row(gap(), B(q ? '結束一起玩' : '取消', () => duoEnd()));
+    }
+    if (era < SPACE || duo.on) return;
   }
-  if (!net.duo || !net.room) P(net.mode === 'p2p' ? '直接連線：朋友打開同一個遊戲網址，輸入你的房間代碼就能加入，不用登入。' : 'claude.ai 連線：朋友要登入，並且被分享這個遊戲。', 'net-dim');
+  P(net.mode === 'p2p' ? '直接連線：朋友打開同一個遊戲網址，輸入你的房間代碼就能加入，不用登入。' : 'claude.ai 連線：朋友要登入，並且被分享這個遊戲。', 'net-dim');
   if (!net.room) {
     P('開一個房間，把代碼告訴朋友，最多 5 個人一起在你的島上玩。加入別人的房間時，你帶著自己的角色、背包和時代過去，離開後會回到自己的島。');
     const nick = document.createElement('input'); nick.id = 'netNick'; nick.className = 'name-in'; nick.maxLength = 10; nick.placeholder = '你的名字'; nick.value = net.nick; nick.setAttribute('aria-label', '你的名字');
@@ -4778,7 +4867,7 @@ function renderNet() {
     else P('目前沒有看到朋友開的房間，也可以直接輸入代碼。', 'empty');
     return;
   }
-  const head = P(''); if (net.duo) head.append(net.role === 'host' ? (net.peers.size ? '你們在你的島上' : '等對方過來…') : `你在${hostName()}的島上`); else head.append('房間代碼 ', Object.assign(document.createElement('b'), { textContent: net.code, className: 'net-code big' }), `　·　${net.peers.size + 1}/${NET_MAX} 人`);
+  const head = P(''); head.append('房間代碼 ', Object.assign(document.createElement('b'), { textContent: net.code, className: 'net-code big' }), `　·　${net.peers.size + 1}/${NET_MAX} 人`);
   if (net.role === 'guest' && !net.ready) P('正在從房主那裡下載世界…');
   row(span(`${net.role === 'host' ? '★ ' : ''}${net.nick}（你）`), span(ERAS[era].name, 'ing net-dim'));
   for (const r of net.peers.values()) row(span(`${r.host ? '★ ' : ''}${r.n}`), span(ERAS[r.e].name, 'ing net-dim'));
@@ -9096,6 +9185,7 @@ function update(dt) {
   regen += dt; if (regen > 8) { regen = 0; if (p.hp < maxHp() && p.food >= 4) { p.hp++; renderHearts(); } }
 
   netRec = true; const cd = ctxTick(dt); putTick(dt); tapTick(dt); netRec = false; /* the big button, the place button and a finger on the world */
+  if (ACT.click && onGate(...ACT.click)) { ACT.click = null; if (Math.abs(player.x + .36 - duo.door.x - .5) < 2.6) ACT.run.push(gateAct()); else farToast(); }
   if (ACT.click) { const [x, y] = ACT.click; ACT.click = null; const m = mobs.find(q => x >= q.x - .2 && x <= q.x + q.w + .2 && y >= q.y - .3 && y <= q.y + q.h + .2 && !HOSTILE(q.kind) && !q.remote), bx = Math.floor(x), by = Math.floor(y); if (m) { if (heldNow() !== I_NET && heldNow() !== I_TREAT && (m.kind === 'npc' || m.kind === 'keeper')) ACT.run.push({ k: 'mob', mob: m }); } else if (USE_BLOCKS().has(get(bx, by)) && inDigReach(bx, by)) ACT.run.push({ k: 'use', x: bx, y: by }); else if (heldNow() === I_TORCHOFF && onOpenFire(x, y)) { const c = fireAct(); if (c) ACT.run.push(c); else farToast(); } }
   if (cd && !anyModal()) { mouse.x = (cd[0] + .5 - camX) * T; mouse.y = (cd[1] + .5 - camY) * T; mouse.l = ctxOn = true; hitDone = digStreak = false; placeCD = 0; if (!target) faceTo(cd[0] + .5); } else if (ctxOn) { ctxOn = false; keepDig(); mining = null; mouse.l = mouse.id !== null && mouse.b === 0; }
   // aim
@@ -10943,7 +11033,7 @@ function drawLight(v, dl, now) { heroDark = 0;
   const hl = held && inv[held] > 0 && !(flame && touchingWater(player)) ? HELD_LIGHT[held] : 0;
   if (hl) L.push([pcx + player.face * .35, pcy - .15, hl, 1.3]);
   if (fx.night > 0) L.push([pcx, pcy, 11, 1.25]); // night vision
-  for (const e of eventLights()) L.push(e);
+  for (const e of eventLights()) L.push(e); if (duoOpen()) L.push([duo.door.x + .5, duo.door.y - .2, 5, 1]);
   // light grid with a margin, then let light spread sideways and down through open space
   const M = 7, mw = gw + M * 2, mh = gh + M * 2, ax = x0 - M, ay = y0 - M;
   if (!lgrid || lgrid.length !== mw * mh) { lgrid = new Float32Array(mw * mh); ldec = new Float32Array(mw * mh); }
@@ -11041,7 +11131,7 @@ function render(now) {
   ctx.imageSmoothingEnabled = true;
   const v = drawWorld(now);
   drawFalling(); drawArrows(); drawLoot(now); drawShots(now);
-  drawMarks(now); drawCamps(now); drawCulture(now); drawRaid(now); drawStalls();
+  drawMarks(now); drawGate(now); drawCamps(now); drawCulture(now); drawRaid(now); drawStalls();
   for (const m of mobs) { if (m === ride) continue; drawMobShade(m); drawMob(m, now); if (m.stuck > 0) drawGoo(m, now); if (m.burn > 0) drawMobFire(m, now); }
   drawBombs(now); gadOver(now); drawMoonUfo(now, false); drawRide(now); drawPlayer(now); drawMoonUfo(now, true);
   if (webT > 0) { // strands of web wrapped round you

@@ -644,7 +644,7 @@ body.night :is(.ab,.topb){filter:brightness(.8) saturate(.92)}body.night .ab.on{
     </div>
     <h3>更多小知識</h3>
     <div class="keys">
-      <b>掉進坑裡</b><span>按住跳和左右方向爬上去，或按住下再放方塊，墊在腳下。還是出不來，就到選單按「脫困」</span>
+      <b>掉進坑裡</b><span>按住跳和左右方向爬上去，或按住下再放方塊，墊在腳下。還是出不來，就到選單按「脫困」，要花 5 朵彩色花朵</span>
       <b>背包</b><span>有 45 格，每格放一種東西，最多 99 個，再多會自動放到下一個空格。全部滿了以後東西會掉在地上，做「置物箱」就能多放 27 格，做「大背包」背包多 9 格</span>
       <b>熔煉</b><span>在工作台用石頭 8 + 煤炭 1 做熔爐，用礦石 + 煤炭熔煉成金屬錠；粉晶原石要在工作台用沙子磨亮</span>
       <b>種田</b><span>種子種在草地或泥土上；種下後大約一天會成熟；用澆水壺澆水或下雨，會快兩倍多，翻成耕地也會快一點。堆肥箱放樹葉和泥土，一天後變成肥料，撒在作物上馬上長一階</span>
@@ -2848,12 +2848,13 @@ let time = 0;
 let mobs = [], parts = [];
 let camX = 0, camY = 0;
 
+const FREE_COST = 5; /* what 脫困 takes: colorful flowers */
 function newGame(sd) {
   genV = world && sd === seed ? genV : 1; /* starting this very island over keeps its shape */
   if (net.room) netLeave(true);
   planet = 'earth'; for (const k in planets) delete planets[k]; texCache.clear(); baseCache.clear();
   setSize(4); generate(sd);
-  inv = {}; BAG_CAP = 45; hot = Array(45).fill(null); /* you wake up with nothing */ flames = {}; doorLocks = new Set(); furnFlip = new Set(); torchLeft = TORCH_HELD; sel = -1; sheath = false; handId = null; homeOf.clear();
+  inv = { [I_BLOSSOM]: FREE_COST }; /* flowers for one way out of trouble; they take no square */ BAG_CAP = 45; hot = Array(45).fill(null); /* you wake up with nothing else */ flames = {}; doorLocks = new Set(); furnFlip = new Set(); torchLeft = TORCH_HELD; sel = -1; sheath = false; handId = null; homeOf.clear();
   time = DAY * .04; mobs = []; parts = [];
   era = 0; evoTold = -1; xp = 0; growth = 0; found = []; skyMade = false; under = null; underWelcomed = false; arrows = []; falling = [];
   player.food = 10; chests = {}; drops = []; petHouses = []; shots = []; weather = { kind: 'clear', t: 150 }; festDay = -1; festEggs = 0; bossDone = [false, false, false, false, false]; cult.ev = null; cult.day = -1; cult.done = -1; cult.joined = false; raid = null; raidDay = -1; prog = { harvestBase: null }; lead = freshLead();
@@ -3631,7 +3632,7 @@ let barTouch = -9e9;
 function tapSlot(i) { const id = hot[i], now = performance.now(), two = lastSlotTap.i === i && (now - lastSlotTap.t < 400 || i === sel && !!id && !!G.step && G.step === S_WEAR && id === I_WSWORD); lastSlotTap = { i, t: two ? 0 : now }; if (id && i === sel && !(two && (GEAR[id] || FOOD[id] || POTIONS[id]))) { emptyHand(); return; } select(i); if (two && id && GEAR[id]) equipFrom(i, EQ_KEYS.indexOf(GEAR[id].slot)); else if (two && id && inv[id] > 0 && (FOOD[id] || POTIONS[id])) (POTIONS[id] ? drink(id) : eat(id)); }
 function renderHotbar() {
   const sg = hot.slice(0, QUICK).join() + '|' + sel; if (sg !== barSig) { barSig = sg; wakeBar(); }
-  fixSlots(); checkHand();
+  fixSlots(); checkHand(); freeLabels();
   hintEl = null; hotbarEl.innerHTML = '';
   { // the weapon you've equipped, always at the front of the quick bar (empty when you have none)
     const w = equip.weapon, b = document.createElement('button'); b.className = 'slot weapon' + (w ? '' : ' empty') + (sel < 0 && !sheath ? ' sel' : ''); b.setAttribute('aria-label', w ? '裝備中的武器：' + NAMES[w] : '還沒裝備武器');
@@ -3878,10 +3879,17 @@ function fullHelp() {
 if (navigator.standalone || matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches) document.getElementById('bFull').hidden = document.getElementById('bTurnFull').hidden = true; /* opened from the home screen: already the whole screen */
 document.getElementById('bFull').onclick = toggleFull; document.getElementById('bTurnFull').onclick = toggleFull;
 for (const ev of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(ev, () => { showFullBtn(); window.dispatchEvent(new Event('resize')); });
-function getFree() { /* stuck somewhere: straight back to the campfire you woke up at, or to your bed */
+const canFree = () => { const n = inv[I_BLOSSOM] || 0; if (n >= FREE_COST) return true; toast(`脫困要 ${FREE_COST} 朵彩色花朵，你有 ${n} 朵`); return false; };
+let freeSig = '';
+function freeLabels() { /* the price on every 脫困 button, and how many you have in the menu */
+  const n = inv[I_BLOSSOM] || 0, sg = n + ''; if (sg === freeSig) return; freeSig = sg; const pic = `<img alt="彩色花朵" src="${icon(I_BLOSSOM)}" width="22" height="22" style="vertical-align:-5px;margin:0 2px 0 6px">`;
+  for (const id of ['gHelp', 'gFree', 'bFree']) { const b = document.getElementById(id); b.innerHTML = `脫困${pic}${FREE_COST}` + (id === 'bFree' ? `<small style="display:block">你有 ${n} 朵</small>` : ''); b.style.opacity = n >= FREE_COST ? '' : .6; }
+}
+function getFree() { /* stuck somewhere: straight back to the campfire you woke up at, or to your bed. It costs flowers */
+  if (!canFree()) return; takeItem(I_BLOSSOM, FREE_COST);
   if (ufoRide) ufoRide = false; boatOn = false; if (planet === 'isle' || planet === 'trade') leaveIsle();
   if (net.role === 'guest') { player.x = spawn.x; player.y = spawn.y; player.vx = player.vy = 0; snapCam(); } else goHome();
-  player.crawl = false; player.h = 1.3; toast(planets.bed ? '回到床邊了' : '回到營火旁了'); save();
+  player.crawl = false; player.h = 1.3; toast((planets.bed ? '回到床邊了' : '回到營火旁了') + `，彩色花朵還有 ${inv[I_BLOSSOM] || 0} 朵`); save();
 }
 function freshStart(sd, msg) { ownForget(); newGame(sd); closeModals(); renderHotbar(); portraits.length = 0; look.name = ''; openLook(true); save(); toast(msg); }
 // ---------- character creator ----------
@@ -3990,7 +3998,7 @@ document.getElementById('gMain').onclick = () => { const s = G.step; if (!s) ret
 document.getElementById('gMore').onclick = () => { const el = document.getElementById('gMenu'); el.hidden = !el.hidden; G.pin = !el.hidden; G.tick = 0; };
 document.getElementById('gSkip').onclick = () => { const s = G.step; document.getElementById('gMenu').hidden = true; G.pin = false; if (!s) return; if (guide.i < GUIDE.length) { giveStep(s); guide.i = guide.i === I_SHOE && guide.back ? guide.back : guide.i + 1; lesson(); guide.base.placed = stats.placed || 0; if (guide.i >= GUIDE.length) openGoals(); } else guide.flags['g_' + guide.path + GOALS[guide.path].list.indexOf(s)] = 1; G.step = null; G.tick = 0; save(); };
 document.getElementById('gAll').onclick = () => { document.getElementById('gMenu').hidden = true; G.pin = false; stopGuide(); };
-document.getElementById('gHelp').onclick = document.getElementById('gFree').onclick = () => { stuckN = 0; tryT = -9; G.stuck = false; guideLast = ''; G.help = false; G.idle = 0; G.tick = 0; document.getElementById('gMenu').hidden = true; G.pin = false; getFree(); renderGuide(); };
+document.getElementById('gHelp').onclick = document.getElementById('gFree').onclick = () => { if (!canFree()) return; stuckN = 0; tryT = -9; G.stuck = false; guideLast = ''; G.help = false; G.idle = 0; G.tick = 0; document.getElementById('gMenu').hidden = true; G.pin = false; getFree(); renderGuide(); };
 document.getElementById('goalNo').onclick = () => { closeModals(); stopGuide(); };
 document.getElementById('dexModal').addEventListener('click', e => { const q = e.target.closest('[data-make]'); if (q) lookUp(+q.dataset.make); });
 for (const m of ['bagModal', 'craftModal'].map(q => document.getElementById(q))) m.addEventListener('click', e => { const q = e.target.closest('.ing.out'), r = q && q.closest('.recipe'); if (r && FOOD[r.dataset.out]) openDex('食物'); });
